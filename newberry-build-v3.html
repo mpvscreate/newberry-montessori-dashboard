@@ -815,6 +815,12 @@ div.rph .rpall{display:inline-flex;align-items:center;gap:2px;min-height:44px;pa
 .msfw{container-type:inline-size}@container (max-width:17.5em){.msf{grid-template-columns:repeat(2,minmax(0,1fr))}.msf button{flex-direction:row;gap:8px;min-height:44px}.msf button b{font-size:.95rem}}
 .mtools{flex-wrap:wrap}.mphw{flex:1 1 7.5em}
 .estedit{margin-left:auto;padding:0 2px;min-height:32px;color:inherit;text-decoration:underline;font-weight:600}.tile.hero .lbl{display:flex;align-items:center;gap:6px}
+.chrow .lt{flex:1;min-width:0}.chneed{color:var(--accent);font-weight:600;white-space:nowrap}
+.chsum{border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--sheet))}
+.chph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}.chth{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--accent-soft);border:0;padding:0;flex:none;cursor:pointer}
+.chx{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
+.chsteps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}.chst{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.95rem}.chst.done,.chst.cur{color:var(--ink)}
+.chdot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}.chst.done .chdot{background:var(--green-soft);border-color:var(--green);color:var(--green)}.chst.cur .chdot{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -973,7 +979,7 @@ const seedMats=()=>{
 };
 
 const KEY="newberry-build-v3";
-const DEF=()=>({settings:{name:"MS 2 Project",site:"",start:"2026-10-22",target:"2027-01-10",budget:958896,contract:928896,rooms:[{id:"r1",name:"Classroom 1"},{id:"r2",name:"Classroom 2"}]},tasks:[],costs:[],mats:[],sups:[],logs:[],pays:[],acts:[],plans:[],docs:[],msgs:[],rcpt:[],trades:[],diary:[],furn:[]});
+const DEF=()=>({settings:{name:"MS 2 Project",site:"",start:"2026-10-22",target:"2027-01-10",budget:958896,contract:928896,rooms:[{id:"r1",name:"Classroom 1"},{id:"r2",name:"Classroom 2"}]},tasks:[],costs:[],mats:[],sups:[],logs:[],pays:[],acts:[],plans:[],docs:[],msgs:[],rcpt:[],trades:[],diary:[],furn:[],changes:[]});
 let S;
 function seedTasks(){
   let n=0;const out=[],R=S.settings.rooms;
@@ -1077,7 +1083,7 @@ const contractAmt=()=>+S.settings.contract||+S.settings.budget||0;
 /* one estimate for the whole Money section: the estimate, or the older budget if that is all that was set */
 const estOf=()=>+S.settings.estimate||+S.settings.budget||0;
 function estSum(){
-  const ct=contractAmt(),est=estOf(),paidB=paidTotal(),bLeft=Math.max(0,ct-paidB),tc=tCommit(),tp=tPaidAll(),tLeft=Math.max(0,tc-tp);
+  const ct=builderTotal(),est=estOf(),paidB=paidTotal(),bLeft=Math.max(0,ct-paidB),tc=tCommit(),tp=tPaidAll(),tLeft=Math.max(0,tc-tp);
   const oth=S.costs.filter(c=>!c.pay),othAll=sum(oth,c=>c.amount),othPaid=sum(oth.filter(c=>c.paid),c=>c.amount),othDue=othAll-othPaid;
   const committed=ct+tc+othAll;
   return{ct,est,paidB,bLeft,tc,tp,tLeft,othAll,othPaid,othDue,committed,paid:paidB+tp+othPaid,left:bLeft+tLeft+othDue,free:est-committed};
@@ -1097,7 +1103,7 @@ const unpaid=()=>sum(S.costs.filter(c=>!c.paid),c=>c.amount);
 /* ---------- ui chrome ---------- */
 let matSF="all",matSec="stock",payAll=false,tab="build",roomF="all",logSub="log",matF="all",costF="all",openPh=null;
 const TABS=[["build","Build","grid"],["home","Overview","home"],["add","Add","plus"],["money","Money","cash"],["more","More","dots"]];
-const navTab=t=>({phase:"build",mats:"build",site:"build",plans:"build",docs:"build",inbox:"more",people:"more",tasks:"build",diary:"build",garden:"build",extra:"more",report:"home",week:"home",pupd:"home",weather:"build",photos:"build",snags:"build"})[t]||t;
+const navTab=t=>({changes:"build",phase:"build",mats:"build",site:"build",plans:"build",docs:"build",inbox:"more",people:"more",tasks:"build",diary:"build",garden:"build",extra:"more",report:"home",week:"home",pupd:"home",weather:"build",photos:"build",snags:"build"})[t]||t;
 $("nav.tabs").innerHTML=TABS.map(([k,l,i])=>k==="add"?`<button type="button" class="cap" id="fab" aria-label="Add something" aria-expanded="false" aria-controls="fab-menu">${ic(i)}</button>`:`<button data-tab="${k}">${ic(i)}<span>${l}</span>${k==="build"?'<i class="dot" id="tdot" hidden></i>':""}</button>`).join("");
 $("#today").textContent=new Date().toLocaleDateString("en-ZA",sm.code?{weekday:"short",day:"numeric",month:"short"}:{weekday:"long",day:"numeric",month:"long"});
 $("#fab-menu").innerHTML=[["site","On site",[["photo","camera","Photo"],["issue","alert","Snag"]]],["build","Build",[["task","clip","Task"],["mat","truck","Material"]]],["money","Money",[["cost","cash","Expense"],["pay","users","Record payment"]]],["team","Team",[["msg","chat","Update everyone"],["site","note","Site log"],["dnote","truck","Delivery note"]]]].map(([g,t,it])=>`<div class="fab-grp" data-g="${g}"><h4>${t}</h4><div class="fab-row">${it.map(([k,i,l])=>`<button class="fab-item" data-fab="${k}"><span class="fi">${ic(i)}</span><span class="fl">${l}</span></button>`).join("")}</div></div>`).join("")+`<p class="fab-hint">Hold the plus button to take a photo straight away.</p>`;
@@ -1271,15 +1277,15 @@ function render(){
   if(tab==="extra")tab="money";if(tab==="money"&&!moneyOK)tab="build";
   document.querySelectorAll("nav.tabs button").forEach(b=>b.dataset.tab===navTab(tab)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   $("#pname").textContent=S.settings.name||"Newberry Build";
-  document.title=`${({build:"Build",home:"Overview",money:"Money",more:"More",phase:"Phase",plans:"Plans",docs:"Documents",mats:"Materials",site:"Site log",inbox:"Updates",people:"People",tasks:"Tasks",diary:"Daily diary",garden:"Garden",extra:"Extra labour",report:"Report",week:"Report",pupd:"Report",weather:"Weather",photos:"Photos",snags:"Snags"})[tab]} · Newberry Build 3`;
+  document.title=`${({changes:"Changes",build:"Build",home:"Overview",money:"Money",more:"More",phase:"Phase",plans:"Plans",docs:"Documents",mats:"Materials",site:"Site log",inbox:"Updates",people:"People",tasks:"Tasks",diary:"Daily diary",garden:"Garden",extra:"Extra labour",report:"Report",week:"Report",pupd:"Report",weather:"Weather",photos:"Photos",snags:"Snags"})[tab]} · Newberry Build 3`;
   $("#tdot").hidden=!S.tasks.some(t=>t.status==="stuck");
-  if(tab!=="docs")docSel=null;paintBell();document.body.classList.toggle("nrep",!canReport());const v=$("#view");v.innerHTML=({build:buildV,home,phase:phaseV,plans:plansV,docs:docsV,money:moneyV,mats:matsV,site:siteV,more,inbox:inboxV,people:peopleV,tasks:tasksV,diary:diaryV,garden:gardenV,report:reportV,week:weekV,pupd:pupdV,weather:weatherV,photos:photosV,snags:snagsV})[tab]();
+  if(tab!=="docs")docSel=null;paintBell();document.body.classList.toggle("nrep",!canReport());const v=$("#view");v.innerHTML=({changes:changesV,build:buildV,home,phase:phaseV,plans:plansV,docs:docsV,money:moneyV,mats:matsV,site:siteV,more,inbox:inboxV,people:peopleV,tasks:tasksV,diary:diaryV,garden:gardenV,report:reportV,week:weekV,pupd:pupdV,weather:weatherV,photos:photosV,snags:snagsV})[tab]();
   compactRows(v);
   v.querySelectorAll("[data-act]").forEach(el=>el.addEventListener("click",()=>act(el.dataset.act,el.dataset.id,el)));v.querySelectorAll(".nxpay").forEach(b=>b.addEventListener("click",e=>e.stopPropagation()));
   v.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>{if(el._lp){el._lp=false;return}const[t,f]=el.dataset.go.split(":");if(t==="phase"&&f)curPh=f;if(t==="site"&&f)logSub=f;if(t==="mats"&&f)matF=f;go(t)}));
   v.querySelectorAll("[data-rf]").forEach(el=>el.addEventListener("click",()=>{roomF=el.dataset.rf;render()}));
   v.querySelectorAll("details.gd").forEach(d=>d.addEventListener("toggle",()=>{if(openPh===null)openPh=new Set(curPhases());d.open?openPh.add(d.dataset.ph):openPh.delete(d.dataset.ph)}));
-  v.querySelectorAll("[data-sub]").forEach(el=>el.addEventListener("click",()=>{const[k,val]=el.dataset.sub.split(":");if(k==="log")logSub=val;if(k==="mat")matF=val;if(k==="sec"){matSec=val;matF="all"}if(k==="cost")costF=val;if(k==="curve")curveSub=val;if(k==="plan"){planSel=val;PV.plan="";PV.had=false}if(k==="doc")docF=val;if(k==="mseg")moneySeg=val;if(k==="tf")taskF=val;if(k==="df")diaryF=val;if(k==="pf")photoF=val;if(k==="trv"){trVw=val;lsSet("b3-trv",val)}if(k==="trf")trF=val;if(k==="sm")slipM=val;if(k==="sg")snagF=val;if(k==="sc")slipC=val;if(k==="pt")phTab=val;if(k==="mph")matPh=val;if(k==="msf")matSF=val;if(k==="bm"){bmode=val;lsSet("build-bmode",val)}if(k==="fr")fRoom=val;if(k==="fv")fView=val;render()}));v.querySelector("#mphsel")?.addEventListener("change",e=>{matPh=e.target.value;render()});
+  v.querySelectorAll("[data-sub]").forEach(el=>el.addEventListener("click",()=>{const[k,val]=el.dataset.sub.split(":");if(k==="log")logSub=val;if(k==="mat")matF=val;if(k==="sec"){matSec=val;matF="all"}if(k==="cost")costF=val;if(k==="curve")curveSub=val;if(k==="plan"){planSel=val;PV.plan="";PV.had=false}if(k==="doc")docF=val;if(k==="mseg")moneySeg=val;if(k==="tf")taskF=val;if(k==="df")diaryF=val;if(k==="pf")photoF=val;if(k==="trv"){trVw=val;lsSet("b3-trv",val)}if(k==="trf")trF=val;if(k==="sm")slipM=val;if(k==="sg")snagF=val;if(k==="sc")slipC=val;if(k==="pt")phTab=val;if(k==="mph")matPh=val;if(k==="msf")matSF=val;if(k==="chf")chF=val;if(k==="bm"){bmode=val;lsSet("build-bmode",val)}if(k==="fr")fRoom=val;if(k==="fv")fView=val;render()}));v.querySelector("#mphsel")?.addEventListener("change",e=>{matPh=e.target.value;render()});
   v.querySelectorAll("li.tap").forEach(el=>{el.setAttribute("role","button");el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click()}})});
   hydrate(v);hydrateBg(v);countUp(v);fitPhaseNames(v);appBadge();document.documentElement.style.setProperty("--hdrh",(document.querySelector("header.top")?.offsetHeight||64)+"px");if(tab==="plans")initPlanView();if(tab==="week")wkBA();if(tab==="pupd")pupdInit();
   v.querySelectorAll("svg.chart").forEach(wireChart);if(lvl("tasks")>=2)v.querySelectorAll("ul.reord").forEach(ul=>holdDrag(ul,curPh));
@@ -1300,7 +1306,7 @@ const heroRing=f=>{const r=34,c=2*Math.PI*r;return `<svg width="84" height="84" 
 /* ---------- forecast, paid versus built, activity ---------- */
 const workPct=()=>{const g=G(BT());return g.length?doneN(g)/g.length:0};
 function forecast(){
-  const st=S.settings.start,en=S.settings.target;if(!st||!en||!S.tasks.length)return null;
+  const st=S.settings.start,en=endDate();if(!st||!en||!S.tasks.length)return null;
   const D=x=>new Date(x+"T12:00").getTime(),t=D(today()),a=D(st),b=D(en),done=doneN(G(BT())),days=(t-a)/864e5;
   if(days<7)return{none:true,why:"A forecast appears after the first week of work."};
   if(done<3)return{none:true,why:"A forecast appears once a few tasks are finished."};
@@ -1544,7 +1550,7 @@ async function baSheet(id){
 }
 
 function schedule(){
-  const st=S.settings.start,en=S.settings.target,all=G(BT());if(!st||!en||!all.length)return{chip:""};
+  const st=S.settings.start,en=endDate(),all=G(BT());if(!st||!en||!all.length)return{chip:""};
   const D=x=>new Date(x+"T12:00").getTime(),t=D(today()),a=D(st),b=D(en);
   if(t<a){const n=Math.round((a-t)/864e5);return{chip:`<span class="chip-d">${ic("clock","sm")}Starts in ${n} day${n===1?"":"s"}</span>`}}
   const plan=Math.min(1,(t-a)/Math.max(1,b-a)),act=doneN(all)/all.length,gap=Math.round((plan-act)*100);
@@ -1555,7 +1561,7 @@ function nextCard(nu,R){
 }
 function home(){
   const all=G(BT()),d=doneN(all),p=pct(d,all.length),R=rooms();
-  const left=S.settings.target?workDays(today(),S.settings.target):null;
+  const left=endDate()?workDays(today(),endDate()):null;
   const bud=+S.settings.budget||0,sp=spentAll(),bp=bud?sp/bud:0;
   const issues=S.logs.filter(l=>l.kind==="issue"&&!l.fixed).length;
   const toOrder=S.mats.filter(m=>needsOrder(m)&&(m.qty>0||secOf(m)!=="stock")).length;
@@ -1566,7 +1572,7 @@ function home(){
   ${todayCard()}
   ${tipCard()}
   ${(()=>{const f=S.furn.length&&lvl("furn")>=1?fStats(S.furn):null,bar=(go,l,v)=>`<button type="button" class="ovb" ${go}><span class="ovl">${l}</span><b>${v}%</b><span class="meter"><i style="width:${v}%"></i></span></button>`;
-   return `<section class="card ovs"><div class="row between" style="gap:10px;align-items:flex-start"><div><div class="eyebrow" style="margin:0">Schedule</div><div class="big" style="font-size:1.7rem;line-height:1.1">${left===null?"–":left>=0?left:-left}<small style="font-size:.9rem;font-weight:500"> ${left===null?"":left>=0?"work days left":"work days over"}</small></div><div class="muted small">${S.settings.start?dshort(S.settings.start):"?"} to ${S.settings.target?dshort(S.settings.target):"?"}</div></div><div class="row wr" style="gap:6px;justify-content:flex-end">${sched.chip}</div></div>
+   return `<section class="card ovs"><div class="row between" style="gap:10px;align-items:flex-start"><div><div class="eyebrow" style="margin:0">Schedule</div><div class="big" style="font-size:1.7rem;line-height:1.1">${left===null?"–":left>=0?left:-left}<small style="font-size:.9rem;font-weight:500"> ${left===null?"":left>=0?"work days left":"work days over"}</small></div><div class="muted small">${S.settings.start?dshort(S.settings.start):"?"} to ${endDate()?dshort(endDate()):"?"}</div></div><div class="row wr" style="gap:6px;justify-content:flex-end">${sched.chip}</div></div>
    <div class="ovbs">${bar('data-go="build"',R.length>1?"Classrooms":esc(R[0].name),p)}${f?bar('data-act="gofurn"',"Furniture",f.p):""}</div>
    <div class="row wr" style="gap:8px;margin-top:12px">${issues?`<button type="button" class="chip tone-bad" data-go="snags" aria-pressed="false">${ic("alert","sm")}${issues} snag${issues===1?"":"s"} to fix</button>`:""}${toOrder?`<button type="button" class="chip tone-info" data-go="mats:all" aria-pressed="false">${ic("truck","sm")}${toOrder} to order</button>`:""}${issues||toOrder?"":`<span class="small muted">${ic("check","sm")} No open snags and nothing to order.</span>`}</div></section>`})()}
   ${nextCard(nu,R)}
@@ -1618,7 +1624,7 @@ function weekText(){
   const soon=[],s2=new Set();S.tasks.filter(t=>t.status!=="done"&&t.due&&t.due>td&&t.due<=nx).sort((a,b)=>a.due.localeCompare(b.due)).forEach(t=>{if(s2.has(t.key))return;s2.add(t.key);soon.push(t.title+" ("+dshort(t.due)+")")});
   const open=S.tasks.filter(t=>t.status!=="done"),od=uk(open.filter(t=>t.due&&t.due<td)),stuck=uk(open.filter(t=>t.status==="stuck")),iss=S.logs.filter(l=>l.kind==="issue"&&!l.fixed).length;
   const ph=allPhotos().filter(x=>x.date>=wk).length;
-  const left=S.settings.target?workDays(td,S.settings.target):null;
+  const left=endDate()?workDays(td,endDate()):null;
   const L=["*"+(S.settings.name||"Site")+": week to "+dshort(td)+"*",""];
   L.push("Whole build: "+p+"% done"+(left===null?"":left>=0?", "+left+" working day"+(left===1?"":"s")+" to go":", "+(-left)+" working day"+(left===-1?"":"s")+" past the target")+".");
   L.push(done.length?"Done this week ("+done.length+"): "+done.slice(0,8).join(", ")+(done.length>8?" and "+(done.length-8)+" more":"")+".":"No tasks were finished this week.");
@@ -1711,7 +1717,7 @@ function backupDue(){
 }
 function buildMain(){
   const all=G(BT()),d=doneN(all),p=pct(d,all.length),cur=curPhases()[0],sched=schedule();
-  const left=S.settings.target?workDays(today(),S.settings.target):null;
+  const left=endDate()?workDays(today(),endDate()):null;
   const can=perm.manage&&lvl("tasks")>=2;if(!can)pEdit=false;
   const phAll=lsGet("build-allph")==="1",ci=Math.max(0,PHS.findIndex(x=>x[0]===cur)),ph0=Math.max(0,Math.min(ci,PHS.length-3));
   const tiles=PHS.map(([id,name,icon],i)=>{
@@ -1722,7 +1728,7 @@ function buildMain(){
   const toOrder=S.mats.filter(m=>needsOrder(m)&&(m.qty>0||secOf(m)!=="stock")).length,issues=S.logs.filter(l=>l.kind==="issue"&&!l.fixed).length;
   const mineN=sm.code?uk(S.tasks.filter(t=>asgHas(t,sm.pid)&&t.status!=="done")):0,openN=uk(S.tasks.filter(t=>t.status!=="done")),photoN=allPhotos().length;
   const pl=(attr,icon,label,sub,hot)=>`<button type="button" class="sc" ${attr}>${ic(icon)}<span class="scl"><span>${label}</span><small class="${hot?"hot":""}">${sub}</small></span></button>`;
-  const scs=`<div class="scs">${pl('data-go="tasks"',"check","Tasks",mineN?mineN+" for you":openN+" open",mineN)}${pl('data-go="mats"',"truck","Materials",toOrder?toOrder+" to order":"Nothing to order",toOrder)}${pl('data-go="photos"',"image","Photos",photoN?photoN+(photoN===1?" photo":" photos"):"No photos yet")}${pl('data-go="plans"',"map","Plans","Drawings")}${pl('data-act="contractors"',"users","Contractors",S.sups.length?S.sups.length+(S.sups.length===1?" contact":" contacts"):"No contacts yet")}${pl('data-act="bmore"',"book","Site records","Snags, log, diary")}</div>`;
+  const scs=`<div class="scs">${pl('data-go="tasks"',"check","Tasks",mineN?mineN+" for you":openN+" open",mineN)}${pl('data-go="mats"',"truck","Materials",toOrder?toOrder+" to order":"Nothing to order",toOrder)}${pl('data-go="photos"',"image","Photos",photoN?photoN+(photoN===1?" photo":" photos"):"No photos yet")}${pl('data-go="plans"',"map","Plans","Drawings")}${(()=>{const L=S.changes||[],w=L.filter(c=>c.status==="asked"||c.status==="priced").length,dec=perm.manage?L.filter(c=>c.status==="priced").length:0;return pl('data-go="changes"',"pencil","Changes",dec?dec+" to decide":w?w+" waiting":L.length?L.length+(L.length===1?" change":" changes"):"Moves, extras",dec)})()}${pl('data-act="contractors"',"users","Contractors",S.sups.length?S.sups.length+(S.sups.length===1?" contact":" contacts"):"No contacts yet")}${pl('data-act="bmore"',"book","Site records","Snags, log, diary")}</div>`;
   return `<section class="bhero"><div class="bh1"><div><div class="eyebrow">${left===null?"Whole build":left>=0?"Work days left":"Work days over"}</div><div class="big" ${left===null?`data-count="${p}"`:""}>${left===null?p+"%":Math.abs(left)}</div></div><div class="bh2"><div class="row between" style="gap:8px;align-items:center">${wxChip()}</div>
    </div></div><div class="meter hm"><i style="width:${p}%"></i></div>${cheerLine(all,p)}</section>
   ${sinceV()}${whoLine()}${attentionV()}${myWorkCard()}${[connectPrompt(),iosPrompt(),pushPrompt(),linkPrompt(),backupDue()].find(Boolean)||""}${can?`<div class="row between" style="margin:0 2px 10px"><div class="eyebrow" style="margin:0">Phases</div>${pEdit?`<button type="button" class="btn small primary" data-act="pedit">Done</button>`:`<button type="button" class="iconbtn sm" data-act="pedit" aria-label="Edit phases">${ic("dots")}</button>`}</div>${pEdit?`<p class="hint" style="margin:0 2px 10px">Rename, move or remove a phase, or add a new one.</p>`:""}`:""}<div class="ptiles" role="list">${tiles}</div>${!pEdit&&PHS.length>3?`<button type="button" class="phall ${phAll?"open":""}" data-act="phall" aria-expanded="${phAll}">${phAll?"Show fewer phases":"Show all "+PHS.length+" phases"}${ic("chev","sm")}</button>`:""}
@@ -1753,18 +1759,135 @@ async function hydrateBg(root=document){
   for(const el of root.querySelectorAll("[data-bg]")){const u=await mUrl(el.dataset.bg);if(!u)continue;const im=new Image();im.onload=()=>{el.style.backgroundImage='url("'+u+'")';el.classList.add("on")};im.src=u}
 }
 function builderCard(){
-  const ct=contractAmt(),paid=paidTotal(),sched=sum(S.pays,x=>x.amount),left=Math.max(0,ct-paid),pp=ct?Math.min(100,paid/ct*100):0;
+  const ct=builderTotal(),paid=paidTotal(),sched=sum(S.pays,x=>x.amount),left=Math.max(0,ct-paid),pp=ct?Math.min(100,paid/ct*100):0;
   const planned=S.pays.filter(x=>!x.paid).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||a.title.localeCompare(b.title)),made=S.pays.filter(x=>x.paid).sort((a,b)=>(b.paidOn||"").localeCompare(a.paidOn||""));
   const ordered=payAll||S.pays.length<=6?[...planned,...made]:[...planned.slice(0,3),...made.slice(0,4)];
-  const D=x=>new Date(x+"T12:00").getTime(),first=made.length?made[made.length-1].paidOn:"",wk=first?Math.max(1,Math.ceil((D(today())-D(first)+864e5)/6048e5)):0,avg=wk?paid/wk:0,wl=S.settings.target&&D(S.settings.target)>D(today())?Math.ceil((D(S.settings.target)-D(today()))/6048e5):0,need=wl?left/wl:0;
+  const D=x=>new Date(x+"T12:00").getTime(),first=made.length?made[made.length-1].paidOn:"",wk=first?Math.max(1,Math.ceil((D(today())-D(first)+864e5)/6048e5)):0,avg=wk?paid/wk:0,wl=endDate()&&D(endDate())>D(today())?Math.ceil((D(endDate())-D(today()))/6048e5):0,need=wl?left/wl:0;
   return `<div class="card" id="bp"><div class="row between wr"><h2 style="margin:0">Builder payments</h2><div class="row" style="gap:8px"><button class="btn small" data-act="bpexport">${ic("share","sm")}Send</button><button class="btn small primary" data-act="recpay">${ic("plus")}Record payment</button></div></div>
-  <div class="row between" style="margin:10px 0 6px"><span class="muted small">Contract with ${esc(supName("jonathan")||"the builder")}</span><button class="linkbtn" data-act="contract" style="padding:0;min-height:32px">${ct?rand(ct):"Set amount"}</button></div>
+  <div class="row between" style="margin:10px 0 6px"><span class="muted small">Contract with ${esc(supName("jonathan")||"the builder")}</span><button class="linkbtn" data-act="contract" style="padding:0;min-height:32px">${contractAmt()?rand(contractAmt()):"Set amount"}</button></div>${chAmt()?`<div class="row between" style="margin:-4px 0 6px"><span class="muted small">Approved changes</span><button class="linkbtn" data-go="changes" style="padding:0;min-height:32px">${esc(chPriceTxt(chAmt()))}</button></div>`:""}
   <div class="meter"><i style="width:${pp}%"></i></div>
   <div class="row between wr small" style="margin-top:8px"><span><b>${money0(paid)}</b> paid · ${Math.round(pp)}%</span><span class="muted">${money0(left)} still to pay</span></div>
-  ${pvb(ct,paid)}${made.length&&left>0?`<div class="note-card" style="margin:12px 0 0">${ic("trend")}<span>Paid so far: about <b>${money0(avg)}</b> a week.${wl?` To finish by ${dshort(S.settings.target)}, about <b>${money0(need)}</b> a week is left to pay (${wl} week${wl===1?"":"s"}).`:""}</span></div>`:""}
+  ${pvb(ct,paid)}${made.length&&left>0?`<div class="note-card" style="margin:12px 0 0">${ic("trend")}<span>Paid so far: about <b>${money0(avg)}</b> a week.${wl?` To finish by ${dshort(endDate())}, about <b>${money0(need)}</b> a week is left to pay (${wl} week${wl===1?"":"s"}).`:""}</span></div>`:""}
   ${planned.length&&ct&&Math.abs(sched-ct)>1?`<div class="warn">${ic("alert")}<span>The stages add up to ${money0(sched)}, which is ${sched>ct?money0(sched-ct)+" more than":money0(ct-sched)+" less than"} the contract.</span></div>`:""}
   ${S.pays.length?`<ul class="list">${ordered.map(x=>{const ready=!x.paid&&phaseDone(x.phase),od=!x.paid&&x.due&&x.due<today();return `<li><span class="row-ic ${x.paid?"green":ready?"sky":""}">${ic(x.paid?"check":"cash")}</span><div class="grow"><div class="lt">${esc(x.title)}</div><div class="ls ${od?"bad":""}">${[ct?Math.round(x.amount/ct*100)+"%":"",x.paid?"Paid "+dshort(x.paidOn):x.phase&&phase(x.phase)?"After "+esc(phaseName(x.phase)):"",!x.paid&&x.due?(od?"overdue since ":"due ")+dshort(x.due):""].filter(Boolean).join(" · ")}</div><div style="margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px"><span class="amt" style="margin-right:2px">${rand(x.amount)}</span>${x.paid?`<span class="pill">Paid</span>`:ready?`<span class="pill sky">Ready to claim</span>`:`<span class="pill watch">Not paid</span>`}${x.paid?"":`<button class="btn small good" data-act="paypay" data-id="${x.id}">${ic("check","sm")}Mark paid</button>`}</div></div>${rowBtns("pay",x.title,x.id)}</li>`}).join("")}</ul>${S.pays.length>6?`<button class="btn block" data-act="payall" style="margin-top:8px">${payAll?"Show fewer":`Show all ${S.pays.length} payments`}</button>`:""}<p style="margin:8px 0 0"><button class="linkbtn" data-act="addpay">Plan a future payment</button> <button class="linkbtn danger" data-act="resetpays" style="color:var(--red)">Reset payments to zero</button></p>`
   :`<div class="empty">${ic("cash","xl")}<h3>No payments yet</h3><p>Each time you pay the builder, record the amount here. The totals and weekly pace fill in by themselves.</p><button class="btn primary" data-act="recpay">${ic("plus")}Record the first payment</button><p style="margin:10px 0 0"><button class="linkbtn" data-act="addpay">Plan a future payment</button></p></div>`}</div>`;
+}
+/* ---------- Changes to the build: asked → priced by the builder → approved or declined by the Project Lead → built ---------- */
+const CH_ST={asked:["Asked","sky"],priced:["Priced","watch"],approved:["Approved",""],declined:["Declined","gone"],built:["Built","type"]};
+const chLive=c=>c.status==="approved"||c.status==="built";
+const chAmt=()=>sum((S.changes||[]).filter(chLive),c=>+c.price||0);
+const chDays=()=>Math.round(sum((S.changes||[]).filter(chLive),c=>+c.days||0));
+const shiftWork=(iso,n)=>{if(n>=0)return addWork(iso,n);const d=new Date(iso+"T12:00:00Z");let k=0;for(let g=0;k<-n&&g<400;g++){d.setUTCDate(d.getUTCDate()-1);if(isWorkDay(d))k++}return d.toISOString().slice(0,10)};
+/* the finish date with the approved changes' extra (or saved) work days */
+const endDate=()=>{const t=S.settings.target;if(!t)return t;const d=chDays();return d?shiftWork(t,d):t};
+/* what the builder gets: the contract plus the approved changes */
+const builderTotal=()=>contractAmt()+chAmt();
+const chCanAsk=()=>!!perm.manage||["tasks","log","mats","docs","diary","furn","money"].some(k=>lvl(k)>=2);
+const chCanPrice=()=>!!perm.manage||canMoneyEdit();
+const chSeeMoney=()=>!!perm.manage||canMoney();
+const chDaysTxt=d=>d>0?"+"+d+" work day"+(d===1?"":"s"):d<0?-d+" work day"+(d===-1?"":"s")+" less":"no extra days";
+const chPriceTxt=p=>p==null||p===""?"":+p<0?"saves "+money0(-p):"+ "+money0(+p);
+/* what approving does, in words */
+const chEffect=c=>{const p=+c.price||0,d=+c.days||0,m=chSeeMoney(),a=[];if(m&&p>0)a.push("adds "+money0(p)+" to Money");if(m&&p<0)a.push("takes "+money0(-p)+" off Money");if(d>0)a.push("adds "+d+" work day"+(d===1?"":"s")+" to the finish date");if(d<0)a.push("brings the finish date "+(-d)+" work day"+(d===-1?"":"s")+" closer");return a.length?"Approving "+a.join(" and ")+".":"Approving changes nothing in Money or the finish date."};
+let chF="all";
+function changesV(){
+  const L=(S.changes||[]).slice().sort((a,b)=>(b.on||"").localeCompare(a.on||"")||(b.id>a.id?1:-1));
+  const F={all:()=>true,wait:c=>c.status==="asked"||c.status==="priced",ok:c=>c.status==="approved",built:c=>c.status==="built"};
+  const list=L.filter(F[chF]||F.all),amt=chAmt(),days=chDays(),live=L.filter(chLive).length,waitMe=perm.manage?L.filter(c=>c.status==="priced").length:0;
+  const row=c=>{const st=CH_ST[c.status]||CH_ST.asked,meta=[PSHORT[c.phase]||"",c.room&&c.room!=="both"?roomName(c.room):"",c.status==="asked"?"waiting for a price":c.status==="approved"?"approved "+dshort(c.decOn):c.status==="built"?"built "+dshort(c.builtOn):c.status==="declined"?"declined":c.by?"asked by "+c.by:""].filter(Boolean).join(" · ");
+    const money=chSeeMoney()&&c.price!=null&&c.price!==""?`<span>${esc(chPriceTxt(c.price))} · ${esc(chDaysTxt(+c.days||0))}</span>`:c.days?`<span>${esc(chDaysTxt(+c.days))}</span>`:"";
+    return `<li class="tap chrow" tabindex="0" data-act="chopen" data-id="${c.id}"><div class="grow"><div class="row between" style="gap:8px;align-items:flex-start"><span class="lt">${esc(c.title)}</span><span class="pill ${st[1]}">${st[0]}</span></div><div class="ls">${esc(meta)}</div>${money||(perm.manage&&c.status==="priced")?`<div class="ls row between" style="gap:8px">${money}${perm.manage&&c.status==="priced"?`<b class="chneed">Needs your decision</b>`:""}</div>`:""}</div></li>`};
+  const sum1=live&&chSeeMoney()?`<section class="card chsum"><div class="eyebrow" style="margin:0 0 4px">Approved changes ${amt<0?"save":"add"}</div><div class="big" style="font-size:1.6rem">${money0(Math.abs(amt))}${days?` · ${Math.abs(days)} work day${Math.abs(days)===1?"":"s"}`:""}</div><p class="muted small" style="margin:6px 0 0">${days?`The finish date is now ${dlong(endDate())}. `:""}Counted in Money with the builder.</p></section>`:live&&days?`<section class="card chsum"><div class="eyebrow" style="margin:0 0 4px">Approved changes</div><div class="big" style="font-size:1.6rem">${days>0?"+":"−"}${Math.abs(days)} work day${Math.abs(days)===1?"":"s"}</div></section>`:"";
+  return `<div class="page-h"><div class="row" style="gap:10px;min-width:0">${backBtn("build")}<h2>Changes</h2></div>${chCanAsk()?`<button class="btn primary" data-act="chask">${ic("plus")}Add</button>`:""}</div>
+  ${waitMe?`<button type="button" class="attline" data-sub="chf:wait">${ic("alert","sm")}<span class="grow"><b>${waitMe} change${waitMe===1?" needs":"s need"} your decision</b></span>${ic("chev","sm")}</button>`:""}
+  ${sum1}
+  ${L.length?`<div class="msfw"><div class="msf" role="group" aria-label="Show">${[["all","All"],["wait","Waiting"],["ok","Approved"],["built","Built"]].map(([k,l])=>{const n=L.filter(F[k]).length;return `<button type="button" data-sub="chf:${k}" aria-pressed="${chF===k}" aria-label="${l}: ${n}"><span>${l}</span><b>${n}</b></button>`}).join("")}</div></div>`:""}
+  ${L.length?`<div class="card">${list.length?`<ul class="list">${list.map(row).join("")}</ul>`:`<div class="empty">${ic("check","xl")}<h3>Nothing here</h3><p>No changes in this list.</p></div>`}</div>`
+   :`<div class="card"><div class="empty">${ic("pencil","xl")}<h3>Changes to the building</h3><p>When someone asks for something different from the plans, like moving a door or more plug points, add it here. The builder prices it, the Project Lead decides, and approved changes count in Money and the finish date.</p>${chCanAsk()?`<button class="btn primary" data-act="chask">${ic("plus")}Ask for a change</button>`:""}</div></div>`}`;
+}
+/* ask for a change, or edit one that is not decided yet */
+function chAskSheet(id){
+  const c=id?(S.changes||[]).find(x=>x.id===id):null;if(id&&!c)return;
+  if(!chCanAsk()){toast("Ask the Project Lead for access to add changes.");return}
+  const R=rooms(),media=(c?.media||[]).slice();
+  sheet(c?"Edit the change":"Ask for a change",`<form id="f" novalidate>
+  <label class="f" for="cht">What should change?</label><input id="cht" class="t" maxlength="90" data-autofocus value="${esc(c?.title||"")}" placeholder="For example: Move the door 1 m to the left">
+  <p class="err" id="che" hidden>${ic("alert","sm")}Say what should change.</p>
+  <label class="f" for="chn">Why, and any details</label><textarea id="chn" class="t" rows="3" maxlength="600" placeholder="So the children walk straight onto the stoep">${esc(c?.note||"")}</textarea>
+  <label class="f" for="chp">Part of the build</label><select id="chp" class="t sel"><option value="">Not sure</option>${PHS.filter(p=>!isG(p[0])).map(p=>`<option value="${p[0]}" ${c?.phase===p[0]?"selected":""}>${esc(PSHORT[p[0]]||p[1])}</option>`).join("")}</select>
+  ${R.length>1?`<label class="f">Where</label><div class="chips" role="group" aria-label="Where" id="chr">${[["both","Both classrooms"],...R.map(r=>[r.id,r.name])].map(([k,l])=>`<button type="button" class="chip" data-r="${k}" aria-pressed="${(c?.room||"both")===k}">${esc(l)}</button>`).join("")}</div>`:""}
+  <label class="f">Photos or a sketch</label><div class="chph" id="chm"></div>
+  <div class="foot"><button class="btn primary block">${c?"Save changes":"Ask for this change"}</button></div></form>`,(sh,close)=>{
+    let room=c?.room||"both";
+    sh.querySelectorAll("#chr [data-r]").forEach(b=>b.onclick=()=>{room=b.dataset.r;sh.querySelectorAll("#chr [data-r]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.r===room))});
+    const drawM=()=>{const box=sh.querySelector("#chm");box.innerHTML=media.map((m,i)=>`<span class="chth"><span data-m="${m}" style="position:absolute;inset:0"></span><button type="button" class="chx" data-i="${i}" aria-label="Remove photo">${ic("x","sm")}</button></span>`).join("")+(media.length<4?`<button type="button" class="btn small" id="chadd">${ic("camera","sm")}Add photo</button>`:"");hydrate(box);
+      box.querySelectorAll(".chx").forEach(b=>b.onclick=()=>{media.splice(+b.dataset.i,1);drawM()});
+      box.querySelector("#chadd")?.addEventListener("click",()=>{const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.multiple=true;inp.onchange=async()=>{for(const f of[...inp.files].slice(0,4-media.length)){try{const bl=await prepPhoto(f,PSIZES[psize][1]),mid=uid();await mPut(mid,bl);queueMedia(mid);media.push(mid)}catch{}}drawM()};inp.click()})};
+    drawM();
+    sh.querySelector("#cht").oninput=()=>sh.querySelector("#che").hidden=true;
+    sh.querySelector("#f").onsubmit=e=>{e.preventDefault();const t=sh.querySelector("#cht").value.trim();if(!t){sh.querySelector("#che").hidden=false;sh.querySelector("#cht").focus();return}
+      const vals={title:t,note:sh.querySelector("#chn").value.trim(),phase:sh.querySelector("#chp").value,room,media:media.slice()};
+      if(c){const u=undoEdit(c,vals);save();close();render();toast("Change saved.",u);return}
+      const n={id:uid(),...vals,status:"asked",on:today(),by:me||sm.pname||"",byPid:sm.pid||"",price:null,days:0};
+      S.changes.push(n);logAct(`Asked for a change: ${t}`);save();close();chF="all";if(tab!=="changes")go("changes");else render();
+      toast("Change added. The builder can price it next.",()=>{const i=S.changes.indexOf(n);if(i>=0)S.changes.splice(i,1);save();render()});
+    };
+  });
+}
+/* one change: what it is, its steps, and the next step for the person looking */
+function chSheet(id){
+  const c=(S.changes||[]).find(x=>x.id===id);if(!c)return;
+  const mon=chSeeMoney(),st=c.status,step=(done,cur,txt)=>`<li class="chst ${done?"done":cur?"cur":""}"><span class="chdot">${done?ic("check","sm"):cur?ic("clock","sm"):""}</span><span>${txt}</span></li>`;
+  const priced=c.price!=null&&c.price!=="";
+  const steps=`<ol class="chsteps">${step(true,false,"Asked"+(c.by?" by "+esc(c.by):"")+" · "+esc(dshort(c.on)))}
+   ${step(priced,st==="asked","Priced by the builder"+(priced?": "+(mon?esc(chPriceTxt(c.price))+", ":"")+esc(chDaysTxt(+c.days||0)):""))}
+   ${st==="declined"?step(true,false,"Declined"+(c.decBy?" by "+esc(c.decBy):"")+" · "+esc(dshort(c.decOn))):step(st==="approved"||st==="built",st==="priced",(st==="priced"||st==="asked"?"Decision by the Project Lead":"Approved by the Project Lead")+(c.decOn&&(st==="approved"||st==="built")?" · "+esc(dshort(c.decOn)):""))}
+   ${st==="declined"?"":step(st==="built",st==="approved","Built"+(c.builtOn?" · "+esc(dshort(c.builtOn)):""))}</ol>`;
+  const canEdit=perm.manage||(c.byPid&&c.byPid===sm.pid&&(st==="asked"||st==="priced"))||(!sm.code&&chCanAsk());
+  let act="";
+  if(st==="asked"||st==="priced"&&!perm.manage)act=chCanPrice()?`<button type="button" class="btn ${st==="asked"?"primary":""} block" id="chpr">${ic("cash")}${priced?"Change the price":"Add the builder's price"}</button>`:`<p class="muted small" style="margin:0">${st==="asked"?"Waiting for the builder's price.":"Waiting for the Project Lead to decide."}</p>`;
+  if(st==="priced"&&perm.manage)act=`<div class="row" style="gap:8px"><button type="button" class="btn good block" id="chok">${ic("check")}Approve</button><button type="button" class="btn block" id="chno">${ic("x")}Decline</button></div>
+   <p class="hint" style="margin:8px 2px 0;text-align:center">${esc(chEffect(c))}</p><button type="button" class="linkbtn" id="chpr" style="display:block;margin:6px auto 0;min-height:44px">Change the price</button>`;
+  if(st==="approved")act=chCanAsk()?`<button type="button" class="btn primary block" id="chbuilt">${ic("check")}Mark as built</button>`:"";
+  if(st==="declined"&&perm.manage)act=`<button type="button" class="btn block" id="chre">${ic("pencil")}Decide again</button>`;
+  sheet(esc(c.title),`<p class="muted" style="margin:4px 0 10px">${esc([PSHORT[c.phase]||"",c.room&&c.room!=="both"?roomName(c.room):"Both classrooms"].filter(Boolean).join(" · "))}</p>
+  ${(c.media||[]).length||(c.builtMedia||[]).length?`<div class="chph">${[...(c.media||[]),...(c.builtMedia||[])].map((m,i)=>`<button type="button" class="chth" data-i="${i}" aria-label="Open photo ${i+1}"><span data-m="${m}" style="position:absolute;inset:0"></span></button>`).join("")}</div>`:""}
+  ${c.note?`<p style="margin:10px 0">${esc(c.note)}</p>`:""}
+  ${steps}
+  <div style="margin-top:12px">${act}</div>
+  ${canEdit?`<div class="row" style="gap:8px;justify-content:center;margin-top:10px"><button type="button" class="linkbtn" id="ched" style="min-height:44px">${ic("pencil","sm")}Edit</button><button type="button" class="linkbtn" id="chdel" style="min-height:44px;color:var(--red)">${ic("trash","sm")}Delete</button></div>`:""}`,(sh,close)=>{
+    hydrate(sh);const all=[...(c.media||[]),...(c.builtMedia||[])];
+    sh.querySelectorAll(".chth[data-i]").forEach(b=>b.onclick=()=>lightbox(all,+b.dataset.i));
+    sh.querySelector("#chpr")?.addEventListener("click",()=>{close();setTimeout(()=>chPriceSheet(c.id),60)});
+    sh.querySelector("#chok")?.addEventListener("click",()=>{const u=undoEdit(c,{status:"approved",decBy:me||sm.pname||"",decOn:today()});logAct(`Change approved: ${c.title}`);save();close();render();toast("Approved. Money and the finish date now include it.",u)});
+    sh.querySelector("#chno")?.addEventListener("click",()=>{const u=undoEdit(c,{status:"declined",decBy:me||sm.pname||"",decOn:today()});logAct(`Change declined: ${c.title}`);save();close();render();toast("Declined.",u)});
+    sh.querySelector("#chre")?.addEventListener("click",()=>{const u=undoEdit(c,{status:c.price!=null&&c.price!==""?"priced":"asked",decBy:"",decOn:""});save();close();render();toast("Back to waiting for a decision.",u)});
+    sh.querySelector("#chbuilt")?.addEventListener("click",()=>{const u=undoEdit(c,{status:"built",builtOn:today()});logAct(`Change built: ${c.title}`);save();close();render();toast("Marked as built.",u)});
+    sh.querySelector("#ched")?.addEventListener("click",()=>{close();setTimeout(()=>chAskSheet(c.id),60)});
+    sh.querySelector("#chdel")?.addEventListener("click",()=>{const i=S.changes.indexOf(c);if(i<0)return;S.changes.splice(i,1);logAct(`Deleted a change: ${c.title}`);save();close();render();toast("Change deleted.",()=>{S.changes.splice(Math.min(i,S.changes.length),0,c);save();render()})});
+  });
+}
+/* the builder's price: more (+) or less (−), and extra work days */
+function chPriceSheet(id){
+  const c=(S.changes||[]).find(x=>x.id===id);if(!c)return;
+  if(!chCanPrice()){toast("Only people who can edit money can add a price.");return}
+  let sign=+c.price<0?-1:1,days=+c.days||0;
+  sheet("The builder's price",`<form id="f" novalidate><p class="muted" style="margin:4px 0 10px">${esc(c.title)}</p>
+  <div class="chips" role="group" aria-label="More or less" id="chs"><button type="button" class="chip" data-s="1" aria-pressed="${sign>0}">Costs more</button><button type="button" class="chip" data-s="-1" aria-pressed="${sign<0}">Saves money</button></div>
+  <label class="f" for="cham">Amount</label><div class="amtin"><b>R</b><input id="cham" data-autofocus inputmode="decimal" placeholder="0" value="${c.price!=null&&c.price!==""?String(Math.abs(+c.price)).replace(".",","):""}"></div>
+  <p class="err" id="chae" hidden>${ic("alert","sm")}Enter the amount, or 0 if it costs nothing.</p>
+  <label class="f">Extra work days</label><div class="row" style="gap:10px;align-items:center"><button type="button" class="btn icon" id="chdm" aria-label="One day less">${ic("minus")}</button><b id="chdv" style="min-width:4ch;text-align:center;font-size:1.2rem"></b><button type="button" class="btn icon" id="chdp" aria-label="One day more">${ic("plus")}</button></div>
+  <p class="hint">Work days skip weekends and public holidays. Use a minus if the change saves time.</p>
+  <div class="foot"><button class="btn primary block">Save the price</button></div></form>`,(sh,close)=>{
+    const dv=()=>sh.querySelector("#chdv").textContent=(days>0?"+":"")+days;dv();
+    sh.querySelector("#chdm").onclick=()=>{days=Math.max(-60,days-1);dv()};sh.querySelector("#chdp").onclick=()=>{days=Math.min(120,days+1);dv()};
+    sh.querySelectorAll("#chs [data-s]").forEach(b=>b.onclick=()=>{sign=+b.dataset.s;sh.querySelectorAll("#chs [data-s]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s===b.dataset.s))});
+    sh.querySelector("#cham").oninput=()=>sh.querySelector("#chae").hidden=true;
+    sh.querySelector("#f").onsubmit=e=>{e.preventDefault();const raw=sh.querySelector("#cham").value.replace(/\s/g,"").replace(",",".");const v=parseFloat(raw);if(raw===""||isNaN(v)||v<0){sh.querySelector("#chae").hidden=false;return}
+      const price=Math.round(v*100)/100*sign;const u=undoEdit(c,{price,days,pricedOn:today(),status:c.status==="asked"?"priced":c.status});
+      logAct(`Change priced: ${c.title}, ${chPriceTxt(price)}`,true);save();close();render();toast(perm.manage&&c.status==="priced"?"Price saved. You can approve it now.":"Price saved. The Project Lead decides next.",u);
+      if(perm.manage)setTimeout(()=>chSheet(c.id),120)};
+  });
 }
 /* Expenses: everything bought or paid for outside the builder and the trades, with its till slips */
 function expensesV(){
@@ -1796,7 +1919,7 @@ function builderChartSvg(ms){
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Builder payments paid and planned, month by month">${grid}<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="#888"/>${bars}${xs}</svg>`;
 }
 function builderFacts(){
-  const ct=contractAmt(),paid=paidTotal(),left=Math.max(0,ct-paid),made=S.pays.filter(x=>x.paid).sort((a,b)=>(a.paidOn||"").localeCompare(b.paidOn||"")),planned=S.pays.filter(x=>!x.paid).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+  const ct=builderTotal(),paid=paidTotal(),left=Math.max(0,ct-paid),made=S.pays.filter(x=>x.paid).sort((a,b)=>(a.paidOn||"").localeCompare(b.paidOn||"")),planned=S.pays.filter(x=>!x.paid).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
   return {ct,paid,left,made,planned,pc:ct?Math.round(Math.min(100,paid/ct*100)):0,who:supName("jonathan")||"the builder"};
 }
 function builderText(){
@@ -2018,7 +2141,7 @@ function act(a,id,el){
   ({
    tipgo:()=>{const t=tipById(TIP.id);if(t)openTarget(t[3])},tipx:()=>{lsSet("b3-tipx",TIP.day);render()},tipsheet:()=>tipSheet(),cyc:()=>cycTask(id),opentask:()=>taskSheet(...id.split("|")),edittask:()=>taskSheet(...id.split("|")),
    deltask:()=>{const[k]=id.split("|");const f=roomF;delRecs(S.tasks,t=>t.key===k&&(f==="all"||t.room===f||t.room==="shared"),"Task")},
-   addtask:()=>addTaskSheet(id&&phase(id)?id:undefined),phphoto:()=>{const[i,g]=id.split("|");quickPhoto(i,undefined,!!g)},gbackup:()=>backupSheet(),bpexport:()=>builderExportSheet(),mexport:()=>moneyExportSheet(),addfurn:()=>furnSheet(),editfurn:()=>furnSheet(id),delfurn:()=>delRecs(S.furn,x=>x.id===id,"Item"),furnstarter:()=>furnStarter(),furnlb:()=>{const[rid,i]=id.split("|"),r=S.furn.find(x=>x.id===rid);if(r)lightbox(r.media||[],+i)},gofurn:()=>{bmode="furn";lsSet("build-bmode","furn");if(id)fRoom=id;go("build");render()},adddiary:()=>diarySheet(),editdiary:()=>diarySheet(id),godiary:()=>go("diary"),goexport:()=>exportSheet(),diaryshare:()=>{const tx=diaryText(14);if(!tx){toast("No diary entries in the last 14 days.");return}shareText(tx)},diaryprint:()=>diaryPrint(),savelink:()=>personSheet(sm.pid),linkdismiss:()=>{lsSet("build-linkdis",today());render()},cycboth:()=>cycMany(((el&&el.dataset.ids)||id).split(",")),docselect:()=>{docSel=docSel?null:new Set();render()},docall:()=>{const l=docList();docSel=docSel&&docSel.size===l.length?new Set():new Set(l.map(d=>d.id));render()},docprint:()=>printSelectedDocs(),gotasks:()=>{taskF=id||"";go("tasks")},gotrades:()=>{moneySeg="trades";go("money")},pushsheet:()=>pushSheet(),pushdismiss:()=>{lsSet("build-pushdis",today());render()},restore:()=>restoreSheet(),addtrade:()=>tradeSheet(),edittrade:()=>tradeSheet(id),opentrade:()=>tradeView(id),tradecmp:()=>tradeCmp(id),quotehow:()=>quoteHowSheet(),deltrade:()=>delRecs(S.trades,x=>x.id===id,"Quote"),tradeaccept:()=>{const t=S.trades.find(x=>x.id===id);if(!t)return;confirmSheet("Accept this quote?",`${tName(t)} (${t.trade}), ${money(tVal(t))}.`,"Yes, accept",()=>{const ex=tradeStatus(t,"accepted");logAct(`Accepted the ${t.trade} quote from ${tName(t)}: ${money(tVal(t))}`,1);save();render();toast("Quote accepted."+ex.msg,ex.undo)},true)},paystage:()=>{const[tid,sid]=id.split("|"),t=S.trades.find(x=>x.id===tid),sg=t&&(t.stages||[]).find(x=>x.id===sid);if(!sg)return;confirmSheet("Mark as paid?",`${money(sg.amount)} to ${tName(t)} (${t.trade}). It is saved as paid today.`,"Yes, mark paid",()=>{const u=undoEdit(sg,{paid:true,paidOn:today()});logAct(`Paid ${money(sg.amount)} to ${tName(t)} (${t.trade})`,1);save();render();toast(`${rand(sg.amount)} marked paid.`,u)},true)},goinbox:()=>go("inbox"),gopeople:()=>go("people"),newmsg:()=>newMsgSheet(),addperson:()=>personSheet(),editperson:()=>personSheet(id),msglb:()=>{const[mid,i]=id.split("|");const m=S.msgs.find(x=>x.id===mid);if(m)lightbox(m.media||[],+i)},sharesheet:()=>shareSheet(),bkdismiss:()=>{lsSet("build-bkdis",today());render()},phdrive:()=>driveSave(phasePhotoIds(id).map((m,i)=>({media:m,name:(PSHORT[id]||"Phase")+" photo "+(i+1)+".jpg"}))),phlb:()=>{const[pid,i]=id.split("|");lightbox(phasePhotoIds(pid),+i)},gomats:()=>go("mats"),gosite:()=>go("site"),gosnags:()=>go("snags"),addcost:()=>costSheet(),editcost:()=>costSheet(id),unlockextra:()=>moneyGate(()=>render()),delcost:()=>delRecs(S.costs,c=>c.id===id,"Expense"),
+   addtask:()=>addTaskSheet(id&&phase(id)?id:undefined),phphoto:()=>{const[i,g]=id.split("|");quickPhoto(i,undefined,!!g)},gbackup:()=>backupSheet(),chask:()=>chAskSheet(),chopen:()=>chSheet(id),gochanges:()=>{chF="wait";go("changes");render()},bpexport:()=>builderExportSheet(),mexport:()=>moneyExportSheet(),addfurn:()=>furnSheet(),editfurn:()=>furnSheet(id),delfurn:()=>delRecs(S.furn,x=>x.id===id,"Item"),furnstarter:()=>furnStarter(),furnlb:()=>{const[rid,i]=id.split("|"),r=S.furn.find(x=>x.id===rid);if(r)lightbox(r.media||[],+i)},gofurn:()=>{bmode="furn";lsSet("build-bmode","furn");if(id)fRoom=id;go("build");render()},adddiary:()=>diarySheet(),editdiary:()=>diarySheet(id),godiary:()=>go("diary"),goexport:()=>exportSheet(),diaryshare:()=>{const tx=diaryText(14);if(!tx){toast("No diary entries in the last 14 days.");return}shareText(tx)},diaryprint:()=>diaryPrint(),savelink:()=>personSheet(sm.pid),linkdismiss:()=>{lsSet("build-linkdis",today());render()},cycboth:()=>cycMany(((el&&el.dataset.ids)||id).split(",")),docselect:()=>{docSel=docSel?null:new Set();render()},docall:()=>{const l=docList();docSel=docSel&&docSel.size===l.length?new Set():new Set(l.map(d=>d.id));render()},docprint:()=>printSelectedDocs(),gotasks:()=>{taskF=id||"";go("tasks")},gotrades:()=>{moneySeg="trades";go("money")},pushsheet:()=>pushSheet(),pushdismiss:()=>{lsSet("build-pushdis",today());render()},restore:()=>restoreSheet(),addtrade:()=>tradeSheet(),edittrade:()=>tradeSheet(id),opentrade:()=>tradeView(id),tradecmp:()=>tradeCmp(id),quotehow:()=>quoteHowSheet(),deltrade:()=>delRecs(S.trades,x=>x.id===id,"Quote"),tradeaccept:()=>{const t=S.trades.find(x=>x.id===id);if(!t)return;confirmSheet("Accept this quote?",`${tName(t)} (${t.trade}), ${money(tVal(t))}.`,"Yes, accept",()=>{const ex=tradeStatus(t,"accepted");logAct(`Accepted the ${t.trade} quote from ${tName(t)}: ${money(tVal(t))}`,1);save();render();toast("Quote accepted."+ex.msg,ex.undo)},true)},paystage:()=>{const[tid,sid]=id.split("|"),t=S.trades.find(x=>x.id===tid),sg=t&&(t.stages||[]).find(x=>x.id===sid);if(!sg)return;confirmSheet("Mark as paid?",`${money(sg.amount)} to ${tName(t)} (${t.trade}). It is saved as paid today.`,"Yes, mark paid",()=>{const u=undoEdit(sg,{paid:true,paidOn:today()});logAct(`Paid ${money(sg.amount)} to ${tName(t)} (${t.trade})`,1);save();render();toast(`${rand(sg.amount)} marked paid.`,u)},true)},goinbox:()=>go("inbox"),gopeople:()=>go("people"),newmsg:()=>newMsgSheet(),addperson:()=>personSheet(),editperson:()=>personSheet(id),msglb:()=>{const[mid,i]=id.split("|");const m=S.msgs.find(x=>x.id===mid);if(m)lightbox(m.media||[],+i)},sharesheet:()=>shareSheet(),bkdismiss:()=>{lsSet("build-bkdis",today());render()},phdrive:()=>driveSave(phasePhotoIds(id).map((m,i)=>({media:m,name:(PSHORT[id]||"Phase")+" photo "+(i+1)+".jpg"}))),phlb:()=>{const[pid,i]=id.split("|");lightbox(phasePhotoIds(pid),+i)},gomats:()=>go("mats"),gosite:()=>go("site"),gosnags:()=>go("snags"),addcost:()=>costSheet(),editcost:()=>costSheet(id),unlockextra:()=>moneyGate(()=>render()),delcost:()=>delRecs(S.costs,c=>c.id===id,"Expense"),
    payall:()=>{payAll=!payAll;render()},resetpays:()=>confirmSheet("Reset all payments?","This clears every builder payment, paid and planned, and the expenses made from them. You can undo it right after.","Reset payments",()=>{const ps=[...S.pays],cs=S.costs.filter(c=>c.pay);S.pays.length=0;cs.forEach(c=>S.costs.splice(S.costs.indexOf(c),1));payAll=false;save();render();toast("All builder payments reset to R 0.",()=>{ps.forEach(x=>S.pays.push(x));cs.forEach(c=>S.costs.push(c))})}),recpay:()=>recPaySheet(),weekly:()=>weeklySheet(),addpay:()=>paySheet(),editpay:()=>paySheet(id),contract:()=>contractSheet(),diaryone:()=>{const e=S.diary.find(x=>x.id===id);if(e)shareText(diaryEntryText(e))},diarylb:()=>{const[eid,i]=id.split("|"),d=S.diary.find(x=>x.id===eid);if(d)lightbox(d.media||[],+i)},cheerpick:()=>{if(perm.manage)cheerSheet()},contractors:()=>contractorsSheet(),plprint:()=>planPrint(planOf(planSel)),vnplay:()=>vnPlay(id),odmove:()=>overdueSheet(),phall:()=>{lsSet("build-allph",lsGet("build-allph")==="1"?"":"1");render()},sinceopen:()=>{seenBase=Date.now();seenSave();actsSheet();render()},sincex:()=>{seenBase=Date.now();seenSave();render()},rpshow:()=>slidePickSheet(),rpopen:()=>{const l=S.logs.find(x=>x.id===id);if(!l)return;if(l.media?.length){lightbox(l.media.slice(),0,{caps:l.media.map(()=>rpCap(l)),owners:l.media.map(()=>l.id),show:true});return}sheet(dlabel(l.date),`<p style="margin:8px 0 12px;font-size:1.05rem;line-height:1.45;white-space:pre-wrap">${esc(l.text||"")}</p><p class="muted small">${[l.who,phaseName(l.phase)].filter(Boolean).map(esc).join(" · ")}</p><div class="foot"><button type="button" class="btn block" data-go="site">Open the site log</button></div>`,(sh,close)=>{sh.querySelector("[data-go]").addEventListener("click",()=>{close();go("site")})})},attmore:()=>{lsSet("build-attall",lsGet("build-attall")==="1"?"":"1");render()},wxrefresh:()=>{toast("Updating the weather…");wxLoad(true).then(()=>{render();toast(wx&&Date.now()-wx.t<6e4?"Weather is up to date.":"Could not load the weather. Check your connection.")})},joinlink:()=>shareSheet(),iosdismiss:()=>{lsSet("build-iosdis",today());render()},ncdismiss:()=>{lsSet("build-ncdis",today());render()},gedit:()=>{gEdit=!gEdit;render()},gadd:()=>gardenNameSheet(),gren:()=>gardenNameSheet(id),gdel:()=>gardenDel(id),pedit:()=>{if(!perm.manage)return;pEdit=!pEdit;render()},padd:()=>{if(perm.manage)phaseNameSheet()},pren:()=>{if(perm.manage)phaseNameSheet(id)},pdel:()=>{if(perm.manage)phaseDel(id)},pmv:()=>{if(!perm.manage)return;const[k,d]=id.split("|");phaseMove(k,+d)},estimate:()=>estimateSheet(),typicalpay:()=>typicalPays(),
    paypay:()=>{const x=S.pays.find(q=>q.id===id);if(!x)return;confirmSheet("Record this payment?",`${money(x.amount)} paid to the builder today.`,"Yes, record payment",()=>{const u=undoEdit(x,{paid:true,paidOn:today()});payCost(x);logAct(`Builder payment of ${money(x.amount)} recorded`,1);save();render();toast(`${rand(x.amount)} paid to the builder.`,()=>{u();payCost(x)})},true)},
    delpay:()=>{const x=S.pays.find(q=>q.id===id),lc=S.costs.find(c=>c.id==="pay_"+id);S.pays.splice(S.pays.indexOf(x),1);if(lc)S.costs.splice(S.costs.indexOf(lc),1);save();render();toast("Stage deleted.",()=>{S.pays.push(x);if(lc)S.costs.push(lc)})},
@@ -2170,7 +2293,7 @@ function recPaySheet(){
 }
 function weeklySheet(){
   const ct=contractAmt();if(!ct){toast("Set the contract amount first.");return contractSheet()}
-  const D=x=>new Date(x+"T12:00"),st=S.settings.start||today(),tg=S.settings.target;
+  const D=x=>new Date(x+"T12:00"),st=S.settings.start||today(),tg=endDate();
   let first=st<today()?today():st;while(D(first).getDay()!==5)first=addDays(first,1);
   const weeksTo=f=>tg?Math.max(1,Math.floor((D(tg)-D(f))/6048e5)+1):12;
   const left=Math.max(0,ct-paidTotal());
@@ -2543,7 +2666,7 @@ function reportTextFull(){
 /* ---------- sharing and sync (Supabase, one secret project code, newest change wins) ---------- */
 const SB_URL="https://oikwudpqmbnssttatlhc.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9pa3d1ZHBxbWJuc3N0dGF0bGhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxMTMzODEsImV4cCI6MjA5NTY4OTM4MX0.p6I9qlvre5TjF3qOVjAIBus3_PNrbvCF2cMXHe3uiXw";
 let sb=null,syncState="off",syncedAt=null,pulling=false,pushing=false,lastErr="";
-const COLS=["tasks","costs","mats","sups","logs","pays","acts","plans","docs","msgs","rcpt","trades","diary","furn"];
+const COLS=["tasks","costs","mats","sups","logs","pays","acts","plans","docs","msgs","rcpt","trades","diary","furn","changes"];
 const canon=v=>Array.isArray(v)?"["+v.map(canon).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}":JSON.stringify(v);
 const hashOf=r=>{const s=canon(r);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+":"+s.length};
 function recMap(){const m=new Map();COLS.forEach(k=>S[k].forEach(r=>m.set(k+"|"+r.id,{r})));m.set("settings|main",{r:S.settings});return m}
@@ -2829,7 +2952,7 @@ function wireMics(sh){
 let curveSub="progress";
 const DMS=x=>new Date(x+"T12:00").getTime();
 function timelineCard(){
-  const st=S.settings.start,en=S.settings.target;
+  const st=S.settings.start,en=endDate();
   if(!st||!en)return `<div class="card"><h2>Timeline</h2><p class="muted small">Set a start and finish date in More, Project details, to see the timeline.</p></div>`;
   const a=DMS(st),b=DMS(en),span=Math.max(1,b-a),tot=G(BT()).length||1,td=DMS(today());let acc=0;
   const rows=PHS.map(([id])=>{
@@ -2843,7 +2966,7 @@ function timelineCard(){
   <p class="hint">Each phase gets a share of the project dates by how many tasks it has. The bar fills as tasks are done. Amber means the planned end has passed.</p></div>`;
 }
 function curveData(kind){
-  const st=S.settings.start,en=S.settings.target;if(!st||!en)return null;
+  const st=S.settings.start,en=endDate();if(!st||!en)return null;
   const a=DMS(st),days=Math.round((DMS(en)-a)/864e5);if(days<7)return null;
   const todayI=Math.max(0,Math.min(days,Math.round((DMS(today())-a)/864e5)));
   const idx=d=>Math.round((DMS(d)-a)/864e5),fmt=i=>dshort(addDays(st,i));
@@ -3204,7 +3327,7 @@ const ROLE_PICK=["site","builder","owner","decor","finance","other"];
 const roleLabel=r=>(ROLES[r]||ROLES.other).label;
 const DEFAULT_PEOPLE=[["Albert","site"],["Jonathan","builder"],["Newberry","owner"],["Talana","decor"],["Audrey","finance"]];
 const READ_ACTS0=["report","lb","phlb","payall","gomats","gosite","acts","theme","export","phba","lockmoney","plzin","plzout","plfit","plfull","opendoc","docunlock","plprev","plnext","phdrive","gbackup"].concat(["goinbox","gopeople","newmsg","msglb","sharesheet"]);
-const READ_ACTS=READ_ACTS0.concat(["sinceopen","sincex","phall","rpshow","vnplay","plprint","rpopen","contractors","dnotes","gotasks","gotrades","pushsheet","pushdismiss","attmore","diaryone","diarylb","iosdismiss","opentask","docselect","docall","docprint","godiary","goextra","goexport","diaryshare","diaryprint","savelink","linkdismiss","gofurn","furnlb","phtlb","weekshare","phcmp","mbar","slipexport","slipview","thread","msgdec","snagexport","msgdel","msgclear","gosnags","attsheet","bmore","tipgo","tipx","tipsheet","wkgoals","bpexport","mexport","pusend","pupick","tradecmp","quotehow"]);
+const READ_ACTS=READ_ACTS0.concat(["chopen","gochanges","chask","sinceopen","sincex","phall","rpshow","vnplay","plprint","rpopen","contractors","dnotes","gotasks","gotrades","pushsheet","pushdismiss","attmore","diaryone","diarylb","iosdismiss","opentask","docselect","docall","docprint","godiary","goextra","goexport","diaryshare","diaryprint","savelink","linkdismiss","gofurn","furnlb","phtlb","weekshare","phcmp","mbar","slipexport","slipview","thread","msgdec","snagexport","msgdel","msgclear","gosnags","attsheet","bmore","tipgo","tipx","tipsheet","wkgoals","bpexport","mexport","pusend","pupick","tradecmp","quotehow"]);
 const MONEY_ACTS=["addcost","editcost","delcost","budget","addpay","editpay","delpay","recpay","paypay","paycost","contract","typicalpay","weekly","resetpays","payall","report"];
 MONEY_ACTS.push("addtrade","edittrade","deltrade","opentrade","tradeaccept","paystage");
 const NOTE_ACTS=["addphoto","phphoto","adddoc"];
@@ -3877,7 +4000,7 @@ function moneyCharts(){
 /* ---------- Export the money overview: as a message, a picture, a spreadsheet or a printout ---------- */
 function moneyFacts(){
   const E=estSum(),td=today(),parties=[],due=[];
-  if(E.ct>0)parties.push({n:"Builder",v:E.ct,p:Math.min(E.ct,E.paidB)});
+  if(E.ct>0)parties.push({n:chAmt()?"Builder and changes":"Builder",v:E.ct,p:Math.min(E.ct,E.paidB)});
   tGroups().forEach(g=>{const lv=g.items.filter(t=>t.status==="accepted"),v=sum(lv,tVal);if(v>0)parties.push({n:g.name,v,p:Math.min(v,sum(lv,tPaid))})});
   if(E.othAll>0)parties.push({n:"Expenses",v:E.othAll,p:E.othPaid});
   parties.sort((x,y)=>y.v-x.v);
@@ -3963,7 +4086,7 @@ function overallV(){
     return '<li class="tap nxrow" tabindex="0" '+x.attr+'><span class="row-ic '+(od?"red":"sky")+'">'+ic("calendar")+'</span><div class="grow"><div class="lt">'+esc(x.who)+'</div><div class="ls '+(od?"bad":"")+'">'+esc(meta)+'</div></div><span class="amt">'+money0(x.amt)+'</span><button type="button" class="btn good nxpay" '+x.pay+' aria-label="Mark '+esc(x.who)+' payment of '+money0(x.amt)+' as paid">'+ic("check")+'</button></li>'}).join("")+'</ul>'+(nx.length>nxShow.length?'<p class="hint" style="margin:8px 0 0">'+(nx.length-nxShow.length)+' more planned. Open Build or Trades to see them all.</p>':"")+'</div>':"";
   /* who gets what: one list for the builder, each trade and other expenses */
   const parties=[];
-  if(ct>0)parties.push({n:"Builder",v:ct,p:Math.min(ct,paidB),attr:'data-sub="mseg:build"'});
+  if(ct>0)parties.push({n:chAmt()?"Builder and changes":"Builder",v:ct,p:Math.min(ct,paidB),attr:'data-sub="mseg:build"'});
   tGroups().forEach(g=>{const lv=g.items.filter(t=>t.status==="accepted"),v=sum(lv,tVal);if(v>0)parties.push({n:g.name,v,p:Math.min(v,sum(lv,tPaid)),attr:lv.length===1?'data-act="opentrade" data-id="'+lv[0].id+'"':'data-sub="mseg:trades"'})});
   if(othAll>0)parties.push({n:"Expenses",v:othAll,p:othPaid,attr:'data-sub="mseg:exp"'});
   parties.sort((x,y)=>y.v-x.v);
@@ -4297,7 +4420,7 @@ function tasksV(){
 function attentionItems(){
   const open=S.tasks.filter(t=>t.status!=="done"),td=today(),out=[];
   const stuck=uk(open.filter(t=>t.status==="stuck")),od=uk(open.filter(t=>t.due&&t.due<td)),mine=sm.code?uk(open.filter(t=>asgHas(t,sm.pid))):0;
-  const chk=perm.manage?uk(open.filter(t=>t.status==="check")):0;if(chk)out.push(["check","",`${chk} task${chk===1?" is":"s are"} waiting for your check`,"gotasks","check"]);
+  const chk=perm.manage?uk(open.filter(t=>t.status==="check")):0;if(chk)out.push(["check","",`${chk} task${chk===1?" is":"s are"} waiting for your check`,"gotasks","check"]);{const cd=perm.manage?(S.changes||[]).filter(c=>c.status==="priced").length:0;if(cd)out.push(["pencil","",`${cd} change${cd===1?" is":"s are"} waiting for your decision`,"gochanges",""])}
   {const fchk=perm.manage?S.furn.filter(t=>t.status==="check").length:0;if(fchk)out.push(["check","",`${fchk} furniture item${fchk===1?" is":"s are"} waiting for your check`,"gofurn",""])}
   if(stuck)out.push(["alert","red",`${stuck} task${stuck===1?" is":"s are"} stuck`,"gotasks","stuck"]);
   if(od)out.push(["clock","red",`${od} task${od===1?" is":"s are"} overdue`,"gotasks","overdue"]);
@@ -4308,7 +4431,7 @@ function attentionItems(){
     if(soon.length)out.push(["cash",ov?"red":"",`${soon.length} trade payment${soon.length===1?"":"s"} ${ov?"overdue or ":""}due this week`,"gotrades",""]);
     const w=S.trades.filter(t=>t.status==="received").length;if(w)out.push(["hammer","",`${w} quote${w===1?"":"s"} waiting for a decision`,"gotrades",""]);
   }
-  if(lvl("diary")>=2){const hr=new Date().getHours(),dw=new Date().getDay();if(hr>=14&&dw!==0&&(!S.settings.start||S.settings.start<=td)&&(!S.settings.target||td<=S.settings.target)&&!S.diary.some(e=>e.date===td))out.push(["book","","No daily diary entry yet today","adddiary",""])}
+  if(lvl("diary")>=2){const hr=new Date().getHours(),dw=new Date().getDay();if(hr>=14&&dw!==0&&(!S.settings.start||S.settings.start<=td)&&(!endDate()||td<=endDate())&&!S.diary.some(e=>e.date===td))out.push(["book","","No daily diary entry yet today","adddiary",""])}
   const un=unreadMsgs().length;if(un)out.push(["bell","",`${un} unread update${un===1?"":"s"}`,"goinbox",""]);
   const low=S.mats.filter(m=>mEff(m)==="low").length;if(low&&lvl("mats")>=1)out.push(["truck","",`${low} item${low===1?"":"s"} low or out of stock`,"gomats",""]);
   return out;
@@ -5588,7 +5711,7 @@ function weekV(){
   <div class="card rc"><div class="eyebrow">Next week's targets</div>${w.next.length?days.map(d=>`<div class="wkday">${esc(wkDay(d))}</div><div class="rlist">${w.next.filter(t=>t.due===d).map(row).join("")}</div>`).join(""):`<p class="muted" style="margin:0 0 10px">No tasks have a due date next week yet. Give tasks a due date and they appear here as targets.</p><button type="button" class="btn" data-act="gotasks" data-id="all">${ic("clip")}Open tasks</button>`}</div>`;
 }
 function reportV(){
-  const all=G(BT()),d=doneN(all),p=pct(d,all.length),td=today(),D=x=>new Date(x+"T12:00").getTime(),st=S.settings.start,en=S.settings.target;
+  const all=G(BT()),d=doneN(all),p=pct(d,all.length),td=today(),D=x=>new Date(x+"T12:00").getTime(),st=S.settings.start,en=endDate();
   const left=en?workDays(td,en):null,f=forecast(),canM=lvl("money")>=1;
   /* the headline */
   let head="Set your dates",vc="var(--sky)",ico="calendar",line=`${d} of ${all.length} tasks done (${p}%).`;
@@ -5631,7 +5754,7 @@ function reportV(){
   if(canM){
     if(!moneyOK)money=`<div class="card rc"><div class="eyebrow">Project money</div><p class="muted" style="margin:8px 0 10px">The money figures are locked.</p><button class="btn" data-act="unlockextra">${ic("lock")}Unlock</button></div>`;
     else{
-      const ct=contractAmt(),est=+S.settings.estimate||0,paidB=paidTotal(),tc=tCommit(),tp=tPaidAll(),oth=S.costs.filter(c=>!c.pay),othAll=sum(oth,c=>c.amount),othPaid=sum(oth.filter(c=>c.paid),c=>c.amount);
+      const ct=builderTotal(),est=+S.settings.estimate||0,paidB=paidTotal(),tc=tCommit(),tp=tPaidAll(),oth=S.costs.filter(c=>!c.pay),othAll=sum(oth,c=>c.amount),othPaid=sum(oth.filter(c=>c.paid),c=>c.amount);
       const committed=ct+tc+othAll,paid=paidB+tp+othPaid,still=Math.max(0,ct-paidB)+Math.max(0,tc-tp)+(othAll-othPaid),free=est-committed;
       money=`<div class="card rc"><div class="eyebrow">Project money</div>
        <div class="rstats"><div><span class="eyebrow">Estimate</span><b>${est?money0(est):"Not set"}</b></div><div><span class="eyebrow">Paid</span><b>${money0(paid)}</b></div><div><span class="eyebrow">To pay</span><b>${money0(still)}</b></div></div>
