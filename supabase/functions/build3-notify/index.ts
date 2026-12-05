@@ -9,6 +9,18 @@ const cors = {
 };
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
+/* quiet hours in South African time: { on, from "18:00", to "06:30", d [days quiet all day, 0 Sunday] } */
+const mins = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : -1; };
+function inQuiet(q: any) {
+  if (!q?.on) return false;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Johannesburg", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+  const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(String(parts.weekday)), min = +parts.hour * 60 + +parts.minute;
+  if (Array.isArray(q.d) && q.d.includes(dow)) return true;
+  const f = mins(q.from), t = mins(q.to);
+  if (f < 0 || t < 0 || f === t) return false;
+  return f < t ? min >= f && min < t : min >= f || min < t;
+}
+
 async function vapid() {
   const { data } = await db.from("build3_secrets").select("k,v").in("k", ["vapid_public", "vapid_private"]);
   const m: Record<string, string> = Object.fromEntries((data || []).map((r: any) => [r.k, r.v]));
@@ -36,8 +48,15 @@ Deno.serve(async (req: Request) => {
     if (!pids.length) return json({ sent: 0, failed: 0 });
     const { data: subs } = await db.from("build3_push").select("endpoint,p256dh,auth").eq("code", code).in("pid", pids);
     if (!subs || !subs.length) return json({ sent: 0, failed: 0 });
+    const msg = { title: String(b.title || "Newberry Build").slice(0, 80), body: String(b.body || "").slice(0, 160), open: String(b.open || "").slice(0, 20) };
+    // quiet hours (the project's Notification times): keep it, build3-daily delivers it when they end
+    const { data: st } = await db.from("build3_records").select("data").eq("code", code).eq("kind", "settings").eq("id", "main").maybeSingle();
+    if (inQuiet(st?.data?.notify?.quiet)) {
+      await db.from("build3_held").insert({ code, pids, payload: msg });
+      return json({ sent: 0, failed: 0, held: pids.length });
+    }
     webpush.setVapidDetails("https://newberry-montessori-dashboard.vercel.app", k.vapid_public, k.vapid_private);
-    const payload = JSON.stringify({ title: String(b.title || "Newberry Build").slice(0, 80), body: String(b.body || "").slice(0, 160), open: String(b.open || "").slice(0, 20) });
+    const payload = JSON.stringify(msg);
     let sent = 0, failed = 0;
     await Promise.all(subs.map(async (s: any) => {
       try {
