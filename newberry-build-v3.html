@@ -1295,8 +1295,13 @@ function render(){
   hydrate(v);hydrateBg(v);countUp(v);fitPhaseNames(v);appBadge();document.documentElement.style.setProperty("--hdrh",(document.querySelector("header.top")?.offsetHeight||64)+"px");if(tab==="plans")initPlanView();if(tab==="week")wkBA();if(tab==="pupd")pupdInit();
   v.querySelectorAll("svg.chart").forEach(wireChart);if(lvl("tasks")>=2)v.querySelectorAll("ul.reord").forEach(ul=>holdDrag(ul,curPh));
   if(lvl("tasks")>=2){v.querySelectorAll(".ptile").forEach(tl=>longPress(tl,()=>tileMenu(tl)));v.querySelectorAll(".list li").forEach(li=>{const bs=[...li.querySelectorAll('[data-act="cyc"],[data-act="cycboth"]')];if(bs.length){const q=li.querySelector('[data-act="opentask"],[data-act="edittask"]');swipeRow(li,()=>cycMany(bs.flatMap(b=>(b.dataset.ids||b.dataset.id).split(","))),q?()=>taskQuick(q.dataset.id):null)}})}
-  setSync(syncState);
+  setSync(syncState);nccPost();
 }
+/* Newberry Control Center: when this app is opened inside the Control Center,
+   send it a short summary of the numbers so its dashboard stays live. Nothing is sent otherwise. */
+function nccPost(){if(window.parent===window||!sm.code||!sm.lastPull)return;clearTimeout(nccPost.t);nccPost.t=setTimeout(()=>{try{
+  const ph=PHS.map(([id])=>{const ts=G(S.tasks.filter(t=>t.phase===id)),dn=doneN(ts);return{n:ts.length,dn,go:dn>0||ts.some(t=>t.status==="doing"||t.status==="check")}});
+  parent.postMessage({type:"ncc:summary",app:"build",data:{workDaysLeft:endDate()?workDays(today(),endDate()):0,openTasks:uk(S.tasks.filter(t=>t.status!=="done")),toOrder:S.mats.filter(m=>needsOrder(m)&&(m.qty>0||secOf(m)!=="stock")).length,contractors:S.sups.length,phasesTotal:PHS.length,phasesStarted:ph.filter(x=>x.go).length,phasesDone:ph.filter(x=>x.n&&x.dn===x.n).length}},"https://newberry-control-center.vercel.app")}catch(e){}},400)}
 const empty=(icon,h,p,btn)=>`<div class="card empty">${ic(icon,"xl")}<h3>${h}</h3><p>${p}</p>${btn||""}</div>`;
 const phaseName=id=>phase(id)?.[1]||"Other";
 const curPhases=()=>{const p=PHS.find(p=>S.tasks.some(t=>t.phase===p[0]&&t.status!=="done"));return p?[p[0]]:[]};
