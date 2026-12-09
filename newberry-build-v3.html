@@ -3091,7 +3091,11 @@ function completeCard(ts){
 function layoutFab(open){
   document.querySelectorAll('[data-fab="msg"]').forEach(b=>b.style.display=sm.code&&canSend()?"":"none");
   document.querySelectorAll(".fab-grp").forEach(g=>{g.hidden=![...g.querySelectorAll(".fab-item")].some(b=>getComputedStyle(b).display!=="none")});
-  const cap=$("#fab").getBoundingClientRect();$("#fab-menu").style.bottom=Math.max(12,innerHeight-cap.top+26)+"px";
+  /* phone: the + is at the bottom, so the menu opens above it. Desktop rail: the + is near the top, so the menu opens beside it.
+     Either way it never runs off the screen; on a short window it scrolls */
+  const cap=$("#fab").getBoundingClientRect(),mn=$("#fab-menu"),st=mn.style;
+  if(cap.top<innerHeight/2){const top=Math.max(12,Math.round(cap.top));Object.assign(st,{top:top+"px",bottom:"auto",left:Math.round(cap.right+12)+"px",right:"auto",margin:"0",maxHeight:(innerHeight-top-12)+"px",overflowY:"auto",transformOrigin:"0 0"})}
+  else{const bottom=Math.max(12,innerHeight-cap.top+26);Object.assign(st,{top:"",left:"",right:"",margin:"",transformOrigin:"",bottom:bottom+"px",maxHeight:(innerHeight-bottom-12)+"px",overflowY:"auto"})}
   if(open)buzz(8);
 }
 /* ---------- money password ---------- */
