@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 // Scheduled phone notifications for Newberry Build 3: the daily tip ("pickprompt" asks the lead to choose, "tip" sends it),
-// a morning nudge, an afternoon daily diary reminder and a Friday summary.
+// a morning nudge, an afternoon daily diary reminder, a Friday summary and the daily stock check reminder.
 // Mode "due" (called every 15 minutes) sends whatever each project's Notification times say is due, in South African time,
 // and delivers messages that were held during quiet hours once they end.
 // The fixed modes still work when called directly. Called only by the database scheduler, with the cron key kept in build3_secrets.
@@ -38,6 +38,19 @@ const TIPS: [string, string, string, string][] = [
   ["ban", "Choose the phase photo", "Pick the photo shown on each phase banner so Build looks like your site.", ""],
   ["slipx", "Export your slips", "Export every scanned slip with its total when the finance team asks for them.", "money"],
 ];
+/* South African public holidays, the same rules as the app (a Sunday holiday moves to Monday, plus Good Friday and Family Day) */
+function saHolidays(y: number) {
+  const set = new Set<string>(), P = (n: number) => String(n).padStart(2, "0");
+  const put = (m: number, d: number) => { const dt = new Date(Date.UTC(y, m - 1, d, 12)); set.add(y + "-" + P(m) + "-" + P(d)); if (dt.getUTCDay() === 0) { const n = new Date(Date.UTC(y, m - 1, d + 1, 12)); set.add(n.getUTCFullYear() + "-" + P(n.getUTCMonth() + 1) + "-" + P(n.getUTCDate())); } };
+  [[1, 1], [3, 21], [4, 27], [5, 1], [6, 16], [8, 9], [9, 24], [12, 16], [12, 25], [12, 26]].forEach(([m, d]) => put(m, d));
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * mm + 114) / 31), da = ((h + l - 7 * mm + 114) % 31) + 1;
+  [-2, 1].forEach((o) => { const dt = new Date(Date.UTC(y, mo - 1, da + o, 12)); set.add(dt.getUTCFullYear() + "-" + P(dt.getUTCMonth() + 1) + "-" + P(dt.getUTCDate())); });
+  return set;
+}
+const isWorkDay = (s: string) => { const d = new Date(s + "T12:00:00Z"), w = d.getUTCDay(); return w !== 0 && w !== 6 && !saHolidays(d.getUTCFullYear()).has(s); };
+/* the same rule as the app's lvl(): the lead can change everything, otherwise the area level, 1 (look only) when it is not set */
+const areaLevel = (p: any, a: string) => p.perm?.manage ? 2 : (typeof p.perm?.areas?.[a] === "number" ? p.perm.areas[a] : 1);
+const hhmm = (n: number) => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
 const list = (a: string[], n: number) => a.slice(0, n).join(", ") + (a.length > n ? " and " + (a.length - n) + " more" : "");
 
 /* Notification times: the same defaults as the app (settings.notify). Days are 0 Sunday to 6 Saturday. */
@@ -177,6 +190,33 @@ Deno.serve(async (req: Request) => {
         if (error) continue; // another run got there first
         await run(MODE_OF[k], [code]);
         ran.push(k);
+      }
+      /* stock check: at the count-by time, a reminder to whoever counts (everyone who can change Materials when nobody is chosen),
+         and an hour later to the backup. Only on work days and only while nobody has counted today. Opens the count. */
+      const st = settingsOf.get(code) || {}, at = mins(st.stockAt || "07:30");
+      if (at >= 0 && isWorkDay(td) && (!st.start || st.start <= td)) {
+        for (const [k, t] of [["stock", at], ["stock2", at + 60]] as [string, number][]) {
+          if (now.min < t || now.min >= t + 60 || already.has(code + "|" + k)) continue;
+          const ppl = (people || []).filter((p: any) => p.code === code);
+          const who = st.stockWho && ppl.some((p: any) => p.pid === st.stockWho) ? st.stockWho : "";
+          const back = who && st.stockBack && st.stockBack !== who && ppl.some((p: any) => p.pid === st.stockBack) ? st.stockBack : "";
+          if (k === "stock2" && !back) continue;
+          const { data: mrecs } = await db.from("build3_records").select("data").eq("code", code).eq("kind", "mats").eq("deleted", false);
+          const daily = (mrecs || []).map((r: any) => r.data).filter((m: any) => m && m.daily && (m.sec || "stock") === "stock");
+          if (!daily.length) continue;
+          const { error } = await db.from("build3_sent").insert({ code, mode: k, day: td });
+          if (error) continue; // another run got there first
+          if (daily.some((m: any) => (m.moves || []).some((x: any) => x.t === "count" && x.date === td))) { skipped++; continue; }
+          const names = daily.map((m: any) => String(m.name || "")).filter(Boolean);
+          if (k === "stock") {
+            const to = who ? [who] : ppl.filter((p: any) => areaLevel(p, "mats") >= 2).map((p: any) => p.pid);
+            for (const pid of to) await send(code, pid, "Stock check due", "Count " + list(names, 3) + " by " + hhmm(at) + ". Tap to start.", "stockcheck");
+          } else {
+            const wn = String(ppl.find((p: any) => p.pid === who)?.name || "The counter").split(" ")[0];
+            await send(code, back, "Stock check not done", wn + " has not counted yet. Can you do today's stock check?", "stockcheck");
+          }
+          ran.push(k);
+        }
       }
       /* quiet hours are over: deliver what waited. More than 3 for one person become one summary */
       if (!inQuiet(cfg.quiet, now)) {

@@ -890,6 +890,31 @@ div.rph .rpall{display:inline-flex;align-items:center;gap:2px;min-height:44px;pa
 .donefx{animation:dfx .42s ease-in forwards;border-radius:12px;pointer-events:none}
 @keyframes dbn{0%{transform:scale(1)}40%{transform:scale(1.3)}70%{transform:scale(.92)}100%{transform:scale(1)}}
 .dbounce{animation:dbn .36s ease-out;background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+/* ---------- Wide screens (laptop and desktop): use the width; phones are untouched ---------- */
+@media (min-width:1100px){
+  .wrap{max-width:1120px}
+  #view[data-tab=home]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;grid-auto-flow:row dense;align-items:start}
+  #view[data-tab=home]>*{grid-column:1/-1;min-width:0}
+  #view[data-tab=home]>.ovcol{grid-column:1}
+  #view[data-tab=home]>.ovcol+div.card{grid-column:2}
+  #view[data-tab=money-overall]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;grid-auto-flow:row dense;align-items:start}
+  #view[data-tab=money-overall]>*{grid-column:1/-1;min-width:0}
+  #view[data-tab=money-overall]>div.card{grid-column:auto}
+  #view[data-tab=money-overall]>div.card:last-of-type{grid-column:2;grid-row:span 2}
+  .scs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .scs>.sc:last-child:nth-child(odd){grid-column:auto}
+  .scs>.sc:last-child:nth-child(3n+1){grid-column:1/-1}
+  .scs>.sc:last-child:nth-child(3n+2){grid-column:span 2}
+  .list li.mrow{flex-wrap:nowrap;align-items:center}
+  .list li.mrow>.grow{flex:1 1 auto;min-width:0}
+  .list li.mrow>.mtks{flex:0 0 auto;order:1;margin:0 4px 0 12px;flex-wrap:nowrap}
+  .list li.mrow>.btn{order:2;flex:0 0 auto}
+}
+/* side menu on a computer: the date stays on one line and the menu starts below the heading at any text size */
+@media (min-width:900px){header.top .grow{min-width:0}header.top .small>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}nav.tabs{padding-top:calc(28px + 5.6rem)}}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:8px;font:600 .85rem var(--display);background:var(--card,transparent)}
+.kbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.kbl:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -1414,7 +1439,7 @@ function render(){const qf=document.activeElement?.id==="qa"?document.activeElem
   $("#pname").textContent=S.settings.name||"Newberry Build";
   document.title=`${({stock:"Stock check",changes:"Changes",build:"Build",home:"Overview",money:"Money",more:"More",phase:"Phase",plans:"Plans",docs:"Documents",mats:"Materials",site:"Site log",inbox:"Updates",people:"People",tasks:"Tasks",diary:"Daily diary",garden:"Garden",extra:"Extra labour",report:"Report",week:"Report",pupd:"Report",weather:"Weather",photos:"Photos",snags:"Snags"})[tab]} · Newberry Build 3`;
   $("#tdot").hidden=!S.tasks.some(t=>t.status==="stuck");
-  if(tab!=="docs")docSel=null;paintBell();document.body.classList.toggle("nrep",!canReport());const v=$("#view");v.innerHTML=({stock:stockV,changes:changesV,build:buildV,home,phase:phaseV,plans:plansV,docs:docsV,money:moneyV,mats:matsV,site:siteV,more,inbox:inboxV,people:peopleV,tasks:tasksV,diary:diaryV,garden:gardenV,report:reportV,week:weekV,pupd:pupdV,weather:weatherV,photos:photosV,snags:snagsV})[tab]();
+  if(tab!=="docs")docSel=null;paintBell();document.body.classList.toggle("nrep",!canReport());const v=$("#view");v.dataset.tab=tab==="money"?"money-"+(moneySeg==="slips"?"exp":moneySeg):tab;v.innerHTML=({stock:stockV,changes:changesV,build:buildV,home,phase:phaseV,plans:plansV,docs:docsV,money:moneyV,mats:matsV,site:siteV,more,inbox:inboxV,people:peopleV,tasks:tasksV,diary:diaryV,garden:gardenV,report:reportV,week:weekV,pupd:pupdV,weather:weatherV,photos:photosV,snags:snagsV})[tab]();
   compactRows(v);
   v.querySelectorAll("[data-act]").forEach(el=>el.addEventListener("click",()=>act(el.dataset.act,el.dataset.id,el)));v.querySelectorAll(".nxpay,.scord").forEach(b=>b.addEventListener("click",e=>e.stopPropagation()));
   v.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>{if(el._lp){el._lp=false;return}const[t,f]=el.dataset.go.split(":");if(t==="phase"&&f)curPh=f;if(t==="site"&&f)logSub=f;if(t==="mats"&&f)matF=f;go(t)}));
@@ -1749,12 +1774,12 @@ function home(){
   const sched=schedule();
   return `<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:-1px">Overview</h2>
   <div class="qa one"><button class="main" data-act="addphoto">${ic("camera")}Photo</button><button data-act="gostock">${ic("truck")}Material</button><button data-go="report">${ic("trend")}Report</button><button data-go="pupd" style="grid-column:1/-1">${ic("image")}Photo update to share</button></div>
-  ${todayCard()}
+  <div class="ovcol">${todayCard()}
   ${tipCard()}
   ${(()=>{const f=S.furn.length&&lvl("furn")>=1?fStats(S.furn):null,bar=(go,l,v)=>`<button type="button" class="ovb" ${go}><span class="ovl">${l}</span><b>${v}%</b><span class="meter"><i style="width:${v}%"></i></span></button>`;
    return `<section class="card ovs"><div class="row between" style="gap:10px;align-items:flex-start"><div><div class="eyebrow" style="margin:0">Schedule</div><div class="big" style="font-size:1.7rem;line-height:1.1">${left===null?"–":left>=0?left:-left}<small style="font-size:.9rem;font-weight:500"> ${left===null?"":left>=0?"work days left":"work days over"}</small></div><div class="muted small">${S.settings.start?dshort(S.settings.start):"?"} to ${endDate()?dshort(endDate()):"?"}</div></div><div class="row wr" style="gap:6px;justify-content:flex-end">${sched.chip}</div></div>
    <div class="ovbs">${bar('data-go="build"',R.length>1?"Classrooms":esc(R[0].name),p)}${f?bar('data-act="gofurn"',"Furniture",f.p):""}</div>
-   <div class="row wr" style="gap:8px;margin-top:12px">${issues?`<button type="button" class="chip tone-bad" data-go="snags" aria-pressed="false">${ic("alert","sm")}${issues} snag${issues===1?"":"s"} to fix</button>`:""}${toOrder?`<button type="button" class="chip tone-info" data-go="mats:all" aria-pressed="false">${ic("truck","sm")}${toOrder} to order</button>`:""}${issues||toOrder?"":`<span class="small muted">${ic("check","sm")} No open snags and nothing to order.</span>`}</div></section>`})()}
+   <div class="row wr" style="gap:8px;margin-top:12px">${issues?`<button type="button" class="chip tone-bad" data-go="snags" aria-pressed="false">${ic("alert","sm")}${issues} snag${issues===1?"":"s"} to fix</button>`:""}${toOrder?`<button type="button" class="chip tone-info" data-go="mats:all" aria-pressed="false">${ic("truck","sm")}${toOrder} to order</button>`:""}${issues||toOrder?"":`<span class="small muted">${ic("check","sm")} No open snags and nothing to order.</span>`}</div></section>`})()}</div>
   ${nextCard(nu,R)}
   <details class="ovd"><summary>${ic("trend","sm")}<span>Timeline, progress curve and activity</span>${ic("chev","sm")}</summary>${timelineCard()}${curveCard("progress")}${actCard()}</details>`;
 }
@@ -2673,7 +2698,7 @@ function stockCheckSheet(setup){
     const sugs=t=>{t=t.trim().toLowerCase();if(t.length<1)return"";const hit=L.filter(r=>r.m&&!r.on&&r.name.toLowerCase().includes(t)).slice(0,5);return hit.length?`<p class="hint" style="margin:10px 0 6px">Already in Materials:</p><div class="scsug">${hit.map(r=>`<button type="button" class="btn small" data-pick="${r.id}">${ic("plus","sm")}${esc(r.name)} <span class="muted">${esc(r.unit)}</span></button>`).join("")}</div>`:""};
     const row=r=>ed===r.id?`<li class="scedit" data-id="${r.id}"><div class="grow"><label class="sr-only" for="scn">Item name</label><input id="scn" class="t" maxlength="100" value="${esc(r.name)}" placeholder="For example: Cement" autocomplete="off"><div class="row" style="gap:8px;margin-top:8px;align-items:center"><label class="sr-only" for="scu">Unit</label><select id="scu" class="t sel" style="flex:1">${unitOpts(r.unit)}</select><button type="button" class="btn small primary" data-ok>Done</button></div>${r.m?"":`<div id="scsug">${sugs(r.name)}</div>`}<button type="button" class="linkbtn scdel" data-del>${ic("x","sm")}${r.m?"Remove from the daily check":"Cancel"}</button></div></li>`
       :`<li class="tap" data-id="${r.id}"><div class="grow"><div class="lt">${esc(r.name)}</div><div class="ls">${esc(r.unit)}${r.m?"":" · new"}</div></div><span class="btn small icon scedb" aria-hidden="true">${ic("pencil","sm")}</span></li>`;
-    sheet("Daily stock check",`<label class="f" for="sct" style="margin-top:4px">Count by</label><input id="sct" class="t" type="time" value="${esc(scDueAt())}"><p class="hint">After this time on work days, a reminder pops up in the middle of the screen until the count is saved.</p>${(()=>{const P=peopleList().filter(p=>p.active);if(!P.length)return "";const opt=(v,cur)=>P.map(p=>`<option value="${p.pid}" ${p.pid===cur?"selected":""}>${esc(p.name)}</option>`).join("");return `<label class="f" for="scw">Who counts</label><select id="scw" class="t sel"><option value="">Anyone in the team</option>${opt(0,S.settings.stockWho)}</select><p class="hint">Only this person gets the reminder at the count-by time.</p><div id="scbw"${S.settings.stockWho?"":" hidden"}><label class="f" for="scb">Backup</label><select id="scb" class="t sel"><option value="">No backup</option>${opt(0,S.settings.stockBack)}</select><p class="hint">Gets the reminder an hour later if the count is still not done.</p></div>`})()}<div class="row scsnd" style="gap:12px;align-items:center;margin-top:14px"><span class="grow"><b>Sound</b><span class="muted small" style="display:block">A short chime with the reminder on this phone</span></span><button type="button" class="ntsw" id="scsw" role="switch" aria-checked="${lsGet("build3-scsound")!=="0"}" aria-label="Sound with the reminder"><i></i></button></div><button type="button" class="btn block" id="sctry" style="margin-top:12px">${ic("bell")}Try the reminder now</button><p class="hint">Shows the reminder and plays the chime on this phone, whatever the day.</p><label class="f">Items to count</label><ul class="list" id="scp"></ul><button type="button" class="btn block" id="scadd" style="margin-top:10px">${ic("plus")}Add an item</button><div class="foot"><button type="button" class="btn primary block" id="scs">Save</button></div>`,(sh,close)=>{
+    sheet("Daily stock check",`<label class="f" for="sct" style="margin-top:4px">Count by</label><input id="sct" class="t" type="time" value="${esc(scDueAt())}"><p class="hint">After this time on work days, a phone notification is sent and a reminder pops up in the middle of the screen until the count is saved. The notification needs phone notifications switched on for this app.</p>${(()=>{const P=peopleList().filter(p=>p.active);if(!P.length)return "";const opt=(v,cur)=>P.map(p=>`<option value="${p.pid}" ${p.pid===cur?"selected":""}>${esc(p.name)}</option>`).join("");return `<label class="f" for="scw">Who counts</label><select id="scw" class="t sel"><option value="">Anyone in the team</option>${opt(0,S.settings.stockWho)}</select><p class="hint">Only this person gets the reminder at the count-by time.</p><div id="scbw"${S.settings.stockWho?"":" hidden"}><label class="f" for="scb">Backup</label><select id="scb" class="t sel"><option value="">No backup</option>${opt(0,S.settings.stockBack)}</select><p class="hint">Gets the reminder an hour later if the count is still not done.</p></div>`})()}<div class="row scsnd" style="gap:12px;align-items:center;margin-top:14px"><span class="grow"><b>Sound</b><span class="muted small" style="display:block">A short chime with the reminder on this phone</span></span><button type="button" class="ntsw" id="scsw" role="switch" aria-checked="${lsGet("build3-scsound")!=="0"}" aria-label="Sound with the reminder"><i></i></button></div><button type="button" class="btn block" id="sctry" style="margin-top:12px">${ic("bell")}Try the reminder now</button><p class="hint">Shows the reminder and plays the chime on this phone, whatever the day.</p><label class="f">Items to count</label><ul class="list" id="scp"></ul><button type="button" class="btn block" id="scadd" style="margin-top:10px">${ic("plus")}Add an item</button><div class="foot"><button type="button" class="btn primary block" id="scs">Save</button></div>`,(sh,close)=>{
       const ul=sh.querySelector("#scp"),sw=sh.querySelector("#scw"),sb=sh.querySelector("#scb");
       if(sw)sw.onchange=()=>{sh.querySelector("#scbw").hidden=!sw.value;if(sb&&sb.value===sw.value)sb.value=""};
       sh.querySelector("#scsw").onclick=e=>{const b=e.currentTarget,on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);lsSet("build3-scsound",on?"1":"0");if(on)scChime()};
@@ -5083,7 +5108,7 @@ async function tipSheet(){
     };
   });
 }
-function openTarget(t){if(t==="tip"){go("home");return}if(t==="tippick"){if(perm.manage)tipSheet();return}if(["mats","money","photos","plans","build","home"].includes(t)){go(t);return}if(t==="furn"){bmode="furn";lsSet("build-bmode","furn");go("build");render()}else if(t==="check"){taskF="check";go("tasks")}else if(t==="inbox")go("inbox");else if(t==="tasks"){taskF="me";go("tasks")}else if(t==="diary")go("diary");else if(t==="report")go("report");else if(t==="snags")go("snags")}
+function openTarget(t){if(t==="tip"){go("home");return}if(t==="stockcheck"){go("stock");setTimeout(()=>{if(lvl("mats")>=2&&dailyMats().length&&!checkToday()&&!closeSheet)stockCheckSheet()},450);return}if(t==="tippick"){if(perm.manage)tipSheet();return}if(["mats","money","photos","plans","build","home"].includes(t)){go(t);return}if(t==="furn"){bmode="furn";lsSet("build-bmode","furn");go("build");render()}else if(t==="check"){taskF="check";go("tasks")}else if(t==="inbox")go("inbox");else if(t==="tasks"){taskF="me";go("tasks")}else if(t==="diary")go("diary");else if(t==="report")go("report");else if(t==="snags")go("snags")}
 try{navigator.serviceWorker?.addEventListener("message",e=>{if(e.data&&e.data.open)openTarget(e.data.open)})}catch{}
 {const m=location.hash.match(/open=([a-z]+)/);if(m){history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>openTarget(m[1]),700)}}
 
@@ -5690,6 +5715,19 @@ function deliveriesSheet(by){
   });
 }
 /* search everything this person can see: tasks, materials, contacts, quotes, documents and the site log */
+/* Keyboard shortcuts for a computer: never while typing, or with a form, menu or picture open */
+const KB=[["1","Build"],["2","Overview"],["3","Money"],["4","More"],["/","Search"],["N","Add a task"],["?","These shortcuts"],["Esc","Close a form or menu"]];
+function kbSheet(){sheet("Keyboard shortcuts",KB.map(([k,l])=>`<div class="kbl"><span>${l}</span><span class="kbd">${k}</span></div>`).join(""))}
+addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing)return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(closeSheet||fullPlan||document.querySelector(".pop,#lbx,#mkp,[role=menu]")||document.body.classList.contains("lock"))return;
+  const k=e.key,tb={"1":"build","2":"home","3":"money","4":"more"}[k];
+  if(tb){const b=document.querySelector('nav.tabs [data-tab="'+tb+'"]');if(b){e.preventDefault();b.click()}}
+  else if(k==="/"){e.preventDefault();searchSheet()}
+  else if(k==="n"||k==="N"){e.preventDefault();act("addtask")}
+  else if(k==="?"){e.preventDefault();kbSheet()}
+});
 function searchSheet(){
   const more=new Set();
   sheet("Search",`<input id="sq" class="t" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Tasks, materials, contacts, quotes…" aria-label="Search" data-autofocus value="${esc(lsGet("b3-sq"))}"><div id="sr" aria-live="polite"></div>`,(sh,close)=>{
