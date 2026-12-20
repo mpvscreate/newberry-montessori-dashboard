@@ -858,6 +858,13 @@ div.rph .rpall{display:inline-flex;align-items:center;gap:2px;min-height:44px;pa
 /* one row design: status pill (and amount) on the right */
 .rend{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto;text-align:right;max-width:46%}
 .rend .pill{font-size:.74rem;padding:2px 9px}
+#scbub{position:fixed;left:50%;top:50%;z-index:35;transform:translate(-50%,-50%);animation:scbIn .45s cubic-bezier(.2,1.3,.3,1) both}#scbub.out{animation:scbOut .2s ease-in both}
+.scb-main{position:relative;width:8.6rem;height:8.6rem;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:10px;font-family:var(--body);box-shadow:0 0 0 8px var(--glow-soft),0 18px 44px rgba(0,0,0,.4)}
+.scb-main .i{width:30px;height:30px}.scb-main b{font:700 1rem/1.1 var(--display)}.scb-main small{font-size:.8rem;font-weight:600}
+.scb-main::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--accent);animation:scbPulse 2s ease-out infinite;pointer-events:none}
+.scb-x{position:absolute;top:-2px;right:-2px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--sheet);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+@keyframes scbIn{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}@keyframes scbOut{to{opacity:0;transform:translate(-50%,-50%) scale(.6)}}@keyframes scbPulse{from{transform:scale(1);opacity:.75}to{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){#scbub,#scbub.out,.scb-main::before{animation:none}}
 .sccard{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:12px 0 0}.sccard .row-ic{flex:none}.scset{margin-top:12px}
 .scl li{align-items:center;gap:10px}.scd{color:var(--muted)}.scd:empty{display:none}.scd.up{color:var(--amber);font-weight:600}
 .scst{display:flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:99px;background:var(--paper)}.scst button{width:40px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.scst input{width:54px;min-height:44px;border:0;background:none;text-align:center;font:600 1.05rem var(--body);color:var(--ink);padding:0}
@@ -1393,7 +1400,7 @@ function render(){const qf=document.activeElement?.id==="qa"?document.activeElem
   hydrate(v);hydrateBg(v);countUp(v);fitPhaseNames(v);appBadge();document.documentElement.style.setProperty("--hdrh",(document.querySelector("header.top")?.offsetHeight||64)+"px");if(tab==="plans")initPlanView();if(tab==="week")wkBA();if(tab==="pupd")pupdInit();
   v.querySelectorAll("svg.chart").forEach(wireChart);if(lvl("tasks")>=2)v.querySelectorAll("ul.reord").forEach(ul=>holdDrag(ul,curPh));
   if(lvl("tasks")>=2){v.querySelectorAll(".ptile").forEach(tl=>longPress(tl,()=>tileMenu(tl)));v.querySelectorAll(".list li").forEach(li=>{const bs=[...li.querySelectorAll('[data-act="cyc"],[data-act="cycboth"]')];if(bs.length){const q=li.querySelector('[data-act="opentask"],[data-act="edittask"]');swipeRow(li,()=>cycMany(bs.flatMap(b=>(b.dataset.ids||b.dataset.id).split(","))),q?()=>taskQuick(q.dataset.id):null)}})}
-  wireQa(v,qf);setSync(syncState);nccPost();
+  wireQa(v,qf);paintScBub();setSync(syncState);nccPost();
 }
 /* Newberry Control Center: when this app is opened inside the Control Center
    (https://newberry-control-center.vercel.app), it sends that page a short summary:
@@ -2540,10 +2547,24 @@ function matSheet(id,defPhase){
       if(m){const u=undoEdit(m,vals);save();close();render();toast("Item saved.",u)}else{const n={id:uid(),...vals,moves:[]};S.mats.push(n);matSec=n.sec;save();const un=()=>S.mats.splice(S.mats.indexOf(n),1);if(matAgain){render();toast("Item added. Add the next one.",un);q.value="1";nm.focus();nm.select()}else{close();render();toast("Item added.",un)}}};
   });
 }
+/* when the count-by time has passed on a work day and nobody has counted yet, a circle pops up in the middle of the screen */
+const SCB_K="build3-scb-snooze",scDueAt=()=>S.settings.stockAt||"07:30";
+function scDue(){if(lvl("mats")<2||!dailyMats().length)return false;const td=today();if(!isWorkDay(new Date(td+"T12:00:00Z")))return false;if(S.settings.start&&S.settings.start>td)return false;if(endDate()&&td>endDate())return false;if(checkToday())return false;const n=new Date(),hh=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");return hh>=scDueAt()}
+function paintScBub(){
+  let b=document.getElementById("scbub");const show=scDue()&&!closeSheet&&Date.now()>(+lsGet(SCB_K)||0)&&!document.getElementById("mkp")&&!document.getElementById("lbx");
+  if(!show){if(b&&!b.classList.contains("out")){b.classList.add("out");setTimeout(()=>b.remove(),RM()?0:220)}return}
+  if(b&&!b.classList.contains("out"))return;if(b)b.remove();
+  b=document.createElement("div");b.id="scbub";b.setAttribute("role","alert");
+  b.innerHTML=`<button type="button" class="scb-main" aria-label="Stock check due since ${scDueAt()}. Start the count">${ic("clip")}<b>Stock check</b><small>Due ${scDueAt()}</small></button><button type="button" class="scb-x" aria-label="Remind me in an hour">${ic("x","sm")}</button>`;
+  b.querySelector(".scb-main").onclick=()=>{b.remove();stockCheckSheet()};
+  b.querySelector(".scb-x").onclick=()=>{lsSet(SCB_K,String(Date.now()+36e5));b.classList.add("out");setTimeout(()=>b.remove(),RM()?0:220);toast("Reminder again in an hour.")};
+  document.body.append(b);buzz(20);
+}
+setInterval(()=>{try{paintScBub()}catch{}},30000);addEventListener("visibilitychange",()=>{if(!document.hidden)try{paintScBub()}catch{}});
 function stockCheckCard(){
   if(lvl("mats")<1)return "";const d=dailyMats(),c=checkToday(),ed=lvl("mats")>=2;
   if(!d.length)return ed&&S.mats.some(m=>secOf(m)==="stock")?`<button type="button" class="btn block scset" data-act="stockcheck" data-id="setup">${ic("clip")}Set up a daily stock check</button>`:"";
-  return `<div class="card sccard"><span class="row-ic ${c?"green":""}">${ic(c?"check":"clip")}</span><div class="grow"><div class="lt">${c?"Stock checked "+hm(c.at):"Stock check not done today"}</div><div class="ls">${esc((c&&c.who?"By "+c.who+" · ":"")+d.length+" item"+(d.length===1?"":"s")+(c?"":" to count"))}</div></div>${ed?`<button type="button" class="btn small${c?"":" primary"}" data-act="stockcheck">${c?"Count again":"Start"}</button>`:""}</div>`;
+  return `<div class="card sccard"><span class="row-ic ${c?"green":""}">${ic(c?"check":"clip")}</span><div class="grow"><div class="lt">${c?"Stock checked "+hm(c.at):"Stock check not done today"}</div><div class="ls">${esc((c&&c.who?"By "+c.who+" · ":"")+d.length+" item"+(d.length===1?"":"s")+(c?"":" to count · by "+scDueAt()))}</div></div>${ed?`<button type="button" class="btn small${c?"":" primary"}" data-act="stockcheck">${c?"Count again":"Start"}</button>`:""}</div>`;
 }
 function stockCheckSheet(setup){
   if(lvl("mats")<2){toast(AREA_MSG("mats"));return}
@@ -2552,15 +2573,15 @@ function stockCheckSheet(setup){
   const items=all.filter(m=>m.daily);
   if(setup||!items.length){
     const pick=new Set(items.map(m=>m.id));
-    sheet("Items to count daily",`<p class="muted" style="margin:6px 0 10px">Tick the stock to count every work day, like cement, sand and paint.</p><ul class="list" id="scp">${all.map(m=>`<li class="tap" data-id="${m.id}"><button type="button" class="mtk" aria-pressed="${pick.has(m.id)}" aria-label="${esc(m.name)}"><span class="mtc">${pick.has(m.id)?ic("check","sm"):""}</span></button><div class="grow"><div class="lt">${esc(m.name)}</div><div class="ls">${esc(m.unit)}</div></div></li>`).join("")}</ul><div class="foot"><button type="button" class="btn primary block" id="scs">Save</button></div>`,(sh,close)=>{
+    sheet("Daily stock check",`<label class="f" for="sct" style="margin-top:4px">Count by</label><input id="sct" class="t" type="time" value="${esc(scDueAt())}"><p class="hint">After this time on work days, a reminder pops up in the middle of the screen until the count is saved.</p><label class="f">Items to count</label><p class="muted" style="margin:2px 0 8px">Tick the stock to count every work day, like cement, sand and paint.</p><ul class="list" id="scp">${all.map(m=>`<li class="tap" data-id="${m.id}"><button type="button" class="mtk" aria-pressed="${pick.has(m.id)}" aria-label="${esc(m.name)}"><span class="mtc">${pick.has(m.id)?ic("check","sm"):""}</span></button><div class="grow"><div class="lt">${esc(m.name)}</div><div class="ls">${esc(m.unit)}</div></div></li>`).join("")}</ul><div class="foot"><button type="button" class="btn primary block" id="scs">Save</button></div>`,(sh,close)=>{
       sh.querySelectorAll("#scp li").forEach(li=>li.addEventListener("click",()=>{const id=li.dataset.id,on=!pick.has(id);on?pick.add(id):pick.delete(id);const b=li.querySelector(".mtk");b.setAttribute("aria-pressed",on);b.querySelector(".mtc").innerHTML=on?ic("check","sm"):""}));
-      sh.querySelector("#scs").onclick=()=>{all.filter(m=>!!m.daily!==pick.has(m.id)).forEach(m=>{m.daily=pick.has(m.id)});save();close();render();if(pick.size)setTimeout(()=>stockCheckSheet(),150);else toast("No items are counted daily.")};
+      sh.querySelector("#scs").onclick=()=>{const tv=sh.querySelector("#sct").value;if(/^\d\d:\d\d$/.test(tv))S.settings.stockAt=tv;all.filter(m=>!!m.daily!==pick.has(m.id)).forEach(m=>{m.daily=pick.has(m.id)});save();close();render();if(pick.size)setTimeout(()=>stockCheckSheet(),150);else toast("No items are counted daily.")};
     });return}
   const td=today(),rows=items.map(m=>({m,lc:lastCount(m),exp:mLeft(m)}));let photo=null;
   sheet("Stock check",`<p class="muted" style="margin:4px 0 6px">${esc(dlabel(td))} · ${hm(new Date().toISOString())}. Count what is on site now.</p>
   <ul class="list scl">${rows.map((r,i)=>`<li><div class="grow"><div class="lt">${esc(r.m.name)}</div><div class="ls">${esc(r.lc?"Last count "+num(+r.lc.qty,2)+" "+r.m.unit+" · "+whenLabel(r.lc):"Not counted yet · "+r.m.unit)}</div><div class="ls scd" data-d="${i}"></div></div><div class="scst"><button type="button" data-i="${i}" data-s="-1" aria-label="One less ${esc(r.m.name)}">${ic("minus","sm")}</button><input inputmode="decimal" data-v="${i}" value="${nPlain(Math.max(0,r.exp))}" aria-label="${esc(r.m.name)} on site, in ${esc(r.m.unit)}"><button type="button" data-i="${i}" data-s="1" aria-label="One more ${esc(r.m.name)}">${ic("plus","sm")}</button></div></li>`).join("")}</ul>
   <div class="photo-add" style="margin-top:12px"><button type="button" class="btn" id="scph">${ic("camera")}Photo of the store</button></div><input type="file" id="scf" accept="image/*" capture="environment" hidden><p class="hint" id="scpn"></p>
-  <div class="foot"><button type="button" class="btn primary block" id="scgo">Save count</button><button type="button" class="linkbtn" id="scch" style="margin-top:6px">Change which items</button></div>`,(sh,close)=>{
+  <div class="foot"><button type="button" class="btn primary block" id="scgo">Save count</button><button type="button" class="linkbtn" id="scch" style="margin-top:6px">Change items or time</button></div>`,(sh,close)=>{
     const inp=i=>sh.querySelector(`[data-v="${i}"]`);
     const diff=i=>{const v=parseAmt(inp(i).value),r=rows[i],el=sh.querySelector(`[data-d="${i}"]`);if(!(v>=0)||!r.lc&&!r.exp){el.textContent="";el.className="ls scd";return}const d=Math.round((v-r.exp)*100)/100;el.textContent=d<0?num(-d,2)+(r.lc?" used since the last count":" used since deliveries"):d>0?num(d,2)+" more than expected. Check it.":"";el.className="ls scd"+(d>0?" up":"")};
     rows.forEach((r,i)=>{inp(i).addEventListener("input",()=>diff(i));inp(i).addEventListener("focus",e=>e.target.select())});
