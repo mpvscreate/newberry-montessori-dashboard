@@ -866,7 +866,7 @@ div.rph .rpall{display:inline-flex;align-items:center;gap:2px;min-height:44px;pa
 @keyframes scbIn{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}@keyframes scbOut{to{opacity:0;transform:translate(-50%,-50%) scale(.6)}}@keyframes scbPulse{from{transform:scale(1);opacity:.75}to{transform:scale(1.35);opacity:0}}
 @media (prefers-reduced-motion:reduce){#scbub,#scbub.out,.scb-main::before{animation:none}}
 .ro .i{vertical-align:-.15em}.ro.soon{color:var(--accent);font-weight:600}.ro-h{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;font-size:.9rem;color:var(--muted)}.ro-h .i{margin-top:.2em}.ro-h.soon{color:var(--accent);font-weight:600}
-#scp li.tap .scedb{flex:none}.scedit{display:block}.scedit .t{width:100%}.scdel{display:inline-flex;gap:6px;align-items:center;color:var(--red);margin-top:8px;min-height:40px;padding:0}
+#scp li.tap .scedb{flex:none}.scedit{display:block}.scedit .t{width:100%}.scsug{display:flex;flex-wrap:wrap;gap:6px}.scsug .btn{gap:4px}.scempty .lt{font-weight:600}.scdel{display:inline-flex;gap:6px;align-items:center;color:var(--muted);margin-top:8px;min-height:40px;padding:0}
 .sccard{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:12px 0 0}.sccard .row-ic{flex:none}.scset{margin-top:12px}
 .scl li{align-items:center;gap:10px}.scd{color:var(--muted)}.scd:empty{display:none}.scd.up{color:var(--amber);font-weight:600}
 .scst{display:flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:99px;background:var(--paper)}.scst button{width:40px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.scst input{width:54px;min-height:44px;border:0;background:none;text-align:center;font:600 1.05rem var(--body);color:var(--ink);padding:0}
@@ -2587,28 +2587,31 @@ function stockCheckSheet(setup){
   if(!all.length){toast("Add stock items under Materials first.");return}
   const items=all.filter(m=>m.daily);
   if(setup||!items.length){
-    /* edit the list here: tick, rename, change the unit, delete, add. Nothing changes until Save. */
-    const L=all.map(m=>({id:m.id,m,name:m.name,unit:m.unit,on:!!m.daily})),gone=new Set();let ed=null,sure=null;
+    /* the list starts empty: only what is counted daily shows. Add by name; matching Materials items are offered so nothing is doubled. Nothing changes until Save. */
+    const L=all.map(m=>({id:m.id,m,name:m.name,unit:m.unit,on:!!m.daily}));let ed=null;
     const unitOpts=u=>[...new Set([...UNITS,u])].map(x=>`<option ${x===u?"selected":""}>${esc(x)}</option>`).join("");
-    const used=r=>r.m&&((r.m.moves||[]).length||(r.m.orders||[]).length);
-    const row=r=>ed===r.id?`<li class="scedit" data-id="${r.id}"><div class="grow"><label class="sr-only" for="scn">Item name</label><input id="scn" class="t" maxlength="100" value="${esc(r.name)}" placeholder="For example: Cement"><div class="row" style="gap:8px;margin-top:8px;align-items:center"><label class="sr-only" for="scu">Unit</label><select id="scu" class="t sel" style="flex:1">${unitOpts(r.unit)}</select><button type="button" class="btn small primary" data-ok>Done</button></div><button type="button" class="linkbtn scdel" data-del>${ic("trash","sm")}${sure===r.id?(used(r)?"Tap again: its counts and deliveries go too":"Tap again to delete"):"Delete this item"}</button></div></li>`
-      :`<li class="tap" data-id="${r.id}"><button type="button" class="mtk" aria-pressed="${r.on}" aria-label="Count ${esc(r.name)} daily"><span class="mtc">${r.on?ic("check","sm"):""}</span></button><div class="grow"><div class="lt">${esc(r.name)}</div><div class="ls">${esc(r.unit)}${r.m?"":" · new"}</div></div><button type="button" class="btn small icon scedb" data-ed aria-label="Edit ${esc(r.name)}">${ic("pencil","sm")}</button></li>`;
-    sheet("Daily stock check",`<label class="f" for="sct" style="margin-top:4px">Count by</label><input id="sct" class="t" type="time" value="${esc(scDueAt())}"><p class="hint">After this time on work days, a reminder pops up in the middle of the screen until the count is saved.</p><label class="f">Items to count</label><p class="hint" style="margin:2px 0 8px">Tick what to count every work day. Tap the pencil to rename, change the unit or delete.</p><ul class="list" id="scp"></ul><button type="button" class="btn block" id="scadd" style="margin-top:10px">${ic("plus")}Add a stock item</button><div class="foot"><button type="button" class="btn primary block" id="scs">Save</button></div>`,(sh,close)=>{
+    const sugs=t=>{t=t.trim().toLowerCase();if(t.length<1)return"";const hit=L.filter(r=>r.m&&!r.on&&r.name.toLowerCase().includes(t)).slice(0,5);return hit.length?`<p class="hint" style="margin:10px 0 6px">Already in Materials:</p><div class="scsug">${hit.map(r=>`<button type="button" class="btn small" data-pick="${r.id}">${ic("plus","sm")}${esc(r.name)} <span class="muted">${esc(r.unit)}</span></button>`).join("")}</div>`:""};
+    const row=r=>ed===r.id?`<li class="scedit" data-id="${r.id}"><div class="grow"><label class="sr-only" for="scn">Item name</label><input id="scn" class="t" maxlength="100" value="${esc(r.name)}" placeholder="For example: Cement" autocomplete="off"><div class="row" style="gap:8px;margin-top:8px;align-items:center"><label class="sr-only" for="scu">Unit</label><select id="scu" class="t sel" style="flex:1">${unitOpts(r.unit)}</select><button type="button" class="btn small primary" data-ok>Done</button></div>${r.m?"":`<div id="scsug">${sugs(r.name)}</div>`}<button type="button" class="linkbtn scdel" data-del>${ic("x","sm")}${r.m?"Remove from the daily check":"Cancel"}</button></div></li>`
+      :`<li class="tap" data-id="${r.id}"><div class="grow"><div class="lt">${esc(r.name)}</div><div class="ls">${esc(r.unit)}${r.m?"":" · new"}</div></div><span class="btn small icon scedb" aria-hidden="true">${ic("pencil","sm")}</span></li>`;
+    sheet("Daily stock check",`<label class="f" for="sct" style="margin-top:4px">Count by</label><input id="sct" class="t" type="time" value="${esc(scDueAt())}"><p class="hint">After this time on work days, a reminder pops up in the middle of the screen until the count is saved.</p><label class="f">Items to count</label><ul class="list" id="scp"></ul><button type="button" class="btn block" id="scadd" style="margin-top:10px">${ic("plus")}Add an item</button><div class="foot"><button type="button" class="btn primary block" id="scs">Save</button></div>`,(sh,close)=>{
       const ul=sh.querySelector("#scp");
-      const keep=()=>{if(!ed)return true;const r=L.find(x=>x.id===ed),n=sh.querySelector("#scn");if(!r||!n)return true;const v=n.value.trim();if(!v){showErr(sh,n,"Write a name, or delete the item.");return false}r.name=v;r.unit=sh.querySelector("#scu").value;return true};
-      const paint=()=>{ul.innerHTML=L.filter(r=>!gone.has(r.id)).map(row).join("")||`<li><div class="grow muted">No stock items. Add one below.</div></li>`;
-        ul.querySelectorAll("li.tap").forEach(li=>li.addEventListener("click",ev=>{const r=L.find(x=>x.id===li.dataset.id);if(ev.target.closest("[data-ed]")){if(!keep())return;ed=r.id;sure=null;paint();const n=sh.querySelector("#scn");n.focus();n.select();return}r.on=!r.on;const b=li.querySelector(".mtk");b.setAttribute("aria-pressed",r.on);b.querySelector(".mtc").innerHTML=r.on?ic("check","sm"):""}));
-        const li=ul.querySelector(".scedit");if(li){const r=L.find(x=>x.id===li.dataset.id);
-          li.querySelector("[data-ok]").onclick=()=>{if(keep()){ed=null;paint()}};
-          li.querySelector("#scn").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();if(keep()){ed=null;paint()}}});
-          li.querySelector("[data-del]").onclick=()=>{if(sure!==r.id){sure=r.id;li.querySelector("[data-del]").innerHTML=ic("trash","sm")+(used(r)?"Tap again: its counts and deliveries go too":"Tap again to delete");return}if(r.m)gone.add(r.id);else L.splice(L.indexOf(r),1);ed=null;sure=null;paint()}}};
+      const keep=()=>{if(!ed)return true;const r=L.find(x=>x.id===ed),n=sh.querySelector("#scn");if(!r||!n)return true;const v=n.value.trim();if(!v){if(!r.m){L.splice(L.indexOf(r),1);return true}showErr(sh,n,"Write a name, or remove the item.");return false}r.name=v;r.unit=sh.querySelector("#scu").value;return true};
+      const paint=()=>{const vis=L.filter(r=>r.on);
+        ul.innerHTML=vis.map(row).join("")||`<li class="scempty"><div class="grow"><div class="lt">Nothing to count yet</div><div class="ls">Add what is checked every work day, like cement, sand and paint.</div></div></li>`;
+        ul.querySelectorAll("li.tap").forEach(li=>li.addEventListener("click",()=>{if(!keep())return;ed=li.dataset.id;paint();const n=sh.querySelector("#scn");n.focus();n.select()}));
+        const li=ul.querySelector(".scedit");if(li){const r=L.find(x=>x.id===li.dataset.id),n=li.querySelector("#scn");
+          const done=()=>{if(keep()){ed=null;paint()}};
+          li.querySelector("[data-ok]").onclick=done;
+          n.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();done()}});
+          const wirePick=()=>li.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{const p=L.find(x=>x.id===b.dataset.pick);p.on=true;L.splice(L.indexOf(r),1);ed=null;paint()});
+          if(!r.m){n.addEventListener("input",()=>{li.querySelector("#scsug").innerHTML=sugs(n.value);wirePick()});wirePick()}
+          li.querySelector("[data-del]").onclick=()=>{if(r.m)r.on=false;else L.splice(L.indexOf(r),1);ed=null;paint()}}};
       paint();
-      sh.querySelector("#scadd").onclick=()=>{if(!keep())return;const r={id:"new"+uid(),m:null,name:"",unit:"bags",on:true};L.push(r);ed=r.id;sure=null;paint();const n=sh.querySelector("#scn");n.focus();n.scrollIntoView({block:"center"})};
+      sh.querySelector("#scadd").onclick=()=>{if(!keep())return;const r={id:"new"+uid(),m:null,name:"",unit:"bags",on:true};L.push(r);ed=r.id;paint();const n=sh.querySelector("#scn");n.focus();n.scrollIntoView({block:"center"})};
       sh.querySelector("#scs").onclick=()=>{
-        if(!keep())return;const blank=L.find(r=>!r.m&&!r.name.trim());if(blank){L.splice(L.indexOf(blank),1)}
+        if(!keep())return;
         const snap=JSON.stringify(S.mats),at0=S.settings.stockAt,tv=sh.querySelector("#sct").value;if(/^\d\d:\d\d$/.test(tv))S.settings.stockAt=tv;
-        let ch=0;L.forEach(r=>{if(r.m){if(gone.has(r.id)){S.mats.splice(S.mats.indexOf(r.m),1);ch++;return}if(r.m.name!==r.name||r.m.unit!==r.unit||!!r.m.daily!==r.on){Object.assign(r.m,{name:r.name,unit:r.unit,daily:r.on});ch++}}else if(r.name.trim()){S.mats.push({id:uid(),name:r.name.trim(),qty:0,unit:r.unit,sec:"stock",room:"both",status:"need",sup:"",due:"",min:0,phase:"",moves:[],daily:r.on});ch++}});
-        if(gone.size)logAct(`Removed ${gone.size} stock item${gone.size===1?"":"s"}`);
+        let ch=0;L.forEach(r=>{if(r.m){if(r.m.name!==r.name||r.m.unit!==r.unit||!!r.m.daily!==r.on){Object.assign(r.m,{name:r.name,unit:r.unit,daily:r.on});ch++}}else if(r.name.trim()&&r.on){S.mats.push({id:uid(),name:r.name.trim(),qty:0,unit:r.unit,sec:"stock",room:"both",status:"need",sup:"",due:"",min:0,phase:"",moves:[],daily:true});ch++}});
         save();close();render();const n=dailyMats().length;
         toast(n?`Saved. ${n} item${n===1?"":"s"} counted daily.`:"Saved. No items are counted daily.",ch||at0!==S.settings.stockAt?()=>{S.mats.splice(0,S.mats.length,...JSON.parse(snap));S.settings.stockAt=at0}:undefined);
       };
