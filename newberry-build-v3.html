@@ -865,6 +865,7 @@ div.rph .rpall{display:inline-flex;align-items:center;gap:2px;min-height:44px;pa
 .scb-x{position:absolute;top:-2px;right:-2px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--sheet);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 @keyframes scbIn{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}@keyframes scbOut{to{opacity:0;transform:translate(-50%,-50%) scale(.6)}}@keyframes scbPulse{from{transform:scale(1);opacity:.75}to{transform:scale(1.35);opacity:0}}
 @media (prefers-reduced-motion:reduce){#scbub,#scbub.out,.scb-main::before{animation:none}}
+.ro .i{vertical-align:-.15em}.ro.soon{color:var(--accent);font-weight:600}.ro-h{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;font-size:.9rem;color:var(--muted)}.ro-h .i{margin-top:.2em}.ro-h.soon{color:var(--accent);font-weight:600}
 .sccard{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:12px 0 0}.sccard .row-ic{flex:none}.scset{margin-top:12px}
 .scl li{align-items:center;gap:10px}.scd{color:var(--muted)}.scd:empty{display:none}.scd.up{color:var(--amber);font-weight:600}
 .scst{display:flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:99px;background:var(--paper)}.scst button{width:40px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.scst input{width:54px;min-height:44px;border:0;background:none;text-align:center;font:600 1.05rem var(--body);color:var(--ink);padding:0}
@@ -1031,6 +1032,19 @@ const lastCount=m=>{const c=(m.moves||[]).filter(x=>x.t==="count");return c[c.le
 const hm=iso=>{try{return iso?new Date(iso).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}):""}catch{return""}};
 const whenLabel=x=>(x.date===today()?"Today":dshort(x.date))+(x.at?" "+hm(x.at):"");
 const checkToday=()=>{let b=null;dailyMats().forEach(m=>(m.moves||[]).forEach(x=>{if(x.t==="count"&&x.date===today()&&(!b||(x.at||"")>(b.at||"")))b=x}));return b};
+/* runs-out estimate: what was used between counts (and recorded use) over about two weeks, per work day */
+const ROUT_SOON=3;
+function runOut(m){
+  if(secOf(m)!=="stock")return null;const mv=m.moves||[],ci=mv.map((x,i)=>x.t==="count"?i:-1).filter(i=>i>=0);if(ci.length<2)return null;
+  const lastI=ci[ci.length-1],lastD=mv[lastI].date,from=addDays(lastD,-14);let firstI=ci[0];ci.forEach(i=>{if(mv[i].date<=from&&i<lastI)firstI=i});
+  let used=0;for(let i=firstI+1;i<=lastI;i++){const x=mv[i];if(x.t==="out")used+=+x.qty||0;else if(x.t==="count"&&x.exp!=null)used+=Math.max(0,x.exp-x.qty)}
+  let wd=0;const d=new Date(mv[firstI].date+"T12:00:00Z");for(let g=0;g<200;g++){d.setUTCDate(d.getUTCDate()+1);const k=d.toISOString().slice(0,10);if(k>lastD)break;if(isWorkDay(d))wd++}
+  const left=mLeft(m);if(!wd||!(used>0)||!(left>0))return null;
+  const rate=used/wd,dl=left/rate,td=today(),wk=isWorkDay(new Date(td+"T12:00:00Z")),date=wk?addWork(td,Math.floor(dl)):addWork(td,Math.max(1,Math.ceil(dl)));
+  return{rate,dl,date,soon:dl<=ROUT_SOON};
+}
+const roWhen=d=>{const td=today();if(d===td)return"today";if(d===addDays(td,1))return"tomorrow";if(d<=addDays(td,6))return new Date(d+"T12:00:00").toLocaleDateString([],{weekday:"long"});return dshort(d)};
+const roRate=(r,u)=>(r.rate>=10?Math.round(r.rate):Math.round(r.rate*10)/10).toString().replace(".",",")+" "+u+" a day";
 const nPlain=v=>String(Math.round((+v||0)*100)/100);
 const mEff=m=>{if(secOf(m)==="stock"&&(m.moves||[]).length){if(+m.min>0&&mLeft(m)<=+m.min)return"low";if(m.rcv===true)return"got";if(m.rcv===false)return m.status==="need"?"need":"ordered";if(m.qty>0&&mIn(m)>=m.qty)return"got";return"part"}return m.status};
 const needsOrder=m=>mEff(m)==="low"||(m.toOrd===true&&mEff(m)==="need");
@@ -2222,7 +2236,7 @@ function matRow(m){
   const hist=past.length?`Ordered ${times} time${times===1?"":"s"}${last?" · last received "+dshort(last):""}`:rec&&m.recOn?"Received "+dshort(m.recOn):"";
   const meta=[m.qty>0?num(m.qty,2)+" "+esc(m.unit):secOf(m)==="stock"?"Set how much you need":"Set how many",m.room&&m.room!=="both"?esc(roomName(m.room)):"",m.sup?esc(supName(m.sup)):"",m.due&&!rec?"need by "+dshort(m.due):"",hasMoves(m)?num(left,2)+" left":""].filter(Boolean).join(" · ")+mphTag(m);
   const tk=(k,on,l)=>`<button type="button" class="mtk" data-act="mattick" data-id="${m.id}|${k}" aria-pressed="${on}" aria-label="${esc(m.name)}: ${l}${on?", ticked":", not ticked"}"><span class="mtc">${on?ic("check","sm"):""}</span>${l}</button>`;
-  return `<li class="mrow"><div class="grow"><div class="lt">${esc(m.name)}</div><div class="ls">${meta}</div>${hist?`<div class="ls">${hist}</div>`:""}${(()=>{const c=m.daily&&lastCount(m);return c?`<div class="ls">${ic("clip","sm")} Counted ${esc(whenLabel(c).replace(/^Today/,"today"))}${c.who?" · "+esc(c.who):""}</div>`:""})()}</div>${(()=>{const p=low?sPill("late",left<=0?"Out of stock":"Running low"):rec?sPill("done","Received"):ord?sPill("info","Ordered"):needsOrder(m)?sPill("wait","To order"):"";return p?`<span class="rend">${p}</span>`:""})()}${rowBtns("mat",m.name,m.id)}<div class="mtks">${rec?"":tk("t",!!m.toOrd&&!ord,"To order")}${tk("o",ord,"Ordered")}${tk("r",rec,"Received")}${rec?`<button type="button" class="btn small" data-act="matagain" data-id="${m.id}">${ic("plus","sm")}Order again</button>`:""}</div></li>`;
+  return `<li class="mrow"><div class="grow"><div class="lt">${esc(m.name)}</div><div class="ls">${meta}</div>${hist?`<div class="ls">${hist}</div>`:""}${(()=>{const c=m.daily&&lastCount(m);const r=runOut(m),ro=r?`<div class="ls ro${r.soon?" soon":""}">${ic("trend","sm")} About ${esc(roRate(r,m.unit))} · runs out ${esc(roWhen(r.date))}</div>`:"";return ro+(c?`<div class="ls">${ic("clip","sm")} Counted ${esc(whenLabel(c).replace(/^Today/,"today"))}${c.who?" · "+esc(c.who):""}</div>`:"")})()}</div>${(()=>{const p=low?sPill("late",left<=0?"Out of stock":"Running low"):rec?sPill("done","Received"):ord?sPill("info","Ordered"):needsOrder(m)?sPill("wait","To order"):"";return p?`<span class="rend">${p}</span>`:""})()}${rowBtns("mat",m.name,m.id)}<div class="mtks">${rec?"":tk("t",!!m.toOrd&&!ord,"To order")}${tk("o",ord,"Ordered")}${tk("r",rec,"Received")}${rec?`<button type="button" class="btn small" data-act="matagain" data-id="${m.id}">${ic("plus","sm")}Order again</button>`:""}</div></li>`;
 }
 function elecCard(){
   const e=S.settings.elec||{},c=e.coc||"todo",sp=S.sups.find(x=>x.id===e.sup),lab={todo:["Certificate not booked","watch"],booked:["Certificate booked","sky"],issued:["Certificate issued",""]}[c];
@@ -2526,7 +2540,7 @@ function matSheet(id,defPhase){
    <label class="f">${st.sec==="stock"?"Order status (before the first delivery)":"Status"}</label>${chipRow("status",L,st.status)}
    <details class="more" ${m&&(m.sup||m.due||(m.room&&m.room!=="both"))?"open":""}><summary>More details: classroom, supplier and date needed</summary>${st.sec==="stock"?"":`<label class="f">For which classroom?</label>${chipRow("room",roomOpts(),st.room)}`}${S.sups.length?`<label class="f" for="su">Supplier</label><select id="su" class="t sel"><option value="">Not chosen</option>${S.sups.map(s=>`<option value="${s.id}" ${s.id===m?.sup?"selected":""}>${esc(s.name)}</option>`).join("")}</select>`:""}
    ${dueRow("du",m?.due||"","Needed by")}</details>
-   ${st.sec==="stock"&&moves.length?`<label class="f">Deliveries, use and counts</label><ul class="list" id="mv">${moves.slice().reverse().map(x=>{const d=x.t==="count"&&x.exp!=null?Math.round((x.qty-x.exp)*100)/100:0;return `<li><div class="grow"><div class="lt">${x.t==="in"?"Delivered":x.t==="count"?"Counted":"Used"} ${num(x.qty,2)}</div><div class="ls">${x.t==="count"?esc(whenLabel(x))+(x.who?" · "+esc(x.who):"")+(d<0?" · "+num(-d,2)+" used":""):dshort(x.date)+(x.note?" · "+esc(x.note):"")}</div></div>${d>0?sPill("wait","+"+num(d,2)+" check"):""}${x.t==="count"&&x.photo?`<button type="button" class="btn small" data-note="${x.photo}" aria-label="View the stock photo">${ic("image","sm")}Photo</button>`:""}${x.doc&&S.docs.some(d=>d.id===x.doc)?`<button type="button" class="btn small" data-docv="${x.doc}" aria-label="View delivery note photo">${ic("image","sm")}Note</button>`:x.photo?`<button type="button" class="btn small" data-note="${x.photo}" aria-label="View delivery note photo">${ic("image","sm")}Note</button>`:""}<button type="button" class="btn small danger" data-rm="${x.id}" aria-label="Remove this entry">${ic("trash","sm")}Remove</button></li>`}).join("")}</ul>`:""}`};
+   ${st.sec==="stock"&&moves.length?`${(()=>{const r=m&&runOut(m);return r?`<p class="ro-h${r.soon?" soon":""}">${ic("trend","sm")}About ${esc(roRate(r,m.unit))} over the last counts. At that rate it runs out ${esc(roWhen(r.date))}.</p>`:""})()}<label class="f">Deliveries, use and counts</label><ul class="list" id="mv">${moves.slice().reverse().map(x=>{const d=x.t==="count"&&x.exp!=null?Math.round((x.qty-x.exp)*100)/100:0;return `<li><div class="grow"><div class="lt">${x.t==="in"?"Delivered":x.t==="count"?"Counted":"Used"} ${num(x.qty,2)}</div><div class="ls">${x.t==="count"?esc(whenLabel(x))+(x.who?" · "+esc(x.who):"")+(d<0?" · "+num(-d,2)+" used":""):dshort(x.date)+(x.note?" · "+esc(x.note):"")}</div></div>${d>0?sPill("wait","+"+num(d,2)+" check"):""}${x.t==="count"&&x.photo?`<button type="button" class="btn small" data-note="${x.photo}" aria-label="View the stock photo">${ic("image","sm")}Photo</button>`:""}${x.doc&&S.docs.some(d=>d.id===x.doc)?`<button type="button" class="btn small" data-docv="${x.doc}" aria-label="View delivery note photo">${ic("image","sm")}Note</button>`:x.photo?`<button type="button" class="btn small" data-note="${x.photo}" aria-label="View delivery note photo">${ic("image","sm")}Note</button>`:""}<button type="button" class="btn small danger" data-rm="${x.id}" aria-label="Remove this entry">${ic("trash","sm")}Remove</button></li>`}).join("")}</ul>`:""}`};
   sheet(m?"Edit item":"Add item",`<form id="f" novalidate><label class="f" for="nm">Item</label><input id="nm" class="t" maxlength="100" value="${esc(m?.name||"")}" placeholder="For example: Cement, door, paint">
   <label class="f" for="mph">Which phase is it for?</label><select id="mph" class="t sel"><option value="">Not assigned</option>${PH.map(p=>`<option value="${p[0]}" ${p[0]===st.phase?"selected":""}>${esc(p[1])}</option>`).join("")}</select>
   <label class="f">Section</label>${chipRow("sec",SECS.map(x=>[x[0],x[1]]),st.sec)}
@@ -2595,7 +2609,7 @@ function stockCheckSheet(setup){
       if(photo){mid="sc"+uid();const blob=await prepPhoto(photo,PSIZES[psize][1]);await mPut(mid,blob);queueMedia(mid)}
       const us=rows.map((r,i)=>{const e={id:uid(),t:"count",qty:vs[i],exp:r.exp,date:td,at,who:me,chk};if(mid)e.photo=mid;return undoEdit(r.m,{moves:[...(r.m.moves||[]),e]})});
       logAct(`Stock check: ${rows.length} item${rows.length===1?"":"s"} counted`);save();close();render();
-      const low=rows.filter(r=>mEff(r.m)==="low").length;toast(low?`Stock checked. ${low} running low.`:"Stock checked.",()=>us.forEach(u=>u()));
+      const low=rows.filter(r=>mEff(r.m)==="low").length;const so=rows.map(r=>[r.m,runOut(r.m)]).filter(([m,x])=>x&&x.soon&&mEff(m)!=="low");toast(low?`Stock checked. ${low} running low.`:so.length===1?`Stock checked. ${so[0][0].name} runs out ${roWhen(so[0][1].date)}.`:so.length?`Stock checked. ${so.length} items run out soon.`:"Stock checked.",()=>us.forEach(u=>u()));
     };
   });
 }
@@ -4655,6 +4669,7 @@ function attentionItems(){
   if(lvl("mats")>=2&&dailyMats().length&&isWorkDay(new Date(td+"T12:00:00Z"))&&(!S.settings.start||S.settings.start<=td)&&(!endDate()||td<=endDate())&&!checkToday())out.push(["clip","","Stock check not done today","stockcheck",""]);
   const un=unreadMsgs().length;if(un)out.push(["bell","",`${un} unread update${un===1?"":"s"}`,"goinbox",""]);
   const low=S.mats.filter(m=>mEff(m)==="low").length;if(low&&lvl("mats")>=1)out.push(["truck","",`${low} item${low===1?"":"s"} low or out of stock`,"gomats",""]);
+  if(lvl("mats")>=1){const so=S.mats.filter(m=>mEff(m)!=="low").map(m=>[m,runOut(m)]).filter(([,x])=>x&&x.soon);if(so.length)out.push(["clock","",so.length===1?`${so[0][0].name} runs out ${roWhen(so[0][1].date)}`:`${so.length} items run out within ${ROUT_SOON} work days`,"gomats",""])}
   return out;
 }
 /* what needs attention is one quiet line; tap it to see the list */
