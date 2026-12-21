@@ -120,9 +120,17 @@ nav.tabs .plus span.pb .i{width:26px;height:26px;stroke-width:2.6;filter:drop-sh
   #view[data-tab=mats] section.card>ul.list>li:nth-child(2){border-top:0}
 }
 /* keyboard shortcuts, only shown on a computer with a mouse */
-.kbtip{display:none}
+.railfoot,.kbtip{display:none}
+@media (min-width:900px){
+  .railfoot{display:flex;flex-direction:column;gap:6px;position:fixed;left:12px;bottom:14px;width:calc(var(--rail) - 24px);z-index:21}
+  .thsw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--accent-soft);border-radius:var(--r-m);padding:4px}
+  .thsw button{display:grid;place-items:center;min-height:44px;border:0;border-radius:calc(var(--r-m) - 3px);background:none;color:var(--muted);cursor:pointer;font:inherit}
+  .thsw button .i{width:22px;height:22px}
+  .thsw button[aria-pressed=true]{background:var(--sheet);color:var(--accent);box-shadow:0 2px 10px var(--glow-soft)}
+}
+@media (min-width:900px) and (hover:hover){.thsw button:not([aria-pressed=true]):hover{color:var(--ink)}}
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
-  .kbtip{display:flex;align-items:center;justify-content:space-between;gap:10px;position:fixed;left:12px;bottom:14px;width:calc(var(--rail) - 24px);min-height:44px;padding:8px 14px;border-radius:var(--r-m);color:var(--muted);font-size:var(--fs-s);font-weight:600;font-family:inherit;background:none;border:0;cursor:pointer;z-index:21}
+  .kbtip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 14px;border-radius:var(--r-m);color:var(--muted);font-size:var(--fs-s);font-weight:600;font-family:inherit;background:none;border:0;cursor:pointer;z-index:21}
   .kbtip:hover{color:var(--ink)}
 }
 .kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:8px;font-weight:700;font-size:var(--fs-s);color:var(--ink);background:var(--card,transparent)}
@@ -505,7 +513,7 @@ a.btn{text-decoration:none;color:inherit}
   <button type="button" data-go="log"><svg class="i"><use href="#i-wicket"/></svg><span class="nl">Site log</span></button>
   <button type="button" data-go="mats"><svg class="i"><use href="#i-kitbag"/></svg><span class="nl">Materials</span></button>
 </nav>
-<button type="button" class="kbtip" data-act="keys">Keyboard shortcuts<span class="kbd" aria-hidden="true">?</span></button>
+<div class="railfoot"><div class="thsw" role="group" aria-label="Look"><button type="button" data-thsw="auto" aria-label="Auto, follows this computer" title="Auto, follows this computer"><svg class="i"><use href="#i-device"/></svg></button><button type="button" data-thsw="light" aria-label="Light" title="Light"><svg class="i"><use href="#i-sun"/></svg></button><button type="button" data-thsw="dark" aria-label="Dark" title="Dark"><svg class="i"><use href="#i-moon"/></svg></button></div><button type="button" class="kbtip" data-act="keys">Keyboard shortcuts<span class="kbd" aria-hidden="true">?</span></button></div>
 <div id="layer"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script>
@@ -1967,7 +1975,7 @@ function settingsSheet(){
    <p class="hint" style="margin:0 0 8px">A backup keeps a copy of this phone's fields. Photos are not in it.</p>
    <div class="row wr" style="gap:8px"><button type="button" class="btn small" id="bk">${ic("download","sm")}Download a backup</button>${isLead()?`<button type="button" class="btn small" id="brs">${ic("upload","sm")}Restore a backup</button>`:""}<button type="button" class="btn small" id="bhist">${ic("clock","sm")}What happened</button>${S.fields.length>1?`<button type="button" class="btn small danger" id="fd">${ic("trash","sm")}Remove ${esc(f.name)}</button>`:""}<button type="button" class="btn small danger" id="er">Erase this phone</button></div>
    <div class="foot"><button type="button" class="btn primary block" id="sv">Save</button></div>`,(sh,close)=>{
-    $$("[data-th]",sh).forEach(b=>b.onclick=()=>{$$("[data-th]",sh).forEach(x=>x.setAttribute("aria-pressed",x===b));setTheme(b.dataset.th)});
+    $$("[data-th]",sh).forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
     if(!isLead()){["#sn","#sz","#sp","#sst","#stg"].forEach(q=>{const e=$(q,sh);if(e)e.disabled=true});$$("[data-for=sst],[data-for=stg]",sh).forEach(b=>b.hidden=true);const p=document.createElement("p");p.className="hint";p.textContent="The field name, size and dates are set by the Project Lead.";$("#sn",sh).before(p)}
     $("#tm",sh).onclick=()=>{close();setTimeout(teamSheet,60)};
     $("#gme",sh).onclick=()=>{if(!navigator.geolocation){toast("This phone cannot share its location.");return}navigator.geolocation.getCurrentPosition(p=>{$("#gla",sh).value=p.coords.latitude.toFixed(4);$("#glo",sh).value=p.coords.longitude.toFixed(4);$("#gn",sh).value="The field";toast("Location filled in. Tap Save.")},()=>toast("Could not get your location."),{timeout:10000})};
@@ -1993,8 +2001,10 @@ function settingsSheet(){
     };
   });
 }
-function setTheme(k){if(k==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",k);lsSet("nbf-theme",k)}
+function setTheme(k){if(k==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",k);lsSet("nbf-theme",k);thSync()}
+function thSync(){const k=lsGet("nbf-theme")||"auto";$$("[data-thsw],[data-th]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.thsw||b.dataset.th)===k))}
 {const t=lsGet("nbf-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}
+$$("[data-thsw]").forEach(b=>b.onclick=()=>setTheme(b.dataset.thsw));thSync();
 
 function addMenu(){
   const ph=tab==="phases"&&curPh?curPh:"";
