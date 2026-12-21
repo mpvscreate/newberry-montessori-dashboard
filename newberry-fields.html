@@ -101,7 +101,33 @@ nav.tabs .plus span.pb .i{width:26px;height:26px;stroke-width:2.6;filter:drop-sh
   nav.tabs .plus{order:-1;flex:none;margin-bottom:10px}nav.tabs .plus span.pb{width:44px;height:44px;margin:0;box-shadow:0 4px 14px rgba(179,32,28,.35),inset 0 -3px 6px rgba(0,0,0,.25)}
   nav.tabs .plus::after{content:"Add";font-size:var(--fs-b);color:var(--ink)}
   .wrap{padding-top:24px}
+  #toasts{left:var(--rail);bottom:24px}
+  /* on a computer a form opens as a window in the middle, not a sheet from the bottom */
+  body .scrim{align-items:center;padding:24px;box-sizing:border-box}
+  .scrim>.sheet{border-radius:var(--r-xl);max-height:min(88dvh,880px);animation:dlg .2s ease-out}
 }
+@keyframes dlg{from{transform:translateY(10px) scale(.98);opacity:0}}
+/* wide screens: use the room. Today and the money overview get two columns, lists sit side by side */
+@media (min-width:1100px){
+  .wrap{max-width:1140px;padding-left:28px;padding-right:28px}
+  .dcols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:20px;align-items:start}
+  .wrap .ptiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #view[data-tab=money][data-seg=overview],#view[data-tab=money][data-seg=cons],#view[data-tab=log]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-items:start}
+  #view[data-tab=money]>*,#view[data-tab=log]>*{grid-column:1/-1;min-width:0}
+  #view[data-tab=money][data-seg=overview]>section.card,#view[data-tab=money][data-seg=cons]>section.card:has(>.conhd),#view[data-tab=log]>article.card{grid-column:auto}
+  #view[data-tab=money][data-seg=overview]>section.mhero+section.card:last-child{grid-column:1/-1}
+  #view[data-tab=mats] section.card>ul.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  #view[data-tab=mats] section.card>ul.list>li:nth-child(2){border-top:0}
+}
+/* keyboard shortcuts, only shown on a computer with a mouse */
+.kbtip{display:none}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  .kbtip{display:flex;align-items:center;justify-content:space-between;gap:10px;position:fixed;left:12px;bottom:14px;width:calc(var(--rail) - 24px);min-height:44px;padding:8px 14px;border-radius:var(--r-m);color:var(--muted);font-size:var(--fs-s);font-weight:600;font-family:inherit;background:none;border:0;cursor:pointer;z-index:21}
+  .kbtip:hover{color:var(--ink)}
+}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:8px;font-weight:700;font-size:var(--fs-s);color:var(--ink);background:var(--card,transparent)}
+.kbl{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line)}
+.kbl:last-child{border-bottom:0}
 
 /* cards, tiles, buttons */
 .card{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:12px}
@@ -217,7 +243,7 @@ li.trow.drag{transition:none;position:relative;z-index:5;box-shadow:0 8px 26px r
 .sheet .foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--sheet);padding:12px 0 calc(18px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom));display:grid;gap:8px}
 .x{border:0;background:var(--paper);width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center;flex:none}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.sheet,.toast{animation:none}}
+@media (prefers-reduced-motion:reduce){.sheet,.scrim>.sheet,.toast{animation:none}}
 label.f{display:block;font-weight:600;font-size:var(--fs-m);margin:12px 0 6px}
 .t{width:100%;border:1.5px solid var(--field);background:var(--paper);border-radius:var(--r-m);padding:10px 12px;min-height:48px;font-size:var(--fs-b)}
 textarea.t{min-height:96px;resize:vertical;padding-right:52px}
@@ -479,6 +505,7 @@ a.btn{text-decoration:none;color:inherit}
   <button type="button" data-go="log"><svg class="i"><use href="#i-wicket"/></svg><span class="nl">Site log</span></button>
   <button type="button" data-go="mats"><svg class="i"><use href="#i-kitbag"/></svg><span class="nl">Materials</span></button>
 </nav>
+<button type="button" class="kbtip" data-act="keys">Keyboard shortcuts<span class="kbd" aria-hidden="true">?</span></button>
 <div id="layer"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script>
@@ -1576,11 +1603,11 @@ function todayV(){
   const mo=today().slice(0,7),ml=f.logs.filter(l=>l.date.slice(0,7)===mo),rd=new Set(ml.filter(l=>l.rain).map(l=>l.date)).size,ld=new Set(ml.filter(l=>l.lost).map(l=>l.date)).size;
   const pics=allPhotos();lbList=pics;
   /* order: how we are doing, what needs you, what to do next, then the weather and the photos */
-  return hero+sinceV()+attentionV()+updatesCardV()+
-   `<section class="card"><div class="row" style="justify-content:space-between"><h2>Next up</h2><button type="button" class="btn link small" data-act="gophases">All phases</button></div>${next.length?`<ul class="list">${next.map(t=>taskRow(t,true)).join("")}</ul>`:`<p class="muted small">No open tasks. Well done.</p>`}</section>`+
+  return `<div class="dcols"><div class="dcol">`+hero+sinceV()+attentionV()+updatesCardV()+
+   `<section class="card"><div class="row" style="justify-content:space-between"><h2>Next up</h2><button type="button" class="btn link small" data-act="gophases">All phases</button></div>${next.length?`<ul class="list">${next.map(t=>taskRow(t,true)).join("")}</ul>`:`<p class="muted small">No open tasks. Well done.</p>`}</section></div><div class="dcol">`+
    wxCard()+
    `<button type="button" class="attline rainline" data-act="lograin">${ic("rain","sm")}<span class="grow">This month: ${plural(rd,"rain day")} · ${plural(ld,"lost work day")}</span>${ic("chev","sm")}</button>`+
-   `<section class="card"><div class="row" style="justify-content:space-between"><h2>Latest photos</h2>${pics.length?`<button type="button" class="btn link small" data-go="log">Site log</button>`:""}</div>${pics.length?thumbsV(pics,8):`<div class="empty" style="padding:10px 4px"><p>Photos from the site log appear here.</p><button type="button" class="btn" data-act="photo">${ic("camera")}Add a photo</button></div>`}</section>`+shareCardV()+consCard();
+   `<section class="card"><div class="row" style="justify-content:space-between"><h2>Latest photos</h2>${pics.length?`<button type="button" class="btn link small" data-go="log">Site log</button>`:""}</div>${pics.length?thumbsV(pics,8):`<div class="empty" style="padding:10px 4px"><p>Photos from the site log appear here.</p><button type="button" class="btn" data-act="photo">${ic("camera")}Add a photo</button></div>`}</section>`+shareCardV()+consCard()+`</div></div>`;
 }
 
 function phTile(p,i){
@@ -1659,7 +1686,7 @@ function render(){
   $("#top").innerHTML=headerV();
   const scr={today:"Today",phases:curPh&&phase(curPh)?phName(curPh):"Phases",log:"Site log",mats:"Materials",money:"Money",docs:"Plans and documents"}[tab]||"Today";
   v.innerHTML=`<h1 class="sr">${esc(scr)}, ${esc(F().name)}</h1>`+syncLineV()+(tab==="docs"?docsV():tab==="money"?moneyV():tab==="phases"?phasesV():tab==="log"?logV():tab==="mats"?matsV():todayV());
-  document.body.classList.toggle("on-today",tab==="today");
+  document.body.classList.toggle("on-today",tab==="today");v.dataset.tab=tab;v.dataset.seg=tab==="money"?moneySeg:"";
   $$("nav.tabs [data-go]").forEach(b=>{if(b.dataset.go===tab||(tab==="docs"&&b.dataset.go==="phases"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   hydrate(v);const tl=$("#tlist");if(tl)wireDrag(tl);fitPhaseNames();animPlates();
   badgeSet();
@@ -2429,7 +2456,7 @@ function act(a,id){
   ({
    money:()=>openMoney(),lockmoney:()=>{lockMoney();toast("Money is locked.")},mseg:()=>{moneySeg=id;if(tab!=="money")go("money");else{render();scrollTo(0,0)}},budget:()=>budgetSheet(),
    addcon:()=>conSheet(),editcon:()=>conSheet(id),addstage:()=>stageSheet(id),editstage:()=>{const[c,st]=id.split("|");stageSheet(c,st)},addbill:()=>billSheet(),editbill:()=>billSheet(id),addexp:()=>expSheet(),contacts:()=>contactsSheet(),addcontact:()=>contactSheet(),editcontact:()=>contactSheet(id),editexp:()=>expSheet(id),mpay:()=>markPaid(id),mexport:()=>moneyExportSheet(),
-   add:()=>addMenu(),fields:()=>fieldsSheet(),search:()=>searchSheet(),settings:()=>settingsSheet(),weather:()=>{if(!wx||Date.now()-wx.t>30*6e4)wxLoad(true).then(render);weatherSheet()},
+   add:()=>addMenu(),fields:()=>fieldsSheet(),search:()=>searchSheet(),keys:()=>kbSheet(),settings:()=>settingsSheet(),weather:()=>{if(!wx||Date.now()-wx.t>30*6e4)wxLoad(true).then(render);weatherSheet()},
    attsheet:()=>attSheet(),gophases:()=>{curPh=null;go("phases")},openph:()=>{tab="phases";lsSet("nbf-tab","phases");curPh=id;pEdit=false;render();scrollTo(0,0)},
    task:()=>taskSheet(id),addtask:()=>taskSheet(null,id),tdone:()=>toggleDone(id),
    phdates:()=>phDatesSheet(id),pedit:()=>{pEdit=!pEdit;render()},pren:()=>phaseNameSheet(id),padd:()=>phaseNameSheet(),pdel:()=>phaseDel(id),pmv:()=>{const[k,d]=id.split("|");phaseMove(k,+d)},
@@ -2445,6 +2472,21 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(b&&!b.disabled)act(b.dataset.act,b.dataset.id);
 },true);
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("li.tap[data-act],article[data-act]")&&!e.target.closest(".sheet")){e.preventDefault();act(e.target.dataset.act,e.target.dataset.id)}});
+
+/* keyboard shortcuts on a computer: never while typing, or with a form, menu or photo open */
+const KB=[["1","Today"],["2","Phases"],["3","Site log"],["4","Materials"],["M","Money"],["N","Add something"],["/","Search"],["?","These shortcuts"],["Esc","Close a form"]];
+function kbSheet(){sheet("Keyboard shortcuts",`<div style="padding-bottom:8px">${KB.map(([k,l])=>`<div class="kbl"><span>${l}</span><span class="kbd">${k}</span></div>`).join("")}</div>`)}
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing||e.defaultPrevented)return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(closeSheet||lbClose||$("#lbx")||document.body.classList.contains("lock")||!S.fields.length)return;
+  const k=e.key.length===1?e.key.toLowerCase():e.key,tb={"1":"today","2":"phases","3":"log","4":"mats"}[k];
+  if(tb){e.preventDefault();go(tb)}
+  else if(k==="m"){e.preventDefault();act("money")}
+  else if(k==="n"){e.preventDefault();act("add")}
+  else if(k==="/"){e.preventDefault();act("search")}
+  else if(k==="?"){e.preventDefault();kbSheet()}
+});
 
 /* ============ pull to refresh: a grader rolls across ============ */
 let refreshing=false;
