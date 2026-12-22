@@ -28,9 +28,12 @@ export function dueIn(l: any, today: string): number | null {
   }
   return Math.round((Date.parse(next) - Date.parse(today)) / DAY);
 }
+// Weekly and Monthly are built into the app and only reach the database once somebody changes or finishes them
+const BUILT_IN = [{ id: "weekly", name: "Weekly", every: "week" }, { id: "monthly", name: "Monthly", every: "month" }];
 export function dueCounts(rows: Row[], today: string, dept = ""): { text: string; late: boolean }[] {
   const its = rows.filter((r) => r.kind === "item" && !r.deleted), out: { text: string; late: boolean }[] = [];
-  for (const r of rows.filter((r) => r.kind === "list" && !r.deleted) as any[]) {
+  const lists = [...rows, ...BUILT_IN.filter((b) => !rows.some((r: any) => r.id === b.id)).map((b) => ({ id: b.id, kind: "list", deleted: false, data: { name: b.name, every: b.every, done: 0 } }))];
+  for (const r of lists.filter((r) => r.kind === "list" && !r.deleted) as any[]) {
     const n = dueIn(r.data, today);
     if (n === null || n > 0 || !its.some((i) => Array.isArray(i.data?.lists) && i.data.lists.includes(r.id))) continue;
     out.push({ late: n < 0, text: (dept ? dept + ": " : "") + String(r.data.name || "Checklist").slice(0, 40) + (!(+r.data.done > 0) ? " not done yet" : n < 0 ? " " + -n + (n === -1 ? " day" : " days") + " late" : " due today") });

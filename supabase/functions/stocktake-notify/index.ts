@@ -3,7 +3,7 @@ import webpush from "npm:web-push@3.6.7";
 import { dueCounts, saDay, workDay } from "./due.ts";
 
 // Newberry Stock take: one reminder a work day on each phone that asked for it, while a count is due or late.
-// Called every 15 minutes by the database scheduler with the cron key. NOT DEPLOYED YET, see stocktake-reminders.sql.
+// Called every 15 minutes by the database scheduler with the cron key. See stocktake-reminders.sql.
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const NAME: Record<string, string> = { maintenance: "Maintenance", cleaning: "Cleaning", garden: "Garden" };

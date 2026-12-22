@@ -1,5 +1,5 @@
 -- Newberry Stock take: phone reminders when a count is due or late.
--- NOT APPLIED. Needs the user's yes. Then deploy supabase/functions/stocktake-notify (verify_jwt off: it checks the cron key itself).
+-- Applied 2026-12-22, with supabase/functions/stocktake-notify deployed (verify_jwt off: it checks the cron key itself).
 -- Uses the push keys and cron key already kept in build3_secrets. Nothing there is changed.
 -- To stop: select cron.unschedule('stocktake-notify');
 create table public.stocktake_push (
@@ -62,4 +62,4 @@ revoke all on function public.stocktake_push_key(text), public.stocktake_push_sa
 grant execute on function public.stocktake_push_key(text), public.stocktake_push_save(text, jsonb, text),
   public.stocktake_push_drop(text, text) to anon, authenticated;
 
-select cron.schedule('stocktake-notify', '*/15 4-15 * * 1-5', $$select public.stocktake_tick()$$); -- 06:00 to 17:45 in South Africa
+select cron.schedule('stocktake-notify', '*/15 4-15 * * 1-5', 'select public.stocktake_tick()'); -- 06:00 to 17:45 in South Africa
