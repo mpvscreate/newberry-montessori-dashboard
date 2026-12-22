@@ -48,7 +48,8 @@ p{margin:0}
 /* header */
 header.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) var(--r) 10px var(--l);background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 header.top img{width:44px;height:44px;border-radius:12px;object-fit:contain;flex:none}
-header.top .nm1{font:700 min(1.3rem,6.2vw)/1.1 var(--display);letter-spacing:-.025em}
+header.top .nm1{font:700 min(1.3rem,4.9vw)/1.1 var(--display);letter-spacing:-.025em}
+header.top .ib{margin-left:-4px}header.top .sync{font-size:min(.82rem,4.3vw)}@media (max-width:359px){header.top img{display:none}}
 .sync{position:relative;display:inline-flex;align-items:center;gap:5px;font:600 .82rem/1.2 var(--body);color:var(--muted);background:none;border:0;padding:3px 0;text-align:left}.sync::after{content:"";position:absolute;inset:-11px -6px}
 .sync .i{width:15px;height:15px}.sync.ok{color:var(--green)}.sync.off{color:var(--red)}
 .ib{width:44px;height:44px;flex:none;border:1.5px solid var(--line);background:var(--sheet);border-radius:50%;display:grid;place-items:center;color:var(--accent);box-shadow:var(--shadow)}
@@ -222,9 +223,9 @@ dialog::backdrop{background:var(--scrim)}
   .in header.top{position:fixed;left:0;top:0;width:var(--rail);z-index:21;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:16px 14px}
   body.sub header.top{display:flex}body.sub #view{padding-top:22px}
   .in header.top .grow{flex:1 1 7rem}.in header.top .nm1{font-size:min(1.2rem,22px)}.in header.top .sync{font-size:min(.82rem,16px)}
-  .in header.top .ib{position:fixed;top:22px}.in header.top{--edge:max(30px,calc((100vw - var(--rail) - 76rem)/2 + 32px))}.in header.top [data-act=find]{right:calc(var(--edge) + 54px)}.in header.top .ib[data-act=account]{right:var(--edge)}
+  .in header.top .ib{position:fixed;top:22px}.in header.top{--edge:max(30px,calc((100vw - var(--rail) - 76rem)/2 + 32px))}.in header.top [data-act=find]{right:calc(var(--edge) + 54px)}.in header.top [data-act=theme]{right:calc(var(--edge) + 108px)}.in header.top .ib[data-act=account]{right:var(--edge)}
   #view{max-width:76rem;padding:22px 32px 48px;gap:18px}
-  #view .head{padding-right:116px}
+  #view .head{padding-right:170px}
   #view[data-s=in]{max-width:28rem;padding-top:4vh}
   .dock,.dock.off{display:block;inset:0 auto 0 0;width:var(--rail);border-top:0;border-right:1px solid var(--line);padding:104px 12px 12px;overflow-y:auto}
   .dock>div{display:grid;gap:4px}.dock .foot{display:none}.dock .tabs,.dock:has(.foot) .tabs{display:grid}
@@ -300,6 +301,8 @@ Object.assign(ICON,{
   home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   alert:'<path d="M12 4l10 17H2z"/><path d="M12 10v4M12 17.5h.01"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
   bell:'<path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
@@ -507,8 +510,8 @@ function plusMenu(){
   return g('Count','green',[['scan','camera','Scan sheet'],['find','search','Find and count']])+g('Stock','accent',[['add','box','Items'],['list-edit','list','Checklist']])+g('Share','sky',[['shop-share','cart','Shopping list'],['to-report','chart','Stock report']])}
 function fab(o){var c=dock.querySelector('.cap');$('fabm').hidden=$('fabs').hidden=!o;if(o)$('fabm').innerHTML=plusMenu();if(c){c.setAttribute('aria-expanded',o);if(o)$('fabm').querySelector('button').focus({preventScroll:true})}}
 function renderTop(){
-  var h=!ME?'':'<img src="newberry-house-logo.webp" alt=""><div class="grow"><div class="nm1">'+(boss()?'Stock take':DEPT[D])+'</div><button class="sync" id="sync" data-act="account"></button></div>'+ib('find','search','Find an item')+ib('account','user','Login and name');
-  $('top').hidden=!ME;if($('top').dataset.h!==h){$('top').dataset.h=h;$('top').innerHTML=h}paintSync()}
+  var h=!ME?'':'<img src="newberry-house-logo.webp" alt=""><div class="grow"><div class="nm1">'+(boss()?'Stock take':DEPT[D])+'</div><button class="sync" id="sync" data-act="account"></button></div>'+ib('theme',isDark()?'sun':'moon',isDark()?'Switch to light':'Switch to dark')+ib('find','search','Find an item')+ib('account','user','Login and name');
+  barColour();$('top').hidden=!ME;if($('top').dataset.h!==h){$('top').dataset.h=h;$('top').innerHTML=h}paintSync()}
 
 /* ---------- Report: one set of facts for the screen, message, picture and print ---------- */
 var repAll=true;
@@ -607,6 +610,9 @@ async function remindSet(on){
 /* ---------- Look: follows the phone, or always light or dark ---------- */
 var LOOK='newberry-stocktake-look';
 function look(){var t=document.documentElement.dataset.theme;return t||'auto'}
+var DARK=matchMedia('(prefers-color-scheme:dark)');DARK.addEventListener('change',renderTop);
+function isDark(){return look()==='dark'||look()==='auto'&&DARK.matches}
+function barColour(){document.querySelectorAll('meta[name=theme-color]').forEach(function(m,n){m.content=(look()==='auto'?n===1:isDark())?'#14110c':'#fbf6ec'})} // the bar above the app
 function setLook(t){if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem(LOOK,t)}catch(e){}}
 
 /* ---------- Screens ---------- */
@@ -887,6 +893,7 @@ var ACT={
   'rep-print':function(){printSheet('report')},
   pics:function(){var p=pics;closeSheet();if(navigator.canShare&&navigator.canShare({files:p}))navigator.share({files:p}).catch(function(){});else p.forEach(function(f){download(f,f.name)})},
   remind:remindSheet,'remind-on':function(){remindSet(true)},'remind-off':function(){remindSet(false)},
+  theme:function(){setLook(isDark()?'light':'dark');render();$('top').querySelector('[data-act=theme]').focus({preventScroll:true})},
   look:function(b){setLook(b.dataset.id);render();view.querySelector('[data-act=look][aria-pressed=true]').focus({preventScroll:true})},
   more:function(b){bump(b,1)},less:function(b){bump(b,-1)},
   tick:function(b){
