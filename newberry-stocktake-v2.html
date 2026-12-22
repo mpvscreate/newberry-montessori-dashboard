@@ -244,18 +244,22 @@ dialog::backdrop{background:var(--scrim)}
 }
 
 /* print. Marks and boxes on the checklist are drawn as SVG (browsers drop background colours when printing); their places are in SHEET in the script. */
+.pg{position:relative;width:210mm;height:296mm;overflow:hidden;break-after:page;font-size:10pt}.pg:last-child{break-after:auto}
+.pg svg{position:absolute;left:0;top:0;width:210mm;height:296mm}
+.pg div{position:absolute;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .t{font:700 18pt/9mm var(--display)}.pg .it{line-height:4.6mm;font-size:11.5pt;font-weight:600}.pg .it small{display:block;font-size:8.5pt;font-weight:400;color:#444;line-height:4mm}
+.shop{padding:14mm;font-size:12pt}.shop b.t{font:700 18pt/1.2 var(--display)}.shop h3{margin:6mm 0 1mm;font-size:12pt}
+.shop p{padding:2mm 0;border-bottom:.2mm solid #999;display:flex;gap:4mm;break-inside:avoid}.shop p i{width:5mm;height:5mm;border:.3mm solid #000;flex:none}.shop p b{margin-left:auto}
+/* the same page, small, before it is printed */
+.prev{display:flex;gap:12px;overflow-x:auto;padding:12px;border-radius:16px;background:var(--wash);overscroll-behavior-x:contain}
+.pgp{flex:none;box-sizing:border-box;width:210mm;height:297mm;overflow:hidden;background:#fff;color:#000;font-weight:400;zoom:var(--z,.3)}.prev>:first-child{margin-left:auto}.prev>:last-child{margin-right:auto}
+.prev img{flex:none;height:min(42dvh,24rem);width:auto;background:#fff}
 #print{display:none}
 @media print{
   @page{size:A4;margin:0}
   body{background:#fff;color:#000;min-height:0;padding:0!important}
   body>*:not(#print){display:none!important}
   #print{display:block}
-  .pg{position:relative;width:210mm;height:296mm;overflow:hidden;break-after:page;font-size:10pt}.pg:last-child{break-after:auto}
-  .pg svg{position:absolute;left:0;top:0;width:210mm;height:296mm}
-  .pg div{position:absolute;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pg .t{font:700 18pt/9mm var(--display)}.pg .it{line-height:4.6mm;font-size:11.5pt;font-weight:600}.pg .it small{display:block;font-size:8.5pt;font-weight:400;color:#444;line-height:4mm}
-  .shop{padding:14mm;font-size:12pt}.shop b.t{font:700 18pt/1.2 var(--display)}.shop h3{margin:6mm 0 1mm;font-size:12pt}
-  .shop p{padding:2mm 0;border-bottom:.2mm solid #999;display:flex;gap:4mm;break-inside:avoid}.shop p i{width:5mm;height:5mm;border:.3mm solid #000;flex:none}.shop p b{margin-left:auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -549,13 +553,27 @@ function download(blob,name){var a=document.createElement('a');a.href=URL.create
 
 /* An iPhone app on the Home Screen cannot print, so its pages are shared as pictures and the share screen prints them. */
 var pics=[];
+function pagesOf(j,dry){return j.lists?listPages(j.lists,dry).map(function(p){return p.html}):[paper(j.title,j.blocks,j.box)]}
+function preview(id){return '<div class="prev" id="'+id+'" role="img" tabindex="0"></div><p class="muted small" id="'+id+'-n" role="status"></p>'}
+function paintPreview(id,j){
+  var e=$(id),p=pagesOf(j,true),t=plural(p.length,'page');
+  e.style.setProperty('--z',Math.min((e.clientWidth-24)/794,innerHeight*.42/1123,.42));
+  e.innerHTML=p.map(function(x){return '<div class="pgp" aria-hidden="true">'+x+'</div>'}).join('');e.scrollLeft=0;
+  if(!j.lists&&e.firstChild.scrollHeight>e.firstChild.clientHeight+2)t='Page 1 is shown, the rest follows on more pages';
+  else if(e.scrollWidth>e.clientWidth+2)t+=', scroll sideways to see them all';
+  e.setAttribute('aria-label','Preview: '+t);e.hidden=!p.length;$(id+'-n').textContent=p.length?t:''}
+var wanted=null;
+function printSheet(what){ // look first, then print
+  if(navigator.standalone===true)return doPrint(what); // there the finished pages are shown before sharing
+  toPrint=wanted=what||null;var j=printJob();toPrint=null;
+  sheet('Print '+(j.lists?j.lists.map(function(l){return l.name}).join(', '):j.title),preview('pv')+'<div class="btns">'+btn('print-now','Print','primary','print')+'</div>');paintPreview('pv',j)}
 function doPrint(what){
   closeSheet();toPrint=what||null;if(navigator.standalone!==true){window.print();return}
   var job=printJob(),make;toPrint=null;
   if(job.lists)make=Promise.all(listPages(job.lists).map(function(p){return svgPicture(p.svg)}));
   else make=picture(job.title,job.blocks).then(function(b){return[b]});
   make.then(function(bs){pics=bs.map(function(b,i){return new File([b],'stock-take-'+(i+1)+'.png',{type:'image/png'})});
-    sheet('Print','<p>'+plural(pics.length,'page')+' ready. Tap the button, then choose Print.</p><div class="btns">'+btn('pics','Open the share screen','primary','print')+'</div>')}).catch(function(){toast('The pages could not be made. Try again.')})}
+    sheet('Print','<p>'+plural(pics.length,'page')+' ready. Tap the button, then choose Print.</p><div class="prev">'+pics.map(function(f,i){return '<img alt="Page '+(i+1)+'" src="'+URL.createObjectURL(f)+'">'}).join('')+'</div><div class="btns">'+btn('pics','Open the share screen','primary','print')+'</div>')}).catch(function(){toast('The pages could not be made. Try again.')})}
 function svgPicture(svg){return new Promise(function(ok,no){
   var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=1654;c.height=2331;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);blobOf(c).then(ok,no)};im.onerror=no;
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
@@ -866,7 +884,7 @@ var ACT={
   rep:function(b){repAll=!b.dataset.id;if(b.dataset.id)use(b.dataset.id);render();view.querySelector('[data-act=rep][aria-pressed=true]').focus({preventScroll:true})},
   'rep-text':function(){var t=repText();send({title:'Stock report',text:t},t,'Stock report copied')},
   'rep-pic':function(){picture(repTitle(),blocks()).then(function(b){saveFile(b,'stock-report-'+stamp()+'.png')},function(){toast('The picture could not be made. Try again.')})},
-  'rep-print':function(){doPrint('report')},
+  'rep-print':function(){printSheet('report')},
   pics:function(){var p=pics;closeSheet();if(navigator.canShare&&navigator.canShare({files:p}))navigator.share({files:p}).catch(function(){});else p.forEach(function(f){download(f,f.name)})},
   remind:remindSheet,'remind-on':function(){remindSet(true)},'remind-off':function(){remindSet(false)},
   look:function(b){setLook(b.dataset.id);render();view.querySelector('[data-act=look][aria-pressed=true]').focus({preventScroll:true})},
@@ -948,10 +966,11 @@ var ACT={
     var t=cap1(shopTitle())+', '+fmt(Date.now(),1);
     shopGroups(toBuy()).forEach(function(g){t+='\n\n'+g[0]+g[1].map(function(i){return '\n- '+i.name+': '+short(i)}).join('')});
     send({title:'Shopping list',text:t},t,'Shopping list copied')},
-  print:function(){doPrint()},
+  print:function(){printSheet()},'print-now':function(){doPrint(wanted)},
   'print-pick':function(){
     var ls=lists().filter(function(l){return items(l).length});
-    sheet(boss()?'Print '+DEPT[D]+' sheets':'Print sheets','<form><p class="muted">Take a sheet to the shelf, trace the numbers, then scan it.</p><fieldset><legend>Checklists</legend><div class="chips">'+ls.map(function(l,n){var c=Math.ceil(items(l).length/SHEET.rows);return '<label><input type="checkbox" name="l" value="'+esc(l.id)+'"'+(n?'':' checked')+'>'+ic('check')+esc(l.name)+', '+plural(c,'page')+'</label>'}).join('')+'</div></fieldset><button class="btn primary">'+ic('print')+'Print</button></form>');
+    sheet(boss()?'Print '+DEPT[D]+' sheets':'Print sheets','<form><p class="muted">Take a sheet to the shelf, trace the numbers, then scan it.</p><fieldset><legend>Checklists</legend><div class="chips">'+ls.map(function(l,n){var c=Math.ceil(items(l).length/SHEET.rows);return '<label><input type="checkbox" name="l" value="'+esc(l.id)+'"'+(n?'':' checked')+'>'+ic('check')+esc(l.name)+', '+plural(c,'page')+'</label>'}).join('')+'</div></fieldset>'+preview('pv')+'<button class="btn primary">'+ic('print')+'Print</button></form>');
+    var f=dlg.querySelector('form'),look=function(){paintPreview('pv',{lists:new FormData(f).getAll('l').map(function(x){return get(x)})})};f.addEventListener('change',look);look();
     onForm(function(d){var ids=d.getAll('l');if(!ids.length){formSay('Choose a checklist first.');return false}doPrint(ids);return false})},
   csv:function(){
     var q=function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},t=[['Department','Section','Item','Count','Counted on','Counted by','Minimum','Buy','Checklists']];
@@ -1026,14 +1045,14 @@ function printJob(){
   var r=route(),w=toPrint;if(!w)w=r[0]==='list'&&get(r[1])?[r[1]]:r[0]==='report'?'report':'shop';
   if(Array.isArray(w))return{lists:w.map(get).filter(Boolean)};
   return w==='report'?{title:repTitle(),blocks:blocks(true)}:{title:shopTitle(),blocks:shopBlocks(),box:true}}
-function listPages(ls){
+function listPages(ls,dry){ // dry: only looking, so the printout is not remembered for scanning
   var out=[];
   ls.forEach(function(l){
     var all=items(l),ids=idsOf(l),pages=Math.max(1,Math.ceil(all.length/SHEET.rows));
-    if(l.prints[0]!==ids){l.prints=[ids].concat(l.prints.filter(function(x){return x!==ids}));l.prints=keepPrints(l.prints);touch(l);changed()}
+    if(!dry&&l.prints[0]!==ids){l.prints=[ids].concat(l.prints.filter(function(x){return x!==ids}));l.prints=keepPrints(l.prints);touch(l);changed()}
     for(var p=0;p<pages;p++)out.push(printPage(l,all.slice(p*SHEET.rows,(p+1)*SHEET.rows),p,pages,pageBits(printCode(l.id+(p>>4||''),ids),p)))});
   return out}
-function preparePrint(){var j=printJob();$('print').innerHTML=j.lists?listPages(j.lists).map(function(p){return p.html}).join(''):paper(j.title,j.blocks,j.box)}
+function preparePrint(){$('print').innerHTML=pagesOf(printJob()).join('')}
 function printPage(l,rows,p,pages,bits){
   var T=SHEET,o=T.off,s='',t='',g='',q=T.sq/2;
   var at=function(x,y,w,cls,html){t+='<div class="'+cls+'" style="left:'+(x+o)+'mm;top:'+(y+o)+'mm;width:'+w+'mm">'+html+'</div>';
