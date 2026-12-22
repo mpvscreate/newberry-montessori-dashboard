@@ -84,6 +84,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .variance.none{color:var(--muted);font-weight:600}
 .n{font-variant-numeric:tabular-nums}
 .app-msg{margin:0}
+.code{margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--paper);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9375rem;word-break:break-all}
 
 /* scan */
 .scan-view{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:var(--r-m);background:#111;touch-action:manipulation;cursor:crosshair}
@@ -131,6 +132,29 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
     <div class="add">
       <label class="field grow"><span>Sheet name</span><input id="sheet-name" type="text" autocomplete="off"></label>
       <label class="field small"><span>Date</span><input id="sheet-date" type="date"></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="share-h">
+    <h2 id="share-h">Shared list</h2>
+    <div id="share-off">
+      <p class="muted">This list is on this phone only. Start sharing to combine counts from several phones into one list.</p>
+      <div class="scan-row"><button class="btn btn-primary" type="button" id="share-start">Start sharing</button></div>
+      <div class="add">
+        <label class="field grow"><span>Or join a shared list with its code</span><input id="join-code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <button class="btn" type="button" id="join-btn">Join</button>
+      </div>
+      <p class="muted" id="join-msg" aria-live="polite"></p>
+    </div>
+    <div id="share-on" hidden>
+      <p class="muted">Shared. Anyone with this code can view and change this list, so only give it to people you trust.</p>
+      <p class="code" id="share-code"></p>
+      <div class="scan-row">
+        <button class="btn" type="button" id="copy-code">Copy code</button>
+        <button class="btn" type="button" id="sync-now">Sync now</button>
+        <button class="btn" type="button" id="stop-share">Stop sharing on this phone</button>
+      </div>
+      <p class="muted n" id="sync-status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -213,9 +237,13 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
   function load(){
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
-      if (s && Array.isArray(s.items)) return s;
+      if (s && Array.isArray(s.items)) {
+        s.share = s.share || ''; s.tomb = s.tomb || []; s.sheetEdited = s.sheetEdited || 0;
+        s.lastPushed = s.lastPushed || 0; s.serverSince = s.serverSince || null;
+        return s;
+      }
     } catch(e){}
-    return { sheet: 'Stock take', date: today(), items: [] };
+    return { sheet: 'Stock take', date: today(), items: [], share: '', tomb: [], sheetEdited: 0, lastPushed: 0, serverSince: null };
   }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
   function today(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
@@ -314,7 +342,8 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
     var it = state.items.filter(function(x){ return x.id === li.getAttribute('data-id'); })[0];
     if (!it) return;
     it[f] = e.target.value;
-    save(); updateRow(li); renderSummary(); renderPrint();
+    it.edited = Date.now();
+    save(); updateRow(li); renderSummary(); renderPrint(); scheduleSync();
   });
 
   list.addEventListener('click', function(e){
@@ -325,20 +354,21 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
     if (!it) return;
     if (!confirm('Delete "' + (it.name || 'this item') + '"? This cannot be undone.')) return;
     state.items = state.items.filter(function(x){ return x !== it; });
-    save(); renderList();
+    state.tomb.push({ id: it.id, edited: Date.now() });
+    save(); renderList(); scheduleSync();
   });
 
   $('sheet-name').value = state.sheet;
   $('sheet-date').value = state.date;
-  $('sheet-name').addEventListener('input', function(e){ state.sheet = e.target.value; save(); renderPrint(); });
-  $('sheet-date').addEventListener('input', function(e){ state.date = e.target.value; save(); renderPrint(); });
+  $('sheet-name').addEventListener('input', function(e){ state.sheet = e.target.value; state.sheetEdited = Date.now(); save(); renderPrint(); scheduleSync(); });
+  $('sheet-date').addEventListener('input', function(e){ state.date = e.target.value; state.sheetEdited = Date.now(); save(); renderPrint(); scheduleSync(); });
 
   $('add-form').addEventListener('submit', function(e){
     e.preventDefault();
     var name = $('new-name').value.trim();
     if (!name) { $('new-name').focus(); return; }
-    state.items.push({ id: uid(), name: name, code: $('new-code').value.trim(), expected: $('new-expected').value, counted: '' });
-    save(); renderList();
+    state.items.push({ id: uid(), name: name, code: $('new-code').value.trim(), expected: $('new-expected').value, counted: '', edited: Date.now() });
+    save(); renderList(); scheduleSync();
     $('add-form').reset();
     $('new-name').focus();
   });
@@ -641,7 +671,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
       var span = document.createElement('span'); span.textContent = 'Count';
       var input = document.createElement('input');
       input.type = 'number'; input.inputMode = 'numeric'; input.min = '0'; input.step = '1';
-      input.value = rec.value; input.dataset.idx = String(rec.idx);
+      input.value = rec.value; input.dataset.id = rec.item ? rec.item.id : '';
       input.setAttribute('aria-label', 'Count for row ' + rec.row);
       input.disabled = !rec.item;
       label.appendChild(span); label.appendChild(input);
@@ -656,15 +686,174 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
   $('review-apply').addEventListener('click', function(){
     var written = 0;
     document.querySelectorAll('#review-list input').forEach(function(inp){
-      var it = state.items[+inp.dataset.idx];
+      var it = state.items.filter(function(x){ return x.id === inp.dataset.id; })[0];
       if (!it || inp.disabled || inp.value === '') return;
-      it.counted = inp.value; written++;
+      it.counted = inp.value; it.edited = Date.now(); written++;
     });
-    save(); renderList(); closeScan();
+    save(); renderList(); closeScan(); scheduleSync();
     setApp(written ? 'Counts from the scan were added to ' + written + ' row' + (written === 1 ? '' : 's') + '.' : 'No counts were added.');
   });
 
+  /* ---------- Shared list: one online copy, opened by its share code ---------- */
+  var SB_URL = 'https://oikwudpqmbnssttatlhc.supabase.co';
+  // Public anon key, the same one the other Newberry apps use. Row access is closed; the two functions below are the only door.
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9pa3d1ZHBxbWJuc3N0dGF0bGhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxMTMzODEsImV4cCI6MjA5NTY4OTM4MX0.p6I9qlvre5TjF3qOVjAIBus3_PNrbvCF2cMXHe3uiXw';
+  var CODE_RE = /^[A-Za-z0-9_-]{20,64}$/;
+  var syncing = false, syncTimer = null;
+
+  function rpc(name, body){
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function(r){ if (!r.ok) throw new Error('server ' + r.status); return r.json(); });
+  }
+
+  function newCode(){
+    var a = new Uint8Array(18); crypto.getRandomValues(a);
+    var bin = ''; a.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function sharing(){ return !!state.share; }
+  function setSync(t){ $('sync-status').textContent = t; }
+
+  function renderSharing(){
+    $('share-off').hidden = sharing();
+    $('share-on').hidden = !sharing();
+    $('share-code').textContent = state.share || '';
+  }
+
+  function scheduleSync(){
+    if (!sharing()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, 1200);
+  }
+
+  // Newest edit wins for each item, judged by the edit time stored on each row.
+  async function push(){
+    var since = state.lastPushed || 0, startedAt = Date.now();
+    var items = state.items.filter(function(it){ return (it.edited || 0) > since; }).map(function(it){
+      return { id: it.id, name: it.name, code: it.code, expected: it.expected, counted: it.counted, deleted: false, edited: it.edited || 0 };
+    });
+    var gone = state.tomb.filter(function(t){ return t.edited > since; }).map(function(t){
+      return { id: t.id, deleted: true, edited: t.edited };
+    });
+    await rpc('stocktake_push', {
+      p_code: state.share,
+      p_sheet: { name: state.sheet, date: state.date, edited: state.sheetEdited || 0 },
+      p_items: items.concat(gone)
+    });
+    state.lastPushed = startedAt; save();
+  }
+
+  function mergeItem(s){
+    var tomb = state.tomb.filter(function(t){ return t.id === s.id; })[0];
+    if (tomb && tomb.edited >= (s.edited || 0)) return; // this phone deleted it later
+    var i = -1;
+    state.items.forEach(function(x, k){ if (x.id === s.id) i = k; });
+    if (s.deleted){
+      if (i >= 0 && (state.items[i].edited || 0) <= (s.edited || 0)) state.items.splice(i, 1);
+      return;
+    }
+    if (i < 0){
+      state.items.push({ id: s.id, name: s.name, code: s.code, expected: s.expected, counted: s.counted, edited: s.edited || 0 });
+      return;
+    }
+    if ((s.edited || 0) > (state.items[i].edited || 0)){
+      Object.assign(state.items[i], { name: s.name, code: s.code, expected: s.expected, counted: s.counted, edited: s.edited || 0 });
+    }
+  }
+
+  async function pull(){
+    var since = state.serverSince ? new Date(Date.parse(state.serverSince) - 60000).toISOString() : null;
+    var res = await rpc('stocktake_pull', { p_code: state.share, p_since: since });
+    // do not swap rows out from under someone typing; the next sync picks these up
+    if (list.contains(document.activeElement) || $('review').contains(document.activeElement)) return;
+    if (res.sheet && (res.sheet.edited || 0) > (state.sheetEdited || 0)){
+      state.sheet = res.sheet.name || state.sheet;
+      state.date = res.sheet.date || state.date;
+      state.sheetEdited = res.sheet.edited;
+      $('sheet-name').value = state.sheet; $('sheet-date').value = state.date;
+    }
+    (res.items || []).forEach(mergeItem);
+    state.serverSince = res.now; save(); renderList();
+  }
+
+  async function syncNow(){
+    if (!sharing()) return;
+    if (syncing){ scheduleSync(); return; }
+    if (!navigator.onLine){ setSync('Offline. Changes are kept and will send when you are back online.'); return; }
+    syncing = true; setSync('Syncing…');
+    try {
+      await push();
+      await pull();
+      setSync('Synced at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    } catch (err){
+      console.error('Stock take sync:', err);
+      var offline = err instanceof TypeError && /fetch|network|load/i.test(err.message);
+      setSync(offline
+        ? 'Not synced: no connection. Changes are kept and will send when you are back online.'
+        : 'Not synced: the shared list could not be reached. Will try again shortly.');
+      clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 30000);
+    } finally { syncing = false; }
+  }
+
+  function startSharing(){
+    var now = Date.now();
+    state.share = newCode();
+    state.items.forEach(function(it){ it.edited = now; });
+    state.sheetEdited = now; state.lastPushed = 0; state.serverSince = null;
+    save(); renderSharing(); setSync('Starting…'); syncNow();
+  }
+
+  async function joinSharing(){
+    var code = $('join-code').value.trim(), msg = $('join-msg');
+    if (!CODE_RE.test(code)){ msg.textContent = 'That code does not look right. Check it and try again.'; return; }
+    msg.textContent = 'Looking for the shared list…';
+    try {
+      var res = await rpc('stocktake_pull', { p_code: code, p_since: null });
+      if (!res.sheet){ msg.textContent = 'No shared list has that code. Check the code and try again.'; return; }
+      if (state.items.length && !confirm('This phone already has ' + state.items.length + ' item' + (state.items.length === 1 ? '' : 's') + '. Joining adds them to the shared list too, so an item typed on both phones can appear twice. You can delete duplicates afterwards. Join?')){
+        msg.textContent = 'Join cancelled.'; return;
+      }
+      state.share = code; state.lastPushed = 0; state.serverSince = null; save();
+      $('join-code').value = ''; msg.textContent = '';
+      renderSharing(); syncNow();
+    } catch (err){
+      msg.textContent = err instanceof TypeError ? 'No connection. Connect and try again.' : 'Could not reach the shared list. Try again.';
+    }
+  }
+
+  function stopSharing(){
+    if (!confirm('Stop sharing on this phone? The list stays online for anyone with the code, but this phone will stop sending and receiving changes.')) return;
+    clearTimeout(syncTimer);
+    state.share = ''; state.serverSince = null; state.lastPushed = 0;
+    save(); renderSharing();
+  }
+
+  $('share-start').addEventListener('click', startSharing);
+  $('join-btn').addEventListener('click', joinSharing);
+  $('sync-now').addEventListener('click', syncNow);
+  $('stop-share').addEventListener('click', stopSharing);
+  $('copy-code').addEventListener('click', function(){
+    var code = state.share;
+    if (!code) return;
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(
+        function(){ setSync('Code copied. Send it to the people who should share this list.'); },
+        function(){ setSync('Could not copy. Select the code above and copy it.'); });
+    } else {
+      setSync('Select the code above and copy it.');
+    }
+  });
+  window.addEventListener('online', syncNow);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') syncNow(); });
+  setInterval(function(){ if (document.visibilityState === 'visible') syncNow(); }, 30000);
+
   renderList();
+  renderSharing();
+  if (sharing()){ setSync('Shared. Syncing…'); syncNow(); }
 })();
 </script>
 </body>
