@@ -929,7 +929,7 @@ div.rph .rpall{display:inline-flex;align-items:center;gap:2px;min-height:44px;pa
 .pinkey{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
 .pinkey i{width:12px;height:12px;border-radius:50%;background:#d93025;display:inline-block}
 .pinkey i.fixed{background:#f3c13a}.pinkey i.closed{background:#1e8e5a}
-.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:8px;font:600 .85rem var(--display);background:var(--card,transparent)}
+.keycap{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:8px;font:600 .85rem var(--display);background:var(--card,transparent)}
 .kbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .kbl:first-child{border-top:0}
 </style>
@@ -5780,7 +5780,7 @@ function deliveriesSheet(by){
 /* search everything this person can see: tasks, materials, contacts, quotes, documents and the site log */
 /* Keyboard shortcuts for a computer: never while typing, or with a form, menu or picture open */
 const KB=[["1","Build"],["2","Overview"],["3","Money"],["4","More"],["/","Search"],["N","Add a task"],["?","These shortcuts"],["Esc","Close a form or menu"]];
-function kbSheet(){sheet("Keyboard shortcuts",KB.map(([k,l])=>`<div class="kbl"><span>${l}</span><span class="kbd">${k}</span></div>`).join(""))}
+function kbSheet(){sheet("Keyboard shortcuts",KB.map(([k,l])=>`<div class="kbl"><span>${l}</span><span class="keycap">${k}</span></div>`).join(""))}
 addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
