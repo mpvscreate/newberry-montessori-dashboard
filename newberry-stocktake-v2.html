@@ -645,9 +645,9 @@ function loginScreen(){
 function pinField(name,label,n){return '<label class="f">'+label+'<input name="'+name+'" required inputmode="numeric" pattern="[0-9]{'+n+',12}" minlength="'+n+'" maxlength="12" autocomplete="off" title="'+n+' to 12 numbers"></label>'}
 function setupScreen(){
   var n=items(null,load(KEY)).length;
-  return head('Set up logins')+'<p>Choose a PIN for each department and one for yourself. Give each team only its own.</p><form class="stack" data-setup>'+
+  return head('Set up logins','')+'<p>Choose a PIN for each department and one for yourself. Give each team only its own.</p><form class="stack" data-setup>'+(route()[1]?'':'<label class="f">Setup code<input name="key" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>')+
     Object.keys(DEPT).map(function(d){return pinField(d,DEPT[d]+' PIN, at least 4 numbers',4)}).join('')+pinField('manager','Manager PIN, at least 6 numbers',6)+
-    '<p class="muted">'+(n?'The '+plural(n,'item')+' on this phone will be shared out between the departments.':'There are no items on this phone yet, so each department starts with a ready-made list. If your list is on another phone, open this link there instead.')+'</p><p class="low" id="setup-msg" role="status"></p><button class="btn primary">Save PINs</button></form>'}
+    '<p class="muted">'+(n?'The '+plural(n,'item')+' on this phone will be shared out between the departments.':'There are no items on this phone yet, so each department starts with a ready-made list. If your list is on another phone, or in the app on your Home Screen, set up the logins there instead.')+'</p><p class="low" id="setup-msg" role="status"></p><button class="btn primary">Save PINs</button></form>'}
 
 var SCREENS={
   '':function(){
@@ -1286,7 +1286,8 @@ function loginSheet(d){
       var r=await rpc('stocktake_login',{p_org:ORG,p_dept:d,p_pin:f.elements.pin.value});
       if(r.token){if(f.elements.who)setWho(f.elements.who.value);say('Getting the list');setLogin({dept:d,token:r.token});await syncNow();closeSheet();go('');return}
       f.elements.pin.value='';f.elements.pin.focus();
-      say(r.error==='wait'?'Too many wrong PINs. Try again in '+plural(Math.ceil(r.seconds/60),'minute')+'.':r.error==='setup'?'The PINs are not set yet. The manager must open the setup link first.':'Wrong PIN. '+(r.left?plural(r.left,'try').replace('trys','tries')+' left.':'Wait a minute before the next try.'));
+      if(r.error==='setup'&&!f.querySelector('[data-go]'))b.insertAdjacentHTML('afterend','<button type="button" class="btn quiet" data-go="setup">I have the setup code</button>');
+      say(r.error==='wait'?'Too many wrong PINs. Try again in '+plural(Math.ceil(r.seconds/60),'minute')+'.':r.error==='setup'?'The PINs are not set yet. The manager sets them first, with the setup code.':'Wrong PIN. '+(r.left?plural(r.left,'try').replace('trys','tries')+' left.':'Wait a minute before the next try.'));
     }catch(x){say(why(x))}
     b.disabled=false})}
 function accountSheet(){
@@ -1314,8 +1315,8 @@ async function setup(f){
     // before departments there could be one shared list: fetch its newest counts first
     var old=load(KEY);
     if(old.share){var o=await rpc('stocktake_pull',{p_code:old.share,p_since:null});o.items.forEach(function(m){merge(m,old)})}
-    var r=await rpc('stocktake_setup_pins',{p_org:ORG,p_key:route()[1]||'',p_pins:p});
-    if(!r.token){say(r.error==='key'?'This setup link has been used already, or is not complete.':r.error==='same'?'Choose four different PINs.':'Use 4 to 12 numbers, and at least 6 for the manager.');b.disabled=false;return}
+    var r=await rpc('stocktake_setup_pins',{p_org:ORG,p_key:(f.elements.key?f.elements.key.value:route()[1]||'').replace(/[^a-z0-9]/gi,'').toUpperCase(),p_pins:p});
+    if(!r.token){say(r.error==='key'?'This setup code is not right, or has been used already.':r.error==='same'?'Choose four different PINs.':'Use 4 to 12 numbers, and at least 6 for the manager.');b.disabled=false;return}
     setLogin({dept:'manager',token:r.token});shareOut(old);save();
     // the teams must find their lists online, so send them before saying the logins are ready
     say('Sending the lists');await syncNow();go('');
