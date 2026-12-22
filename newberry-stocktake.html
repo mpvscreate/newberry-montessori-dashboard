@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f3e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d120e" media="(prefers-color-scheme: dark)">
+<meta name="application-name" content="Newberry Stock take">
+<title>Newberry Stock take</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+/* Newberry Stock take. Flock house style (same tokens as Newberry Fields). Apple floors: 44pt targets, 17pt body, 16pt margins, 4.5:1 text contrast, rem sizes so text can grow to 200%. */
+:root{
+  --paper:#f6f3e6; --sheet:#ffffff; --ink:#1d2618; --muted:#5f6650; --line:#c9c1a4; --field:#8a8a6e;
+  --accent:#1f4d2c; --accent-ink:#fff; --accent-soft:#e4ecd9;
+  --green:#2f6b1f; --green-soft:#eaf3df; --red:#9a2118; --red-soft:#fbe5e2; --amber:#7a4f00; --sky:#245f8a; --sky-soft:#e3eef7;
+  --display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r-s:12px; --r-m:16px; --r-l:22px;
+  --shadow:0 1px 2px rgba(30,50,20,.05),0 10px 30px rgba(30,50,20,.07);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0d120e; --sheet:#18211a; --ink:#eef2e6; --muted:#b5bfa6; --line:#4a5a44; --field:#738266;
+  --accent:#a8d58a; --accent-ink:#10200f; --accent-soft:#223321;
+  --green:#a8d58a; --green-soft:#1f3320; --red:#f4a99d; --red-soft:#3d201c; --amber:#f0c978; --sky:#8cc6e4; --sky-soft:#17293a;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0d120e; --sheet:#18211a; --ink:#eef2e6; --muted:#b5bfa6; --line:#4a5a44; --field:#738266;
+  --accent:#a8d58a; --accent-ink:#10200f; --accent-soft:#223321;
+  --green:#a8d58a; --green-soft:#1f3320; --red:#f4a99d; --red-soft:#3d201c; --amber:#f0c978; --sky:#8cc6e4; --sky-soft:#17293a;
+  color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.3 var(--body);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}
+button,input,select{font:inherit;color:inherit}
+h1,h2{font-family:var(--display);letter-spacing:-.02em;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:1.75rem}
+h2{font-size:1.25rem}
+.muted{color:var(--muted);margin:0}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* top bar: 16pt margins plus safe-area insets */
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);
+  padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.wrap{max-width:52rem;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r-l);padding:16px;box-shadow:var(--shadow);display:grid;gap:12px}
+
+/* buttons: at least 44 x 44 pt */
+.btn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--sheet);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.icon-btn{min-height:44px;min-width:44px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--sheet);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-btn:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,.scan-view:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
+/* fields: 17pt text so iOS does not zoom */
+.field{display:grid;gap:4px;min-width:0}
+.field>span{font-size:.8125rem;color:var(--muted);font-weight:600}
+.field input,.field select{min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--field);border-radius:var(--r-s);background:var(--paper);font-size:1.0625rem}
+.add{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.add .grow{flex:2 1 14rem}
+.add .small{flex:1 1 7rem}
+.scan-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.scan-row .field{flex:1 1 12rem}
+
+/* list rows */
+.listhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.row{border:1px solid var(--line);border-radius:var(--r-m);padding:12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:40rem){.row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.row-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.row-count{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.row-count .field{flex:1 1 6.5rem}
+.variance{margin:0;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;font-weight:700;white-space:nowrap}
+.variance.short{color:var(--red)}
+.variance.over{color:var(--sky)}
+.variance.ok{color:var(--green)}
+.variance.none{color:var(--muted);font-weight:600}
+.n{font-variant-numeric:tabular-nums}
+.app-msg{margin:0}
+
+/* scan */
+.scan-view{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:var(--r-m);background:#111;touch-action:manipulation;cursor:crosshair}
+.rv-row{border:1px solid var(--line);border-radius:var(--r-m);padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:40rem){.rv-row{grid-template-columns:9rem minmax(0,1fr) 9rem;align-items:center}}
+.rv-thumb canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff}
+.rv-title{margin:0;font-weight:700}
+.rv-status{margin:4px 0 0;display:flex;gap:6px;align-items:center;font-size:.9375rem}
+.rv-status.read{color:var(--green)}
+.rv-status.check,.rv-status.unread{color:var(--amber)}
+.rv-status.blank,.rv-status.spare{color:var(--muted)}
+
+/* printed sheet: hidden on screen. Geometry in mm is what the scanner reads. */
+.print-root{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  body>*:not(#print-root){display:none!important}
+  #print-root{display:block!important}
+  .print-page{width:210mm;height:297mm;padding:12mm;box-sizing:border-box;overflow:hidden;background:#fff;color:#000;page-break-after:always;break-after:page}
+  .print-page:last-child{page-break-after:auto;break-after:auto}
+  .p-head{height:30mm;overflow:hidden;box-sizing:border-box}
+  .print-title{font-size:16pt;font-weight:700}
+  .print-sub{font-size:10pt}
+  .p-grid{width:186mm}
+  .p-row{display:flex;height:10mm;box-sizing:border-box;border-left:.3mm solid #000;border-bottom:.3mm solid #000}
+  .p-head-row{height:8mm;font-weight:700;background:#e8e8e8;border-top:.3mm solid #000}
+  .p-cell{flex:none;box-sizing:border-box;border-right:.3mm solid #000;padding:0 1.5mm;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:10pt}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <h1>Stock take</h1>
+  <div class="tools">
+    <button class="btn" type="button" id="btn-scan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan sheet</button>
+    <button class="btn" type="button" id="btn-csv"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>Export CSV</button>
+    <button class="btn btn-primary" type="button" id="btn-print"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg>Print sheet</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="add">
+      <label class="field grow"><span>Sheet name</span><input id="sheet-name" type="text" autocomplete="off"></label>
+      <label class="field small"><span>Date</span><input id="sheet-date" type="date"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Add item</h2>
+    <form class="add" id="add-form" autocomplete="off">
+      <label class="field grow"><span>Item</span><input id="new-name" type="text" required></label>
+      <label class="field small"><span>Code</span><input id="new-code" type="text"></label>
+      <label class="field small"><span>Expected</span><input id="new-expected" type="number" inputmode="numeric" min="0" step="1"></label>
+      <button class="btn btn-primary" type="submit">Add item</button>
+    </form>
+  </section>
+
+  <section class="card" id="scan" hidden aria-labelledby="scan-h">
+    <h2 id="scan-h">Scan a printed sheet</h2>
+    <p class="muted" id="scan-help"></p>
+    <canvas class="scan-view" id="scan-view" tabindex="0" aria-label="Photo of the sheet. Tap the four grid corners in order."></canvas>
+    <div class="scan-row">
+      <label class="field small"><span>Sheet page</span><select id="scan-page"></select></label>
+      <button class="btn" type="button" id="scan-undo">Undo corner</button>
+      <button class="btn btn-primary" type="button" id="scan-read" disabled>Read counts</button>
+      <button class="btn" type="button" id="scan-cancel">Cancel</button>
+    </div>
+    <p class="muted n" id="scan-progress" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="review" hidden aria-labelledby="review-h">
+    <h2 id="review-h">Check the counts</h2>
+    <p class="muted">Handwriting is read on this phone and can be wrong. Check every row marked Check or Could not read, then tap Use these counts. Nothing changes until you do.</p>
+    <ol class="list" id="review-list"></ol>
+    <div class="scan-row">
+      <button class="btn btn-primary" type="button" id="review-apply">Use these counts</button>
+      <button class="btn" type="button" id="review-discard">Discard scan</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="listhead">
+      <h2>Items</h2>
+      <p class="muted n" id="summary"></p>
+    </div>
+    <p class="app-msg muted" id="app-msg" aria-live="polite"></p>
+    <ol class="list" id="list"></ol>
+    <p class="muted" id="empty" hidden>No items yet. Add the first item above.</p>
+  </section>
+</main>
+
+<input id="photo" type="file" accept="image/*" capture="environment" hidden>
+<div class="print-root" id="print-root" aria-hidden="true"></div>
+
+<script>
+(function(){
+  var KEY = 'newberry-stocktake-v1';
+
+  // Layout in millimetres. The scanner reads these exact positions, so do not change them without changing the print CSS.
+  var ROWS = 22;                       // item rows per printed page
+  var PX = 6;                          // scan resolution: pixels per mm
+  var HEADROW = 8, ROWH = 10;          // column header row, item row
+  var COLS = [['No.',8],['Code',26],['Item',68],['Expected',20],['Counted',24],['Notes',40]];
+  var FRAME_W = 186;                   // whole grid width (sum of COLS)
+  var FRAME_H = HEADROW + ROWH * ROWS; // 228
+  var COUNT_X = 8 + 26 + 68 + 20;      // Counted box left edge, from grid left
+  var COUNT_W = 24;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var list = $('list'), summary = $('summary'), empty = $('empty');
+
+  var ICONS = {
+    trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+    minus: '<path d="M5 12h14"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/>'
+  };
+  function icon(name){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; }
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function load(){
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.items)) return s;
+    } catch(e){}
+    return { sheet: 'Stock take', date: today(), items: [] };
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+  function today(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function uid(){ return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function num(v){ return (v === '' || v == null) ? null : Number(v); }
+  function tick(){ return new Promise(function(r){ setTimeout(r, 0); }); }
+
+  var state = load();
+
+  // variance: text and icon, never colour alone
+  function variance(it){
+    var c = num(it.counted);
+    if (c === null) return { cls: 'none', icon: '', text: 'Not counted' };
+    var d = c - (num(it.expected) || 0);
+    if (d === 0) return { cls: 'ok', icon: 'check', text: 'Matches' };
+    if (d < 0) return { cls: 'short', icon: 'minus', text: (-d) + ' short' };
+    return { cls: 'over', icon: 'plus', text: d + ' over' };
+  }
+
+  function renderSummary(){
+    var total = state.items.length, counted = 0, short = 0, over = 0;
+    state.items.forEach(function(it){
+      var v = variance(it);
+      if (v.cls !== 'none') counted++;
+      if (v.cls === 'short') short++;
+      if (v.cls === 'over') over++;
+    });
+    summary.textContent = total ? (counted + ' of ' + total + ' counted · ' + short + ' short · ' + over + ' over') : '';
+    empty.hidden = total > 0;
+  }
+
+  function rowHTML(it){
+    var v = variance(it);
+    return '<li class="row" data-id="' + esc(it.id) + '">' +
+      '<div class="row-main">' +
+        '<label class="field"><span>Item</span><input type="text" data-f="name" value="' + esc(it.name) + '"></label>' +
+        '<label class="field"><span>Code</span><input type="text" data-f="code" value="' + esc(it.code) + '"></label>' +
+      '</div>' +
+      '<div class="row-count">' +
+        '<label class="field"><span>Expected</span><input type="number" inputmode="numeric" min="0" step="1" data-f="expected" value="' + esc(it.expected) + '"></label>' +
+        '<label class="field"><span>Counted</span><input type="number" inputmode="numeric" min="0" step="1" data-f="counted" placeholder="Count" value="' + esc(it.counted) + '"></label>' +
+        '<p class="variance ' + v.cls + '" data-var>' + (v.icon ? icon(v.icon) : '') + '<span>' + v.text + '</span></p>' +
+        '<button class="icon-btn" type="button" data-del aria-label="Delete ' + esc(it.name || 'item') + '">' + icon('trash') + '</button>' +
+      '</div>' +
+    '</li>';
+  }
+
+  function renderList(){
+    list.innerHTML = state.items.map(rowHTML).join('');
+    renderSummary();
+    renderPrint();
+  }
+
+  function cell(w, text, cls){ return '<div class="p-cell ' + (cls || '') + '" style="width:' + w + 'mm">' + text + '</div>'; }
+
+  function renderPrint(){
+    var pages = Math.max(1, Math.ceil(state.items.length / ROWS));
+    var html = '';
+    for (var p = 0; p < pages; p++){
+      html += '<section class="print-page">' +
+        '<div class="p-head"><div class="print-title">' + esc(state.sheet) + '</div>' +
+        '<div class="print-sub">Date: ' + esc(state.date) + ' · Page ' + (p+1) + ' of ' + pages + '</div>' +
+        '<div class="print-sub">Write each count inside its Counted box.</div></div>' +
+        '<div class="p-grid">' +
+        '<div class="p-row p-head-row">' + COLS.map(function(c){ return cell(c[1], esc(c[0])); }).join('') + '</div>';
+      for (var r = 0; r < ROWS; r++){
+        var idx = p * ROWS + r, it = state.items[idx];
+        html += '<div class="p-row">' +
+          cell(8, String(idx + 1)) +
+          cell(26, it ? esc(it.code) : '') +
+          cell(68, it ? esc(it.name) : '') +
+          cell(20, it ? esc(it.expected) : '') +
+          cell(24, '', 'p-count') +
+          cell(40, '') +
+        '</div>';
+      }
+      html += '</div></section>';
+    }
+    $('print-root').innerHTML = html;
+  }
+
+  function updateRow(li){
+    var it = state.items.filter(function(x){ return x.id === li.getAttribute('data-id'); })[0];
+    if (!it) return;
+    var v = variance(it);
+    var p = li.querySelector('[data-var]');
+    p.className = 'variance ' + v.cls;
+    p.innerHTML = (v.icon ? icon(v.icon) : '') + '<span>' + v.text + '</span>';
+  }
+
+  // edits update data and the row's variance without re-rendering, so focus stays put
+  list.addEventListener('input', function(e){
+    var f = e.target.getAttribute('data-f');
+    if (!f) return;
+    var li = e.target.closest('.row');
+    var it = state.items.filter(function(x){ return x.id === li.getAttribute('data-id'); })[0];
+    if (!it) return;
+    it[f] = e.target.value;
+    save(); updateRow(li); renderSummary(); renderPrint();
+  });
+
+  list.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-del]');
+    if (!btn) return;
+    var li = btn.closest('.row');
+    var it = state.items.filter(function(x){ return x.id === li.getAttribute('data-id'); })[0];
+    if (!it) return;
+    if (!confirm('Delete "' + (it.name || 'this item') + '"? This cannot be undone.')) return;
+    state.items = state.items.filter(function(x){ return x !== it; });
+    save(); renderList();
+  });
+
+  $('sheet-name').value = state.sheet;
+  $('sheet-date').value = state.date;
+  $('sheet-name').addEventListener('input', function(e){ state.sheet = e.target.value; save(); renderPrint(); });
+  $('sheet-date').addEventListener('input', function(e){ state.date = e.target.value; save(); renderPrint(); });
+
+  $('add-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = $('new-name').value.trim();
+    if (!name) { $('new-name').focus(); return; }
+    state.items.push({ id: uid(), name: name, code: $('new-code').value.trim(), expected: $('new-expected').value, counted: '' });
+    save(); renderList();
+    $('add-form').reset();
+    $('new-name').focus();
+  });
+
+  $('btn-print').addEventListener('click', function(){ renderPrint(); window.print(); });
+
+  $('btn-csv').addEventListener('click', function(){
+    var rows = [['No','Code','Item','Expected','Counted','Difference']];
+    state.items.forEach(function(it, i){
+      var c = num(it.counted), e = num(it.expected) || 0;
+      rows.push([i+1, it.code, it.name, e, c === null ? '' : c, c === null ? '' : c - e]);
+    });
+    var csv = rows.map(function(r){
+      return r.map(function(v){ var s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'stocktake-' + (state.date || today()) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  /* ---------- Scan: photo, four corners, straighten, read ---------- */
+
+  var NAMES = ['top left', 'top right', 'bottom right', 'bottom left'];
+  var scan = { src: null, corners: [] };
+
+  function setApp(text){ $('app-msg').textContent = text; }
+  function setProgress(text){ $('scan-progress').textContent = text; }
+
+  function scanStatus(){
+    var n = scan.corners.length;
+    $('scan-help').textContent = n < 4
+      ? 'Corner ' + (n+1) + ' of 4: tap the ' + NAMES[n] + ' corner of the boxed grid.'
+      : 'All four corners marked. Tap Read counts, or Undo corner to change one.';
+    $('scan-read').disabled = n < 4;
+    $('scan-undo').disabled = n === 0;
+  }
+
+  function drawScan(){
+    if (!scan.src) return;
+    var v = $('scan-view'), c = v.getContext('2d');
+    v.width = scan.src.width; v.height = scan.src.height;
+    c.drawImage(scan.src, 0, 0);
+    var pts = scan.corners, n = pts.length, rad = Math.max(10, v.width * 0.022);
+    if (n){
+      c.beginPath();
+      pts.forEach(function(p, i){ if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+      if (n === 4) c.closePath();
+      c.lineWidth = Math.max(3, v.width * 0.004); c.strokeStyle = '#f2c230'; c.stroke();
+    }
+    pts.forEach(function(p, i){
+      c.beginPath(); c.arc(p[0], p[1], rad, 0, Math.PI * 2);
+      c.fillStyle = '#f2c230'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#1d2618'; c.stroke();
+      c.fillStyle = '#1d2618'; c.font = 'bold ' + Math.round(rad * 1.2) + 'px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i+1), p[0], p[1]);
+    });
+  }
+
+  function openScan(){
+    if (!state.items.length){ setApp('Add the items first, then print the sheet and scan it.'); return; }
+    var pages = Math.max(1, Math.ceil(state.items.length / ROWS)), sel = $('scan-page');
+    sel.innerHTML = '';
+    for (var p = 0; p < pages; p++){
+      var o = document.createElement('option'); o.value = String(p); o.textContent = 'Page ' + (p+1); sel.appendChild(o);
+    }
+    $('review').hidden = true;
+    $('scan').hidden = false;
+    setProgress('');
+    scanStatus();
+    $('scan').scrollIntoView({ block: 'start' });
+  }
+
+  function closeScan(){
+    $('scan').hidden = true;
+    $('review').hidden = true;
+    scan.src = null; scan.corners = [];
+    $('review-list').innerHTML = '';
+  }
+
+  $('btn-scan').addEventListener('click', function(){ openScan(); if (!$('scan').hidden) $('photo').click(); });
+
+  $('photo').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      var s = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      scan.src = c; scan.corners = [];
+      $('scan').hidden = false; $('review').hidden = true;
+      drawScan(); scanStatus(); setProgress('');
+      $('scan').scrollIntoView({ block: 'start' });
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); setProgress('That photo could not be opened. Try again.'); };
+    img.src = url;
+  });
+
+  $('scan-view').addEventListener('click', function(e){
+    if (!scan.src || scan.corners.length >= 4) return;
+    var v = $('scan-view'), rect = v.getBoundingClientRect();
+    scan.corners.push([
+      (e.clientX - rect.left) * v.width / rect.width,
+      (e.clientY - rect.top) * v.height / rect.height
+    ]);
+    drawScan(); scanStatus();
+  });
+
+  $('scan-undo').addEventListener('click', function(){ scan.corners.pop(); drawScan(); scanStatus(); });
+  $('scan-cancel').addEventListener('click', closeScan);
+  $('review-discard').addEventListener('click', closeScan);
+  $('scan-read').addEventListener('click', runScan);
+
+  // Solve the 3x3 homography that maps 'from' points onto 'to' points (h33 = 1).
+  function homography(from, to){
+    var A = [], b = [], i, k;
+    for (i = 0; i < 4; i++){
+      var x = from[i][0], y = from[i][1], X = to[i][0], Y = to[i][1];
+      A.push([x, y, 1, 0, 0, 0, -x*X, -y*X]); b.push(X);
+      A.push([0, 0, 0, x, y, 1, -x*Y, -y*Y]); b.push(Y);
+    }
+    var n = 8;
+    for (var c = 0; c < n; c++){
+      var p = c;
+      for (var r = c+1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      var t = A[c]; A[c] = A[p]; A[p] = t; var tb = b[c]; b[c] = b[p]; b[p] = tb;
+      for (r = 0; r < n; r++){
+        if (r === c || !A[r][c]) continue;
+        var f = A[r][c] / A[c][c];
+        for (k = c; k < n; k++) A[r][k] -= f * A[c][k];
+        b[r] -= f * b[c];
+      }
+    }
+    var h = [];
+    for (i = 0; i < n; i++) h.push(b[i] / A[i][i]);
+    return h;
+  }
+
+  // Straighten the photo: output is the grid, FRAME_W x FRAME_H mm, at PX pixels per mm.
+  function warp(src, pts){
+    var W = Math.round(FRAME_W * PX), H = Math.round(FRAME_H * PX);
+    var h = homography([[0,0], [W,0], [W,H], [0,H]], pts);
+    var sw = src.width, sh = src.height;
+    var sd = src.getContext('2d').getImageData(0, 0, sw, sh).data;
+    var sg = new Float32Array(sw * sh);
+    for (var i = 0, j = 0; i < sg.length; i++, j += 4) sg[i] = 0.299*sd[j] + 0.587*sd[j+1] + 0.114*sd[j+2];
+    var out = new Uint8ClampedArray(W * H);
+    for (var v = 0; v < H; v++){
+      for (var u = 0; u < W; u++){
+        var den = h[6]*u + h[7]*v + 1;
+        var X = (h[0]*u + h[1]*v + h[2]) / den;
+        var Y = (h[3]*u + h[4]*v + h[5]) / den;
+        var o = v*W + u;
+        if (X < 0 || Y < 0 || X > sw-1 || Y > sh-1){ out[o] = 255; continue; }
+        var x0 = Math.floor(X), y0 = Math.floor(Y);
+        var x1 = Math.min(x0+1, sw-1), y1 = Math.min(y0+1, sh-1);
+        var fx = X - x0, fy = Y - y0;
+        var a = sg[y0*sw + x0], b2 = sg[y0*sw + x1], c2 = sg[y1*sw + x0], d = sg[y1*sw + x1];
+        out[o] = (a*(1-fx) + b2*fx)*(1-fy) + (c2*(1-fx) + d*fx)*fy;
+      }
+    }
+    return { gray: out, w: W, h: H };
+  }
+
+  function otsu(vals){
+    var hist = new Array(256).fill(0), i, t;
+    for (i = 0; i < vals.length; i++) hist[vals[i]]++;
+    var total = vals.length, sum = 0;
+    for (t = 0; t < 256; t++) sum += t * hist[t];
+    var sumB = 0, wB = 0, best = -1, thr = 128;
+    for (t = 0; t < 256; t++){
+      wB += hist[t];
+      if (!wB) continue;
+      var wF = total - wB;
+      if (!wF) break;
+      sumB += t * hist[t];
+      var mB = sumB / wB, mF = (sum - sumB) / wF;
+      var between = wB * wF * (mB - mF) * (mB - mF);
+      if (between > best){ best = between; thr = t; }
+    }
+    return thr;
+  }
+
+  // Cut one Counted box out of the straightened grid, black ink on white.
+  function boxFor(warped, r){
+    var inset = 1.5;
+    var x0 = Math.round((COUNT_X + inset) * PX), x1 = Math.round((COUNT_X + COUNT_W - inset) * PX);
+    var y0 = Math.round((HEADROW + r*ROWH + inset) * PX), y1 = Math.round((HEADROW + (r+1)*ROWH - inset) * PX);
+    var w = x1 - x0, hh = y1 - y0, n = w * hh;
+    var vals = new Uint8ClampedArray(n), y, x;
+    for (y = 0; y < hh; y++) for (x = 0; x < w; x++) vals[y*w + x] = warped.gray[(y0+y)*warped.w + x0 + x];
+    var t = otsu(vals);
+    var sumF = 0, nF = 0, sumB = 0, nB = 0, i;
+    for (i = 0; i < n; i++){
+      if (vals[i] <= t){ sumF += vals[i]; nF++; } else { sumB += vals[i]; nB++; }
+    }
+    var fg = nF ? sumF / nF : 255, bg = nB ? sumB / nB : 255;
+    var blank = (nF / n) < 0.01 || (bg - fg) < 40;
+
+    var thumb = document.createElement('canvas'); thumb.width = w; thumb.height = hh;
+    var tctx = thumb.getContext('2d'), img = tctx.createImageData(w, hh);
+    for (i = 0; i < n; i++){
+      var v2 = vals[i] <= t ? 0 : 255;
+      img.data[i*4] = v2; img.data[i*4+1] = v2; img.data[i*4+2] = v2; img.data[i*4+3] = 255;
+    }
+    tctx.putImageData(img, 0, 0);
+
+    var ocr = document.createElement('canvas'); ocr.width = w*2 + 40; ocr.height = hh*2 + 40;
+    var octx = ocr.getContext('2d');
+    octx.fillStyle = '#fff'; octx.fillRect(0, 0, ocr.width, ocr.height);
+    octx.drawImage(thumb, 20, 20, w*2, hh*2);
+    return { blank: blank, thumb: thumb, ocr: ocr };
+  }
+
+  // Phone-only handwriting reader (Tesseract, digits only). Loads once from its CDN, then is cached by the browser.
+  var readerP = null;
+  function getReader(){
+    if (!readerP){
+      readerP = new Promise(function(res, rej){
+        if (window.Tesseract) return res();
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+        s.onload = res;
+        s.onerror = function(){ rej(new Error('offline')); };
+        document.head.appendChild(s);
+      }).then(function(){ return Tesseract.createWorker('eng'); })
+        .then(function(w){
+          return w.setParameters({ tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: '7' }).then(function(){ return w; });
+        })
+        .catch(function(err){ readerP = null; throw err; });
+    }
+    return readerP;
+  }
+
+  async function runScan(){
+    var page = +$('scan-page').value, btn = $('scan-read');
+    btn.disabled = true;
+    try {
+      setProgress('Straightening the photo…');
+      await tick();
+      var warped = warp(scan.src, scan.corners);
+      setProgress('Loading the phone reader…');
+      var reader = await getReader();
+      var rows = [];
+      for (var r = 0; r < ROWS; r++){
+        var idx = page * ROWS + r, item = state.items[idx] || null;
+        var box = boxFor(warped, r);
+        var rec = { row: r + 1, idx: idx, item: item, thumb: box.thumb, value: '', status: 'blank', conf: 0 };
+        if (!item){
+          rec.status = 'spare';
+        } else if (!box.blank){
+          setProgress('Reading row ' + (r+1) + ' of ' + ROWS + '…');
+          var res = await reader.recognize(box.ocr);
+          var digits = String((res.data && res.data.text) || '').replace(/\D/g, '');
+          rec.value = digits;
+          rec.conf = (res.data && res.data.confidence) || 0;
+          rec.status = !digits ? 'unread' : (rec.conf < 70 ? 'check' : 'read');
+        }
+        rows.push(rec);
+        await tick();
+      }
+      setProgress('');
+      showReview(rows);
+    } catch (err){
+      setProgress(err && err.message === 'offline'
+        ? 'The phone reader could not load. Connect to the internet once so it can download, then try again. Manual counts still work.'
+        : 'The scan failed. Try again with a clearer, straighter photo.');
+    } finally {
+      btn.disabled = scan.corners.length < 4;
+    }
+  }
+
+  function statusHTML(s){
+    if (s === 'read') return icon('check') + '<span>Read. Confirm it matches the sheet.</span>';
+    if (s === 'check') return icon('alert') + '<span>Check: the reader is unsure.</span>';
+    if (s === 'unread') return icon('alert') + '<span>Could not read. Type the count.</span>';
+    if (s === 'spare') return '<span>No item on this row. Not used.</span>';
+    return '<span>Blank</span>';
+  }
+
+  function showReview(rows){
+    var ol = $('review-list');
+    ol.innerHTML = '';
+    rows.forEach(function(rec){
+      var li = document.createElement('li'); li.className = 'rv-row';
+      var th = document.createElement('div'); th.className = 'rv-thumb';
+      th.appendChild(rec.thumb);
+      var info = document.createElement('div');
+      var title = document.createElement('p'); title.className = 'rv-title';
+      title.textContent = 'No. ' + rec.row + ' · ' + (rec.item ? (rec.item.name || 'Unnamed item') : 'Spare row');
+      var st = document.createElement('p'); st.className = 'rv-status ' + rec.status;
+      st.innerHTML = statusHTML(rec.status);
+      info.appendChild(title); info.appendChild(st);
+      var label = document.createElement('label'); label.className = 'field';
+      var span = document.createElement('span'); span.textContent = 'Count';
+      var input = document.createElement('input');
+      input.type = 'number'; input.inputMode = 'numeric'; input.min = '0'; input.step = '1';
+      input.value = rec.value; input.dataset.idx = String(rec.idx);
+      input.setAttribute('aria-label', 'Count for row ' + rec.row);
+      input.disabled = !rec.item;
+      label.appendChild(span); label.appendChild(input);
+      li.appendChild(th); li.appendChild(info); li.appendChild(label);
+      ol.appendChild(li);
+    });
+    $('scan').hidden = true;
+    $('review').hidden = false;
+    $('review').scrollIntoView({ block: 'start' });
+  }
+
+  $('review-apply').addEventListener('click', function(){
+    var written = 0;
+    document.querySelectorAll('#review-list input').forEach(function(inp){
+      var it = state.items[+inp.dataset.idx];
+      if (!it || inp.disabled || inp.value === '') return;
+      it.counted = inp.value; written++;
+    });
+    save(); renderList(); closeScan();
+    setApp(written ? 'Counts from the scan were added to ' + written + ' row' + (written === 1 ? '' : 's') + '.' : 'No counts were added.');
+  });
+
+  renderList();
+})();
+</script>
+</body>
+</html>
