@@ -199,6 +199,10 @@ dialog::backdrop{background:var(--scrim)}
 @media (min-width:40rem){dialog{margin:auto;border-radius:28px;padding:20px 22px 24px}.grab{display:none}}
 .menu .btn{justify-content:flex-start;width:100%}
 .step2{display:flex;align-items:center;gap:10px}
+html{overscroll-behavior-y:contain}
+#ptr{position:fixed;z-index:25;left:50%;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--sheet);border:1.5px solid var(--line);box-shadow:var(--shadow);font-weight:600;white-space:nowrap;opacity:0;visibility:hidden;transform:translate(-50%,-70px);pointer-events:none;transition:transform .2s,opacity .2s,visibility .2s}
+#ptr.on{visibility:visible;opacity:1}#ptr.pull{transition:none}#ptr .i{color:var(--accent);transform:rotate(calc(var(--p,0)*270deg))}#ptr.ready .i{color:var(--green)}
+#ptr.spin{transform:translate(-50%,0)}#ptr.spin .i{animation:ptr 1s linear infinite}@keyframes ptr{to{transform:rotate(360deg)}}
 #toast{position:fixed;z-index:30;left:var(--l);right:var(--r);bottom:calc(6.8rem + var(--b));max-width:30rem;margin:0 auto;background:var(--ink);color:var(--paper);border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:50px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.3)}
 #toast span{flex:1;padding:6px 0}#toast button{min-height:44px;min-width:44px;border:0;background:none;color:inherit;text-decoration:underline;font-weight:700;padding:0 10px}
 
@@ -313,6 +317,7 @@ Object.assign(ICON,{
   lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   logout:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  again:'<path d="M20 12a8 8 0 11-2.300-5.700"/><path d="M20 3v5h-5"/>',
   cloud:'<path d="M7 18a4.5 4.5 0 01-.6-9A6 6 0 0118 10.500 3.800 3.800 0 0117.500 18z"/>',
   cloudoff:'<path d="M3 3l18 18"/><path d="M7 18a4.5 4.5 0 01-.6-9 6 6 0 011.7-2.700M11 5.200A6 6 0 0118 10.500a3.800 3.800 0 011.800 6.200M10 18h7.500"/>'});
 var KIND=[['bolt',/electr|light|batter|power supply/],['drill',/power tool|machine|drill/],['screw',/fix|screw|nail|bolt|fasten|hardware/],['brush',/paint|glue|adhes|decor/],['drop',/plumb|water|pipe|irrig/],['shield',/safety|protect|ppe/],['cross',/first aid|medic|health/],['leaf',/garden|plant|farm|outdoor/],['spray',/clean|laundry|hygiene/],['cup',/kitchen|food|tea|coffee|pantry/],['pencil',/office|station|school|class|art/],['hammer',/mainten|tool|workshop|repair/]];
@@ -1363,11 +1368,44 @@ addEventListener('storage',function(e){
   var d=mine().find(function(x){return keyOf(x)===e.key}),hit=false;if(!d||!e.newValue)return;
   load(e.key).recs.forEach(function(r){if(merge({id:r.id,kind:r.kind,data:r,deleted:r.deleted,edited:r.edited},ALL[d])){if(r.dirty)ALL[d].recs.find(function(x){return x.id===r.id}).dirty=true;hit=true}});
   if(hit)refresh()});
+/* ---------- Pull down to refresh: the latest counts, and the newest app ---------- */
+var ptr=document.createElement('div'),pulling=false,mySrc=[document.currentScript,document.querySelector('style')].map(function(e){return e.textContent});
+ptr.id='ptr';ptr.setAttribute('aria-hidden','true');ptr.innerHTML=ic('again')+'<span></span>';document.body.appendChild(ptr);
+function ptrSay(t){ptr.lastChild.textContent=t}
+function ptrHide(){ptr.className='';ptr.style.transform=''}
+function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
+async function newer(){ // is the published page different from the one that is running?
+  try{var a=await fetch(location.pathname,{cache:'no-store'});if(!a.ok)return false;var t=(await a.text()).replace(/\r\n?/g,'\n');
+    return t.includes('newberry-stocktake-v3-')&&!mySrc.every(function(s){return t.includes(s)})}catch(e){return false}}
+async function pullRefresh(){
+  pulling=true;ptr.className='on spin';ptr.style.transform='';ptrSay('Refreshing');
+  var sync=(async function(){while(syncing)await wait(100);await syncNow()})(),late=false,isNew=false;
+  await Promise.all([wait(700),Promise.race([Promise.all([sync,newer().then(function(n){isNew=n})]),wait(12000).then(function(){late=true})])]);
+  pulling=false;ptrHide();
+  if(isNew&&!busy()&&!adding&&!(ME&&unsent())){try{sessionStorage.setItem('newberry-stocktake-new','1')}catch(e){}location.reload();return} // everything is saved, so nothing is lost
+  toast(late?'The connection is slow. Still trying.':!navigator.onLine||ME&&syncAs[0]==='off'?(ME?'No connection. Your changes are safe here.':NET):ME?'Up to date':'You have the newest version')}
+(function(){
+  var x0,y0=null,p=0,FAR=64;
+  function drop(){p=0;if(!pulling)ptrHide()}
+  addEventListener('touchstart',function(e){
+    if(p)drop();
+    y0=scrollY<=0&&!pulling&&e.touches.length===1&&!dlg.open&&$('fabm').hidden&&!['scan','setup'].includes(route()[0])&&!e.target.closest('input,textarea,select')?e.touches[0].clientY:null;x0=e.touches[0].clientX},{passive:true});
+  addEventListener('touchmove',function(e){
+    if(y0===null)return;var dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);
+    if(e.touches.length>1||!p&&(dy<0||dx>dy&&dx>8)||scrollY>0){y0=null;drop();return} // scrolling, swiping sideways or zooming
+    if(dy<=8){if(p)drop();return}
+    if(!e.cancelable){y0=null;drop();return}e.preventDefault();
+    p=Math.min((dy-8)*.5,90);var k=Math.min(1,p/FAR);
+    ptr.className='on pull'+(k===1?' ready':'');ptr.style.setProperty('--p',k);ptr.style.transform='translate(-50%,'+(k*70-70+Math.max(0,p-FAR)*.4)+'px)';ptrSay(k===1?'Let go to refresh':'Pull to refresh')},{passive:false});
+  addEventListener('touchend',function(){if(y0===null)return;y0=null;if(p>=FAR){p=0;pullRefresh()}else drop()});
+  addEventListener('touchcancel',function(){y0=null;drop()});
+})();
 addEventListener('online',syncNow);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){refresh();syncNow()}});
 setInterval(function(){if(!document.hidden)syncNow()},30000);
 
 render();syncNow();
+try{if(sessionStorage.getItem('newberry-stocktake-new')){sessionStorage.removeItem('newberry-stocktake-new');toast('Updated to the newest version')}}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw-stocktake.js',{scope:'./newberry-stocktake.html'}).catch(function(){});
 })();
 </script>
