@@ -684,10 +684,15 @@ function cols(a){ // a: [html, rows]
   return '<div class="cols">'+h(a.slice(0,cut))+h(a.slice(cut))+'</div>'}
 function deptBar(){return !boss()?'':'<div class="segc depts" role="group" aria-label="Department">'+mine().map(function(d){return '<button type="button" data-act="dept" data-id="'+d+'" aria-pressed="'+(d===D)+'">'+DEPT[d]+'</button>'}).join('')+'</div>'}
 /* Get the app: a real Install button where the browser offers one, otherwise the steps for this phone or computer */
-var ask=null,justIn=false;
+var ask=null,justIn=false,HAVE='newberry-stocktake-installed',have=false,redo=false;
+function setHave(v){have=v;try{if(v)localStorage.setItem(HAVE,'1');else localStorage.removeItem(HAVE)}catch(e){}}
+// the installed app and the browser share their storage on Android and computers, so the app leaves a note here
+try{have=!!localStorage.getItem(HAVE)}catch(e){}
+if(installed())setHave(true);
+else if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(a){if(a.length&&!ask){setHave(true);if(route()[0]==='install'&&!dlg.open)render()}}).catch(function(){});
 function installed(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}
-addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;if(route()[0]==='install'&&!dlg.open)render()});
-addEventListener('appinstalled',function(){ask=null;justIn=true;if(route()[0]==='install'&&!dlg.open)render()});
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;setHave(false);if(route()[0]==='install'&&!dlg.open)render()});
+addEventListener('appinstalled',function(){ask=null;justIn=true;setHave(true);if(route()[0]==='install'&&!dlg.open)render()});
 function installSteps(){
   var u=navigator.userAgent,ios=/iP(hone|ad|od)/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
   if(ios)return['On your iPhone or iPad',[['share','Tap the Share button in Safari. It may be behind the three dots'],['plus','Scroll down and tap Add to Home Screen'],['check','Tap Add']]];
@@ -698,6 +703,8 @@ function installScreen(){
   var s=installSteps(),h=head('Get the app','')+'<div class="intro" style="padding:8px 0"><img src="icons/stocktake-logo.webp" alt="" style="width:132px;height:132px"><p class="muted">Opens from your home screen, full screen, and works without a signal.</p></div>';
   if(justIn)return h+'<p style="text-align:center" role="status"><b>Installed.</b> Open Stock take from your home screen or your apps.</p>';
   if(ask)return h+btn('install','Install app','primary','down')+'<p class="muted small" style="text-align:center">It is safe and small, and there is no app store to go through.</p>';
+  if(have&&!redo){var pc=!/Android|iP(hone|ad|od)/.test(navigator.userAgent);
+    return h+'<p style="text-align:center" role="status"><b>You already have the app.</b></p><p class="muted" style="text-align:center">'+(pc?'Click Open in app at the right of the address bar, or open Stock take from your desktop or Start menu.':'Open Stock take from your home screen or your apps.')+'</p>'+btn('install-again','It is not there','quiet')}
   return h+'<h2 class="eyebrow">'+s[0]+'</h2><ol class="grp steps">'+s[1].map(function(x){return '<li><span class="gi">'+ic(x[0])+'</span><span>'+x[1]+'</span></li>'}).join('')+'</ol><p class="muted small">Then open Stock take from its new icon and log in with your PIN. If the icon is already there, you have the app.</p>'}
 async function install(){
   var e=ask;if(!e)return;ask=null;e.prompt();var c=await e.userChoice.catch(function(){return{}});
@@ -1026,10 +1033,10 @@ var ACT={
       items(null,ALL[d]).forEach(function(i){t.push([DEPT[d],i.group,i.name,i.count,i.at?new Date(i.at).toLocaleDateString('en-CA'):'',i.at&&lastBy(i)?lastBy(i)[2]:'',i.min,short(i)||'',i.lists.map(function(x){return L[x]}).filter(Boolean).join('; ')])})});
     t=t.map(function(r){return r.map(q).join(',')}).join('\r\n');
     saveFile(new Blob(['\uFEFF'+t],{type:'text/csv'}),'stock-take-'+stamp()+'.csv')},
-  scan:function(b){closeSheet();scan={list:b.dataset.id||(lists()[0]||{}).id,page:0,src:null,pts:[]};$('photo').click()},
+  scan:function(b){closeSheet();scan={list:b.dataset.id||(lists()[0]||{}).id,page:0,src:null,pts:[]};$('photo').click();reader().catch(function(){})},
   dept:function(b){$('toast').hidden=true;closed={};use(b.dataset.id);render();view.querySelector('[data-act=dept][aria-pressed=true]').focus({preventScroll:true})},
   login:function(b){loginSheet(b.dataset.id)},account:accountSheet,'pin-change':pinSheet,
-  install:install,'app-link':function(){var u=appLink();send({title:'Stock take',text:'Our stock take app',url:u},u,'Link copied')},
+  install:install,'install-again':function(){redo=true;render()},'app-link':function(){var u=appLink();send({title:'Stock take',text:'Our stock take app',url:u},u,'Link copied')},
   logout:function(){logout(false)},'logout-now':function(){logout(true)},
   'scan-undo':function(){scan.pts.pop();render()},'scan-read':readScan,'scan-use':useScan,'scan-again':function(){$('photo').click()},
   'scan-more':function(b){scanBump(b,1)},'scan-less':function(b){scanBump(b,-1)},'scan-add':scanAdd,
@@ -1100,7 +1107,7 @@ function listPages(ls,dry){ // dry: only looking, so the printout is not remembe
   var out=[];
   ls.forEach(function(l){
     var all=items(l),ids=idsOf(l),pages=Math.max(1,Math.ceil(all.length/SHEET.rows));
-    if(!dry&&l.prints[0]!==ids){l.prints=[ids].concat(l.prints.filter(function(x){return x!==ids}));l.prints=keepPrints(l.prints);touch(l);changed()}
+    if(!dry&&l.prints[0]!==ids){l.prints=[ids].concat(l.prints.filter(function(x){return x!==ids}));l.prints=keepPrints(l.prints);touch(l);changed();aheadSoon()}
     for(var p=0;p<pages;p++)out.push(printPage(l,all.slice(p*SHEET.rows,(p+1)*SHEET.rows),p,pages,pageBits(printCode(l.id+(p>>4||''),ids),p)))});
   return out}
 function preparePrint(){$('print').innerHTML=pagesOf(printJob()).join('')}
@@ -1286,6 +1293,16 @@ function reader(){ // Tesseract runs on the phone. Only its program files are do
     .then(function(){return Tesseract.createWorker('eng')}).catch(function(e){readerP=null;throw e});
   return readerP;
 }
+// Get the reader before it is needed (about 4 MB, once): as soon as someone scans, and quietly on phones of a team that prints sheets.
+var AHEAD='newberry-stocktake-reader';
+function readerAhead(){
+  var c=navigator.connection||{};
+  if(!ME||readerP||scan||!navigator.onLine||c.saveData||/2g/.test(c.effectiveType||'')||!(navigator.serviceWorker&&navigator.serviceWorker.controller))return;
+  try{if(localStorage.getItem(AHEAD))return}catch(e){return}
+  if(!mine().some(function(d){return lists(ALL[d]).some(function(l){return l.prints.length})}))return;
+  reader().then(function(W){localStorage.setItem(AHEAD,'1');if(!scan){readerP=null;W.terminate()}}).catch(function(){})}
+function aheadSoon(){setTimeout(readerAhead,6000)}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)aheadSoon()});
 async function readScan(){
   var job=scan;if(!job||job.reading)return;job.reading=true;
   var say=function(t){var e=$('scan-help');if(e)e.innerHTML='<b>'+t+'</b>'};
@@ -1471,7 +1488,7 @@ setInterval(function(){if(!document.hidden)syncNow()},30000);
 
 // the link people are sent: .../install
 if(new URLSearchParams(location.search).has('install')){var iq=new URL(location.href);iq.searchParams.delete('install');iq.hash='#/install';history.replaceState(null,'',iq)}
-render();syncNow();
+render();syncNow();aheadSoon();
 try{if(sessionStorage.getItem('newberry-stocktake-new')){sessionStorage.removeItem('newberry-stocktake-new');toast('Updated to the newest version')}}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw-stocktake.js',{scope:'./newberry-stocktake.html'}).catch(function(){});
 })();
