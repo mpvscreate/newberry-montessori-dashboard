@@ -119,7 +119,7 @@ header.top .ib{margin-left:-4px}header.top .sync{font-size:min(.82rem,4.3vw)}@me
 .gt{min-width:0;overflow-wrap:anywhere;font:700 min(1.0625rem,5.6vw)/1.2 var(--display)}@media screen and (min-width:60rem){.gt{font-size:1.0625rem}}.gh .chev .i{width:16px;height:16px;display:block}
 .gh{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 16px 8px 12px;font-weight:700;cursor:pointer}
 .gh::-webkit-details-marker{display:none}
-.gh .n{margin-left:auto;white-space:nowrap;color:var(--muted);font-weight:600;font-size:.9375rem;font-variant-numeric:tabular-nums}
+.gh .n{margin-left:auto;white-space:nowrap;color:var(--muted);font-weight:600;font-size:min(.9375rem,4.6vw);font-variant-numeric:tabular-nums}
 .gh .n.done{color:var(--green)}
 details>.gh .chev{transition:transform .2s;color:var(--muted)}details[open]>.gh .chev{transform:rotate(90deg)}
 .rw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:7px 12px 7px 6px;border-top:1px solid var(--line);min-height:58px;width:100%}
@@ -152,6 +152,7 @@ button.rw:has(>.gi){flex-wrap:nowrap}button.rw>.gi~.nm{flex-basis:0}button.rw:ha
 .step input{width:3.25rem;min-height:44px;border:0;background:none;text-align:center;font:700 1.2rem var(--display);padding:0;font-variant-numeric:tabular-nums}
 .step input::placeholder{color:var(--muted);opacity:1;font-weight:500}
 .step input:focus-visible,.step button:focus-visible{outline-offset:-3px;border-radius:12px}
+.mk~.nm{flex-basis:min-content}.mk~.nm::before{content:"";display:block;width:7rem}
 .buy{font-weight:700;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
 .got .buy{color:var(--green)}.amt{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:5px 13px}
 .empty{text-align:center;padding:28px 8px;display:grid;gap:14px;justify-items:center}
@@ -163,7 +164,7 @@ button.rw:has(>.gi){flex-wrap:nowrap}button.rw>.gi~.nm{flex-basis:0}button.rw:ha
 .dock{position:fixed;inset:auto 0 0;z-index:20;background:color-mix(in srgb,var(--sheet) 95%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right)) calc(6px + var(--b)) max(6px,env(safe-area-inset-left))}
 .dock>div{max-width:44rem;margin:0 auto;display:flex;gap:2px;align-items:flex-end}
 .dock:has(.foot) .tabs{display:none}.dock.off{display:none}.dock .foot{padding:0 10px}.dock .foot .btn{flex:1}
-.tab{position:relative;flex:1;min-width:0;min-height:56px;border:0;background:none;border-radius:14px;color:var(--muted);font-size:min(.78rem,15px);font-weight:600;display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 0}
+.tab{position:relative;flex:1;min-width:0;min-height:56px;border:0;background:none;border-radius:14px;color:var(--muted);font-size:min(.78rem,15px,max(12px,3.8vw));font-weight:600;display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 0}
 .tab[aria-current=page]{color:var(--green);background:var(--green-soft);box-shadow:0 4px 16px var(--glow-green)}
 .cap{flex:none;width:64px;height:64px;margin:-26px 6px 4px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 6px var(--glow-soft),0 8px 26px var(--glow);transition:transform .2s;-webkit-touch-callout:none;user-select:none}
 .cap .i{width:30px;height:30px;stroke-width:2.2}.cap span{display:none}
@@ -207,9 +208,11 @@ html{overscroll-behavior-y:contain}
 #toast span{flex:1;padding:6px 0}#toast button{min-height:44px;min-width:44px;border:0;background:none;color:inherit;text-decoration:underline;font-weight:700;padding:0 10px}
 
 /* scan */
+.btn.off{opacity:.5}
 #photo-view{width:100%;display:block;border-radius:16px;cursor:crosshair;touch-action:manipulation}
-.thumb{width:6.5rem;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;margin-left:6px}
-.rw .cnt{width:5rem;min-height:44px;text-align:center;font-weight:700;border:1.5px solid var(--field);border-radius:12px;background:var(--paper);margin-left:auto}
+.thumb{width:6.5rem;max-width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:4px}
+.srow{padding-left:16px}.srow:first-child{border-top:0}.srow .nmb{width:100%;font-weight:600}.srow.look{background:var(--accent-soft)}.srow.look .step{background:var(--sheet)}.snap{width:100%;height:auto;display:block;border-radius:14px}
+
 #drop{position:fixed;inset:12px;z-index:28;border:3px dashed var(--accent);border-radius:26px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 1.75rem/1.2 var(--display);pointer-events:none}
 
 .cols,.col{display:contents}.fin{display:none}
@@ -259,6 +262,7 @@ html{overscroll-behavior-y:contain}
 .prev{display:flex;gap:12px;overflow-x:auto;padding:12px;border-radius:16px;background:var(--wash);overscroll-behavior-x:contain}
 .pgp{flex:none;box-sizing:border-box;width:210mm;height:297mm;overflow:hidden;background:#fff;color:#000;font-weight:400;zoom:var(--z,.3)}.prev>:first-child{margin-left:auto}.prev>:last-child{margin-right:auto}
 .prev img{flex:none;height:min(42dvh,24rem);width:auto;background:#fff}
+.prev~.btn,.prev~.btns{position:sticky;bottom:calc(8px + var(--b));z-index:1;box-shadow:0 -4px var(--sheet),0 24px 0 14px var(--sheet)!important;border-radius:15px}
 #print{display:none}
 @media print{
   @page{size:A4;margin:0}
@@ -515,7 +519,7 @@ function plusMenu(){
   return g('Count','green',[['scan','camera','Scan sheet'],['find','search','Find and count']])+g('Stock','accent',[['add','box','Items'],['list-edit','list','Checklist']])+g('Share','sky',[['shop-share','cart','Shopping list'],['to-report','chart','Stock report']])}
 function fab(o){var c=dock.querySelector('.cap');$('fabm').hidden=$('fabs').hidden=!o;if(o)$('fabm').innerHTML=plusMenu();if(c){c.setAttribute('aria-expanded',o);if(o)$('fabm').querySelector('button').focus({preventScroll:true})}}
 function renderTop(){
-  var h=!ME?'':'<img src="newberry-house-logo.webp" alt=""><div class="grow"><div class="nm1">'+(boss()?'Stock take':DEPT[D])+'</div><button class="sync" id="sync" data-act="account"></button></div>'+ib('theme',isDark()?'sun':'moon',isDark()?'Switch to light':'Switch to dark')+ib('find','search','Find an item')+ib('account','user','Login and name');
+  var h=!ME?'':'<img src="icons/stocktake-logo.webp" alt=""><div class="grow"><div class="nm1">'+(boss()?'Stock take':DEPT[D])+'</div><button class="sync" id="sync" data-act="account"></button></div>'+ib('theme',isDark()?'sun':'moon',isDark()?'Switch to light':'Switch to dark')+ib('find','search','Find an item')+ib('account','user','Login and name');
   barColour();$('top').hidden=!ME;if($('top').dataset.h!==h){$('top').dataset.h=h;$('top').innerHTML=h}paintSync()}
 
 /* ---------- Report: one set of facts for the screen, message, picture and print ---------- */
@@ -562,14 +566,14 @@ function download(blob,name){var a=document.createElement('a');a.href=URL.create
 /* An iPhone app on the Home Screen cannot print, so its pages are shared as pictures and the share screen prints them. */
 var pics=[];
 function pagesOf(j,dry){return j.lists?listPages(j.lists,dry).map(function(p){return p.html}):[paper(j.title,j.blocks,j.box)]}
-function preview(id){return '<div class="prev" id="'+id+'" role="img" tabindex="0"></div><p class="muted small" id="'+id+'-n" role="status"></p>'}
+function preview(id){return '<div class="prev" id="'+id+'" role="img"></div><p class="muted small" id="'+id+'-n" role="status"></p>'}
 function paintPreview(id,j){
   var e=$(id),p=pagesOf(j,true),t=plural(p.length,'page');
-  e.style.setProperty('--z',Math.min((e.clientWidth-24)/794,innerHeight*.42/1123,.42));
+  e.style.setProperty('--z',Math.min((e.clientWidth-24)/794,innerHeight*.38/1123,.42));
   e.innerHTML=p.map(function(x){return '<div class="pgp" aria-hidden="true">'+x+'</div>'}).join('');e.scrollLeft=0;
   if(!j.lists&&e.firstChild.scrollHeight>e.firstChild.clientHeight+2)t='Page 1 is shown, the rest follows on more pages';
   else if(e.scrollWidth>e.clientWidth+2)t+=', scroll sideways to see them all';
-  e.setAttribute('aria-label','Preview: '+t);e.hidden=!p.length;$(id+'-n').textContent=p.length?t:''}
+  e.tabIndex=e.scrollWidth>e.clientWidth+2?0:-1;e.setAttribute('aria-label','Preview: '+t);e.hidden=!p.length;$(id+'-n').textContent=p.length?t:''}
 var wanted=null;
 function printSheet(what){ // look first, then print
   if(navigator.standalone===true)return doPrint(what); // there the finished pages are shown before sharing
@@ -599,7 +603,7 @@ async function remindSheet(){
   var on=remindAt(),o='';for(var h=6;h<17;h++)['00','30'].forEach(function(m){var t=('0'+h).slice(-2)+':'+m;o+='<option'+(t===(on||'08:00')?' selected':'')+'>'+t+'</option>'});
   remindSay(on?'Reminders are on at '+on+'.':'Reminders are off.','<label class="f">Time<select id="rem-t">'+o+'</select></label>'+btn('remind-on',on?'Change the time':'Turn on','primary','bell')+(on?btn('remind-off','Turn off','quiet danger'):''))}
 async function remindSet(on){
-  var t=on&&$('rem-t').value;
+  var t=on&&$('rem-t').value;remindSay(on?'Turning on. This can take a few seconds.':'Turning off');
   try{
     var g=await navigator.serviceWorker.getRegistration();if(!g)return remindSay('Reminders only work in the published app.');
     var s=await g.pushManager.getSubscription();
@@ -670,7 +674,7 @@ function cols(a){ // a: [html, rows]
   return '<div class="cols">'+h(a.slice(0,cut))+h(a.slice(cut))+'</div>'}
 function deptBar(){return !boss()?'':'<div class="segc depts" role="group" aria-label="Department">'+mine().map(function(d){return '<button type="button" data-act="dept" data-id="'+d+'" aria-pressed="'+(d===D)+'">'+DEPT[d]+'</button>'}).join('')+'</div>'}
 function loginScreen(){
-  return '<div class="intro"><img src="newberry-house-logo.webp" alt=""><h1 tabindex="-1">Stock take</h1><p class="muted">Choose your department.</p></div>'+Object.keys(DEPT).map(function(d){return '<button class="tile" data-act="login" data-id="'+d+'">'+gi(DEPT[d])+'<span class="tx"><b>'+DEPT[d]+'</b></span><span class="muted">'+ic('chev')+'</span></button>'}).join('')+btn('login','Manager','quiet','people','manager')}
+  return '<div class="intro"><img src="icons/stocktake-logo.webp" alt=""><h1 tabindex="-1">Stock take</h1><p class="muted">Choose your department.</p></div>'+Object.keys(DEPT).map(function(d){return '<button class="tile" data-act="login" data-id="'+d+'">'+gi(DEPT[d])+'<span class="tx"><b>'+DEPT[d]+'</b></span><span class="muted">'+ic('chev')+'</span></button>'}).join('')+btn('login','Manager','quiet','people','manager')}
 function pinField(name,label,n){return '<label class="f">'+label+'<input name="'+name+'" required inputmode="numeric" pattern="[0-9]{'+n+',12}" minlength="'+n+'" maxlength="12" autocomplete="off" title="'+n+' to 12 numbers"></label>'}
 function setupScreen(){
   var n=items(null,load(KEY)).length;
@@ -898,6 +902,7 @@ var ACT={
   'rep-print':function(){printSheet('report')},
   pics:function(){var p=pics;closeSheet();if(navigator.canShare&&navigator.canShare({files:p}))navigator.share({files:p}).catch(function(){});else p.forEach(function(f){download(f,f.name)})},
   remind:remindSheet,'remind-on':function(){remindSet(true)},'remind-off':function(){remindSet(false)},
+  'refresh-now':function(){closeSheet();if(!pulling)pullRefresh()},
   theme:function(){setLook(isDark()?'light':'dark');render();$('top').querySelector('[data-act=theme]').focus({preventScroll:true})},
   look:function(b){setLook(b.dataset.id);render();view.querySelector('[data-act=look][aria-pressed=true]').focus({preventScroll:true})},
   more:function(b){bump(b,1)},less:function(b){bump(b,-1)},
@@ -967,7 +972,7 @@ var ACT={
     if(d!==D){use(d);render()} // its own sections and checklists
     sheet('Edit item',(put?'<p class="muted" role="status">Count saved: '+v+' in stock</p>':'')+'<form><label class="f">Name<input name="name" required maxlength="140" autocomplete="off" value="'+esc(i.name)+'"></label>'+groupField(i.group)+'<label class="f">Minimum to keep<input name="min" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="None" value="'+(i.min===null?'':i.min)+'"></label>'+chips(i.lists)+'<div class="chips"><label><input type="checkbox" name="star"'+(i.star?' checked':'')+'>'+ic('check')+'Frequently used, show first</label></div><button class="btn primary">Save</button>'+btn('item-del','Delete item','quiet danger','trash',i.id)+'</form>');
     onForm(function(d){var n=d.get('name').trim();if(!n)return false;i.name=n;i.group=d.get('group').trim()||'Other';i.min=int(d.get('min'));i.lists=d.getAll('lists');i.star=d.has('star');touch(i);changed();
-      setTimeout(function(){var x=view.querySelector('[data-act=item][data-id="'+CSS.escape(i.id)+'"]');if(x)x.focus({preventScroll:true})});toast(i.name+' saved')})},
+      setTimeout(function(){var x=view.querySelector(':is([data-act=item],.srow [data-act=item-edit])[data-id="'+CSS.escape(i.id)+'"]');if(x)x.focus({preventScroll:true})});toast(i.name+' saved')})},
   'item-del':function(b){var i=get(b.dataset.id);i.deleted=true;touch(i);changed();closeSheet();render();toast(i.name+' deleted',function(){i.deleted=false;touch(i);changed();render()})},
   'group-edit':function(b){
     var g=b.dataset.id;
@@ -995,7 +1000,9 @@ var ACT={
   login:function(b){loginSheet(b.dataset.id)},account:accountSheet,'pin-change':pinSheet,
   'app-link':function(){var u=location.origin+location.pathname;send({title:'Stock take',text:'Our stock take app',url:u},u,'Link copied')},
   logout:function(){logout(false)},'logout-now':function(){logout(true)},
-  'scan-undo':function(){scan.pts.pop();render()},'scan-read':readScan,'scan-use':useScan,'scan-again':function(){$('photo').click()}
+  'scan-undo':function(){scan.pts.pop();render()},'scan-read':readScan,'scan-use':useScan,'scan-again':function(){$('photo').click()},
+  'scan-more':function(b){scanBump(b,1)},'scan-less':function(b){scanBump(b,-1)},'scan-add':scanAdd,
+  'scan-photo':function(){sheet('Your photo','<img class="snap" alt="The sheet you photographed" src="'+scan.src.toDataURL('image/jpeg',.8)+'">')}
 };
 document.addEventListener('click',function(e){
   if(!$('fabm').hidden&&e.target.closest('#fabm button'))fab(false);
@@ -1007,6 +1014,7 @@ document.addEventListener('click',function(e){
 view.addEventListener('input',function(e){
   if(e.target.closest('[data-add]')){adding.text=e.target.value;e.target.form.querySelector('button').textContent=addLabel();return}
   if(e.target.id==='search'){query=e.target.value;$('found').innerHTML=found();return}
+  var sr=e.target.closest('[data-srow]');if(sr){scanSet(sr,int(e.target.value),true);return}
   var row=e.target.closest('[data-row]');if(!row)return;
   // typing: save each digit, leave the field alone, redraw the row when leaving it
   var i=get(row.dataset.row),v=int(e.target.value);if(!i)return;
@@ -1026,7 +1034,7 @@ view.addEventListener('keydown',function(e){ // Enter moves to the next count
     e.preventDefault();if(to)to.focus();return}
   if(e.key!=='Enter')return;
   var a=Array.from(view.querySelectorAll('.step input')).filter(function(x){return x.getClientRects().length}),n=a[a.indexOf(e.target)+1];
-  if(n)n.focus();else e.target.blur();movedOn((n||e.target).closest('[data-row]'),!n)});
+  if(n)n.focus();else e.target.blur();var rw=(n||e.target).closest('[data-row]');if(rw)movedOn(rw,!n)});
 
 // with a mouse and keyboard, going into a count selects it, so typing replaces the number
 view.addEventListener('focusin',function(e){if(WIDE.matches&&e.target.matches('.step input'))e.target.select()});
@@ -1094,15 +1102,39 @@ addEventListener('afterprint',function(){toPrint=null});
 /* ---------- Scan: photo, find the four black squares, straighten, see which lines were traced. All on the phone ---------- */
 var CORNER=['top left','top right','bottom right','bottom left'];
 function printIds(l){return (l.prints[0]||idsOf(l)).split(',').filter(Boolean)}
+function scanCount(){return scan.rows.filter(function(r){return int(r.v)!==null}).length}
+function scanUse(n){return n?'Use '+plural(n,'count'):'No counts yet'}
+function scanNote(r){return r.st==='check'?(int(r.v)===null?'Could not read, type it':'Not sure, please check'):r.st==='blank'&&int(r.v)===null?'Left empty':''}
+function scanRow(r){var i=r.item,t=scanNote(r),v=int(r.v);
+  return '<div class="rw srow'+(r.st==='check'?' look':'')+'" data-srow="'+esc(i.id)+'"><div class="nm"><button class="nmb" data-act="item-edit" data-id="'+esc(i.id)+'"><span class="vh">Edit </span>'+esc(i.name)+'</button><small'+(r.st==='check'?' class="low"':'')+(t?'':' hidden')+'>'+t+'</small>'+(r.img?'<img class="thumb" alt="What was written" src="'+r.img+'">':'')+'</div>'+
+    '<div class="step"><button data-act="scan-less" aria-label="One less '+esc(i.name)+'">'+ic('minus')+'</button><input inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" aria-label="Count of '+esc(i.name)+'" data-scan="'+esc(i.id)+'" value="'+(v===null?'':v)+'" placeholder="–"><button data-act="scan-more" aria-label="One more '+esc(i.name)+'">'+ic('plus')+'</button></div></div>'}
+// a change is kept with the scan, so it is still there after editing an item
+function scanSet(row,v,typed){
+  var r=scan.rows.find(function(x){return x.item.id===row.dataset.srow});if(!r)return;
+  r.v=v===null?'':String(v);if(r.st==='check'&&v!==null)r.st='ok';
+  var e=row.querySelector('input'),s=row.querySelector('small'),t=scanNote(r),b=view.querySelector('[data-act=scan-use]'),n=scanCount();
+  if(!typed||e.value!==r.v)e.value=r.v;
+  row.classList.toggle('look',r.st==='check');s.textContent=t;s.hidden=!t;s.className=r.st==='check'?'low':'';
+  b.textContent=scanUse(n);b.classList.toggle('off',!n)}
+function scanBump(b,by){var row=b.closest('[data-srow]');scanSet(row,Math.min(99999,Math.max(0,(int(row.querySelector('input').value)||0)+by)))}
+function scanAdd(){
+  var l=get(scan.list);
+  sheet('Add an item','<form><p class="muted">For something written on the sheet that is not in the list.</p><label class="f">Name<input name="name" required maxlength="140" autocomplete="off"></label><label class="f">Count<input name="n" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off"></label>'+groupField('')+'<button class="btn primary">Add</button></form>');
+  onForm(function(d){
+    var n=d.get('name').trim(),g=d.get('group').trim()||'Other',v=int(d.get('n'));if(!n){formSay('Type a name.');return false}
+    var i=items().find(function(x){return same(x.name,n)}),r=i&&scan.rows.find(function(x){return x.item===i});
+    if(!i){g=(groups(items()).find(function(x){return same(x[0],g)})||[g])[0];i=add('item',{name:n,min:null,group:g,lists:[l,get('monthly')].filter(function(x,k,a){return x&&a.indexOf(x)===k}).map(function(x){return x.id})});changed()}
+    else if(l&&!i.lists.includes(l.id)){i.lists=i.lists.concat(l.id);touch(i);changed()}
+    if(!r){r={item:i,st:'new',v:''};scan.rows.push(r)}
+    if(v!==null){r.v=String(v);if(r.st==='check')r.st='ok'}
+    toast(i.name+' is on the sheet')})}
 function scanScreen(){
   if(!scan||!scan.src)return SCREENS['']();
   var l=get(scan.list),back=l?'list/'+l.id:'';
   if(scan.rows){
-    var h=head('Check the numbers',back)+'<p><b>'+esc(tag()+(l?l.name:''))+', page '+(scan.page+1)+'</b></p><p class="muted">Fix anything that was read wrongly. Nothing is saved until you tap Use these counts.</p>',shown=scan.rows.filter(function(r){return r.st!=='blank'}),blank=scan.rows.length-shown.length;
-    if(shown.length)h+='<div class="grp">'+shown.map(function(r){var ok=r.st==='ok';return '<div class="rw"'+(r===shown[0]?' style="border-top:0"':'')+'><img class="thumb" alt="Your handwriting" src="'+r.img+'"><div class="nm">'+esc(r.item.name)+(ok?'':'<small class="low">'+(r.v===''?'Could not read, type it':'Not sure, please check')+'</small>')+'</div><input class="cnt" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Count of '+esc(r.item.name)+'" data-scan="'+esc(r.item.id)+'" value="'+r.v+'"></div>'}).join('')+'</div>';
-    else h+='<p>No numbers were found on this page.</p>';
-    if(blank)h+='<p class="muted small">'+plural(blank,'blank row')+' left out.</p>';
-    return h+'<div class="btns">'+(shown.length?btn('scan-use','Use these counts','primary'):'')+btn('scan-again','Take another photo','','camera')+'</div>';
+    var rs=scan.rows=scan.rows.filter(function(r){return !r.item.deleted}),n=scanCount(),look=rs.filter(function(r){return r.st==='check'}).length;
+    return head('Check the sheet',back)+'<p><b>'+esc(tag()+(l?l.name:''))+', page '+(scan.page+1)+'</b></p><p class="muted">'+(look?plural(look,'number')+' to check. ':'')+'Change any count, or tap a name to edit the item. No counts are saved until you tap Use.</p>'+
+      '<div class="grp">'+rs.map(scanRow).join('')+'</div><div class="btns">'+btn('scan-add','Add an item','','plus')+btn('scan-photo','See the photo','','camera')+'</div><div class="btns">'+btn('scan-use',scanUse(n),'primary'+(n?'':' off'))+btn('scan-again','Take another photo','quiet','camera')+'</div>';
   }
   if(scan.old)return head('Scan sheet',back)+'<div class="empty">'+ic('print')+'<h2>This sheet does not match your list</h2><p class="muted">It was printed from an older or different list, so the numbers could land on the wrong items. Print a new sheet, or type these counts in.</p><div class="btns">'+btn('print-pick','Print sheets','primary','print')+btn('scan-again','Take another photo','','camera')+'</div></div>';
   var pages=l?Math.max(1,Math.ceil(printIds(l).length/SHEET.rows)):1,n=scan.pts.length,o='';
@@ -1256,7 +1288,8 @@ async function freehand(W,ink){
     var v=String((await W.recognize(o)).data.text||'').replace(/\D/g,'').slice(0,SHEET.digits);if(v)return v}
   return ''}
 function useScan(){
-  var n=0,l=scan.list;view.querySelectorAll('[data-scan]').forEach(function(e){var v=int(e.value),i=get(e.dataset.scan);if(i&&v!==null){setCount(i,v);n++}});
+  var n=scanCount(),l=scan.list;if(!n){toast('Type at least one count first');return}
+  scan.rows.forEach(function(r){var v=int(r.v);if(v!==null&&!r.item.deleted)setCount(r.item,v)});
   scan=null;go('list/'+l);toast(plural(n,'count')+' added from the sheet');
 }
 
@@ -1322,7 +1355,7 @@ function loginSheet(d){
     }catch(x){say(why(x))}
     b.disabled=false})}
 function accountSheet(){
-  sheet(boss()?'Manager':DEPT[D],'<p>'+(boss()?'You can see and change all three departments.':'Everyone who logs in with the '+DEPT[D]+' PIN counts on this same list.')+'</p><p class="muted" id="syncf" role="status">'+esc(syncMsg)+'</p><div class="stack menu" style="gap:12px">'+btn('name',WHO?'Your name: '+WHO:'Add your name','','user')+btn('app-link','Send app link','','share')+(boss()?btn('pin-change','Change a PIN','','edit'):'')+btn('logout','Log out','quiet danger')+'</div>')}
+  sheet(boss()?'Manager':DEPT[D],'<p>'+(boss()?'You can see and change all three departments.':'Everyone who logs in with the '+DEPT[D]+' PIN counts on this same list.')+'</p><p class="muted" id="syncf" role="status">'+esc(syncMsg)+'</p><div class="stack menu" style="gap:12px">'+btn('name',WHO?'Your name: '+WHO:'Add your name','','user')+btn('refresh-now','Refresh','','again')+btn('app-link','Send app link','','share')+(boss()?btn('pin-change','Change a PIN','','edit'):'')+btn('logout','Log out','quiet danger')+'</div>')}
 function pinSheet(){
   sheet('Change a PIN','<form><label class="f">Login<select name="d">'+Object.keys(DEPT).concat('manager').map(function(d){return '<option value="'+d+'">'+(DEPT[d]||'Manager')+'</option>'}).join('')+'</select></label>'+pinField('pin','New PIN',4)+'<p class="muted small">At least 4 numbers, or 6 for the manager. Phones using the old PIN are logged out.</p><p class="low" id="pin-msg" role="status"></p><button class="btn primary">Save</button></form>');
   var f=dlg.querySelector('form'),b=f.querySelector('button'),say=function(t){var m=$('pin-msg');if(m&&f.isConnected)m.textContent=t};
@@ -1383,6 +1416,7 @@ async function pullRefresh(){
   await Promise.all([wait(700),Promise.race([Promise.all([sync,newer().then(function(n){isNew=n})]),wait(12000).then(function(){late=true})])]);
   pulling=false;ptrHide();
   if(isNew&&!busy()&&!adding&&!(ME&&unsent())){try{sessionStorage.setItem('newberry-stocktake-new','1')}catch(e){}location.reload();return} // everything is saved, so nothing is lost
+  if(undoFn&&!$('toast').hidden)return; // Undo stays in reach
   toast(late?'The connection is slow. Still trying.':!navigator.onLine||ME&&syncAs[0]==='off'?(ME?'No connection. Your changes are safe here.':NET):ME?'Up to date':'You have the newest version')}
 (function(){
   var x0,y0=null,p=0,FAR=64;

@@ -1,6 +1,6 @@
 // Newberry Stock take: newest version when there is a signal, the saved copy when there is none or it is slow.
 const C="nbstock-1",PAGE="./newberry-stocktake.html";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll([PAGE,"./manifest-stocktake.webmanifest","./icons/stocktake-192.png"])))});
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll([PAGE,"./manifest-stocktake.webmanifest","./icons/stocktake-192.png","./icons/stocktake-logo.webp"])))});
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{
   const r=e.request,u=new URL(r.url),own=u.origin===location.origin;
