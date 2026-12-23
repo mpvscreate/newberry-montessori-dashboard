@@ -10,6 +10,14 @@
 <meta name="apple-mobile-web-app-title" content="Stock take">
 <script>try{var t=localStorage.getItem("newberry-stocktake-look");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Newberry Stock take</title>
+<!-- what WhatsApp and others show for the link -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Newberry Stock take">
+<meta property="og:description" content="Count, scan and shop for Maintenance, Cleaning and Garden.">
+<meta property="og:url" content="https://newberry-stocktake.vercel.app/">
+<meta property="og:image" content="https://newberry-stocktake.vercel.app/icons/stocktake-share.jpg">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/stocktake-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/stocktake-apple-180.png">
 <link rel="manifest" href="manifest-stocktake.webmanifest">
@@ -207,6 +215,8 @@ html{overscroll-behavior-y:contain}
 #toast{position:fixed;z-index:30;left:var(--l);right:var(--r);bottom:calc(6.8rem + var(--b));max-width:30rem;margin:0 auto;background:var(--ink);color:var(--paper);border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:50px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.3)}
 #toast span{flex:1;padding:6px 0}#toast button{min-height:44px;min-width:44px;border:0;background:none;color:inherit;text-decoration:underline;font-weight:700;padding:0 10px}
 
+/* get the app */
+.steps{list-style:none;margin:0;padding:0}.steps li{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;border-top:1px solid var(--line);font-weight:600}.steps li:first-child{border-top:0}.steps li>span:last-child{flex:1;min-width:0}
 /* scan */
 .btn.off{opacity:.5}
 #photo-view{width:100%;display:block;border-radius:16px;cursor:crosshair;touch-action:manipulation}
@@ -673,8 +683,28 @@ function cols(a){ // a: [html, rows]
   var h=function(b){return '<div class="col">'+b.map(function(x){return x[0]}).join('')+'</div>'};
   return '<div class="cols">'+h(a.slice(0,cut))+h(a.slice(cut))+'</div>'}
 function deptBar(){return !boss()?'':'<div class="segc depts" role="group" aria-label="Department">'+mine().map(function(d){return '<button type="button" data-act="dept" data-id="'+d+'" aria-pressed="'+(d===D)+'">'+DEPT[d]+'</button>'}).join('')+'</div>'}
+/* Get the app: a real Install button where the browser offers one, otherwise the steps for this phone or computer */
+var ask=null,justIn=false;
+function installed(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;if(route()[0]==='install'&&!dlg.open)render()});
+addEventListener('appinstalled',function(){ask=null;justIn=true;if(route()[0]==='install'&&!dlg.open)render()});
+function installSteps(){
+  var u=navigator.userAgent,ios=/iP(hone|ad|od)/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
+  if(ios)return['On your iPhone or iPad',[['share','Tap the Share button in Safari. It may be behind the three dots'],['plus','Scroll down and tap Add to Home Screen'],['check','Tap Add']]];
+  if(/Android/.test(u))return['On your Android phone',[['box','Open this page in Chrome'],['more','Tap the three dots at the top'],['plus','Tap Add to Home screen or Install app']]];
+  if(/Macintosh/.test(u)&&/Safari/.test(u)&&!/Chrome|Chromium|Edg/.test(u))return['On your Mac',[['share','Open the File menu in Safari'],['plus','Choose Add to Dock']]];
+  return['On your computer',[['box','Open this page in Chrome or Edge'],['down','Click the install button at the right of the address bar'],['check','Click Install']]]}
+function installScreen(){
+  var s=installSteps(),h=head('Get the app','')+'<div class="intro" style="padding:8px 0"><img src="icons/stocktake-logo.webp" alt="" style="width:132px;height:132px"><p class="muted">Opens from your home screen, full screen, and works without a signal.</p></div>';
+  if(justIn)return h+'<p style="text-align:center" role="status"><b>Installed.</b> Open Stock take from your home screen or your apps.</p>';
+  if(ask)return h+btn('install','Install app','primary','down')+'<p class="muted small" style="text-align:center">It is safe and small, and there is no app store to go through.</p>';
+  return h+'<h2 class="eyebrow">'+s[0]+'</h2><ol class="grp steps">'+s[1].map(function(x){return '<li><span class="gi">'+ic(x[0])+'</span><span>'+x[1]+'</span></li>'}).join('')+'</ol><p class="muted small">Then open Stock take from its new icon and log in with your PIN. If the icon is already there, you have the app.</p>'}
+async function install(){
+  var e=ask;if(!e)return;ask=null;e.prompt();var c=await e.userChoice.catch(function(){return{}});
+  if(c.outcome==='accepted')justIn=true;if(route()[0]==='install')render()}
+function appLink(){return location.origin+(LOCAL?location.pathname+'?install':'/install')}
 function loginScreen(){
-  return '<div class="intro"><img src="icons/stocktake-logo.webp" alt=""><h1 tabindex="-1">Stock take</h1><p class="muted">Choose your department.</p></div>'+Object.keys(DEPT).map(function(d){return '<button class="tile" data-act="login" data-id="'+d+'">'+gi(DEPT[d])+'<span class="tx"><b>'+DEPT[d]+'</b></span><span class="muted">'+ic('chev')+'</span></button>'}).join('')+btn('login','Manager','quiet','people','manager')}
+  return '<div class="intro"><img src="icons/stocktake-logo.webp" alt=""><h1 tabindex="-1">Stock take</h1><p class="muted">Choose your department.</p></div>'+Object.keys(DEPT).map(function(d){return '<button class="tile" data-act="login" data-id="'+d+'">'+gi(DEPT[d])+'<span class="tx"><b>'+DEPT[d]+'</b></span><span class="muted">'+ic('chev')+'</span></button>'}).join('')+btn('login','Manager','quiet','people','manager')+(installed()?'':'<button class="btn" data-go="install">'+ic('down')+'Get the app</button>')}
 function pinField(name,label,n){return '<label class="f">'+label+'<input name="'+name+'" required inputmode="numeric" pattern="[0-9]{'+n+',12}" minlength="'+n+'" maxlength="12" autocomplete="off" title="'+n+' to 12 numbers"></label>'}
 function setupScreen(){
   var n=items(null,load(KEY)).length;
@@ -728,7 +758,7 @@ var SCREENS={
       g('Share and print',[moreRow('data-go="report"','chart','Stock report','Message, picture, spreadsheet or print','sky'),moreRow('data-act="print-pick"','print','Print sheets','Count on paper, then scan','sky')]),
       g('This phone',[moreRow('data-act="name"','user','Your name',WHO||'Not set yet','plum'),moreRow('data-act="remind"','bell','Reminders',r?'On at '+r:'When a count is due','plum'),
         '<div class="rw" style="padding:12px 16px"><span class="nm" id="lk">Look</span><div class="segc" role="group" aria-labelledby="lk" style="flex:1 1 13rem">'+[['auto','Phone'],['light','Light'],['dark','Dark']].map(function(x){return '<button data-act="look" data-id="'+x[0]+'" aria-pressed="'+(look()===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>']),
-      g('Login',[moreRow('data-act="app-link"','share','Send app link','')].concat(boss()?[moreRow('data-act="pin-change"','lock','Change a PIN','For a department or yourself')]:[],[moreRow('data-act="logout"','logout','Log out',boss()?'Manager':DEPT[D],'red')]))]);
+      g('Login',(installed()?[]:[moreRow('data-go="install"','down','Get the app','Put it on this phone or computer')]).concat([moreRow('data-act="app-link"','share','Send app link','')],boss()?[moreRow('data-act="pin-change"','lock','Change a PIN','For a department or yourself')]:[],[moreRow('data-act="logout"','logout','Log out',boss()?'Manager':DEPT[D],'red')]))]);
   },
   list:function(id){
     var l=get(id);if(!l)return SCREENS['']();
@@ -765,7 +795,7 @@ var SCREENS={
     if(!items().length)return h+starterBlock();
     return h+'<input class="search" id="search" type="search" placeholder="Search items" aria-label="Search items" value="'+esc(query)+'"><div class="stack" id="found">'+found()+'</div>'+btn('csv','Export to spreadsheet','quiet','down');
   },
-  scan:scanScreen
+  install:installScreen,scan:scanScreen
 };
 function found(){
   var q=query.trim().toLowerCase(),arr=items().filter(function(i){return !q||(i.name+' '+i.group).toLowerCase().includes(q)}),L={};
@@ -840,10 +870,11 @@ function renderDock(){
 function render(){
   var r=route(),old=document.activeElement,was=old&&view.contains(old)&&old.dataset.act?old.dataset:null;
   if(ME&&(r[0]==='scan'?!scan||!scan.src:['list','pick'].includes(r[0])&&!get(r[1]))){history.replaceState(null,'','#/');r=route()} // nothing to show there any more
+  if(r[0]==='install'&&installed()){history.replaceState(null,'','#/');r=route()}
   var k=r.join('/'),fn=SCREENS[r[0]]||SCREENS[''];stale=false;
   var main=['','overview','shop','more'].includes(r[0])||!SCREENS[r[0]];if(main)lastTab=SCREENS[r[0]]?r[0]:'';
   view.dataset.s=ME?r[0]:'in';fab(false);document.body.classList.toggle('in',!!ME);document.body.classList.toggle('sub',!!ME&&!main);renderTop();paintBadge();
-  if(!ME){dock.hidden=true;dock.innerHTML='';view.innerHTML=r[0]==='setup'?setupScreen():loginScreen();lastRoute=null;return}if(k!==lastRoute){query='';adding=act=null;onlyLeft=false;kept={};if(r[0]==='list'&&get(r[1]))foldDone(get(r[1]))}
+  if(!ME){dock.hidden=true;dock.innerHTML='';view.innerHTML=r[0]==='setup'?setupScreen():r[0]==='install'?installScreen():loginScreen();lastRoute=null;return}if(k!==lastRoute){query='';adding=act=null;onlyLeft=false;kept={};if(r[0]==='list'&&get(r[1]))foldDone(get(r[1]))}
   view.innerHTML=fn(r[1]);renderDock();progress();if($('none-left'))showLeft(act&&act.id);
   if(r[0]==='scan')drawScan();
   if(k===lastRoute){ // the button that was in use keeps the focus
@@ -998,7 +1029,7 @@ var ACT={
   scan:function(b){closeSheet();scan={list:b.dataset.id||(lists()[0]||{}).id,page:0,src:null,pts:[]};$('photo').click()},
   dept:function(b){$('toast').hidden=true;closed={};use(b.dataset.id);render();view.querySelector('[data-act=dept][aria-pressed=true]').focus({preventScroll:true})},
   login:function(b){loginSheet(b.dataset.id)},account:accountSheet,'pin-change':pinSheet,
-  'app-link':function(){var u=location.origin+location.pathname;send({title:'Stock take',text:'Our stock take app',url:u},u,'Link copied')},
+  install:install,'app-link':function(){var u=appLink();send({title:'Stock take',text:'Our stock take app',url:u},u,'Link copied')},
   logout:function(){logout(false)},'logout-now':function(){logout(true)},
   'scan-undo':function(){scan.pts.pop();render()},'scan-read':readScan,'scan-use':useScan,'scan-again':function(){$('photo').click()},
   'scan-more':function(b){scanBump(b,1)},'scan-less':function(b){scanBump(b,-1)},'scan-add':scanAdd,
@@ -1438,6 +1469,8 @@ addEventListener('online',syncNow);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){refresh();syncNow()}});
 setInterval(function(){if(!document.hidden)syncNow()},30000);
 
+// the link people are sent: .../install
+if(new URLSearchParams(location.search).has('install')){var iq=new URL(location.href);iq.searchParams.delete('install');iq.hash='#/install';history.replaceState(null,'',iq)}
 render();syncNow();
 try{if(sessionStorage.getItem('newberry-stocktake-new')){sessionStorage.removeItem('newberry-stocktake-new');toast('Updated to the newest version')}}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw-stocktake.js',{scope:'./newberry-stocktake.html'}).catch(function(){});
