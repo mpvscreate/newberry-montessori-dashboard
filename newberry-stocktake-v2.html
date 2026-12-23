@@ -227,7 +227,6 @@ details[open]>summary .whos{display:none}
 /* scan */
 .btn.off{opacity:.5}
 #photo-view{width:100%;display:block;border-radius:16px;cursor:crosshair;touch-action:manipulation}
-.thumb{width:6.5rem;max-width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:4px}
 .srow{padding-left:16px}.srow:first-child{border-top:0}.srow .nmb{width:100%;font-weight:600}.srow.look{background:var(--accent-soft)}.srow.look .step{background:var(--sheet)}.snap{width:100%;height:auto;display:block;border-radius:14px}
 
 #drop{position:fixed;inset:12px;z-index:28;border:3px dashed var(--accent);border-radius:26px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 1.75rem/1.2 var(--display);pointer-events:none}
@@ -1161,7 +1160,7 @@ function scanCount(){return scan.rows.filter(function(r){return int(r.v)!==null}
 function scanUse(n){return n?'Use '+plural(n,'count'):'No counts yet'}
 function scanNote(r){return r.st==='check'?(int(r.v)===null?'Could not read, type it':'Not sure, please check'):r.st==='blank'&&int(r.v)===null?'Left empty':''}
 function scanRow(r){var i=r.item,t=scanNote(r),v=int(r.v);
-  return '<div class="rw srow'+(r.st==='check'?' look':'')+'" data-srow="'+esc(i.id)+'"><div class="nm"><button class="nmb" data-act="item-edit" data-id="'+esc(i.id)+'"><span class="vh">Edit </span>'+esc(i.name)+'</button><small'+(r.st==='check'?' class="low"':'')+(t?'':' hidden')+'>'+t+'</small>'+(r.img?'<img class="thumb" alt="What was written" src="'+r.img+'">':'')+'</div>'+
+  return '<div class="rw srow'+(r.st==='check'?' look':'')+'" data-srow="'+esc(i.id)+'"><div class="nm"><button class="nmb" data-act="item-edit" data-id="'+esc(i.id)+'"><span class="vh">Edit </span>'+esc(i.name)+'</button><small'+(r.st==='check'?' class="low"':'')+(t?'':' hidden')+'>'+t+'</small>'+'</div>'+
     '<div class="step"><button data-act="scan-less" aria-label="One less '+esc(i.name)+'">'+ic('minus')+'</button><input inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" aria-label="Count of '+esc(i.name)+'" data-scan="'+esc(i.id)+'" value="'+(v===null?'':v)+'" placeholder="–"><button data-act="scan-more" aria-label="One more '+esc(i.name)+'">'+ic('plus')+'</button></div></div>'}
 // a change is kept with the scan, so it is still there after editing an item
 function scanSet(row,v,typed){
@@ -1303,7 +1302,7 @@ function readRow(src,h,row){
   var o=document.createElement('canvas');o.width=CW*SHEET.digits;o.height=CH;var t=o.getContext('2d'),im=t.createImageData(o.width,CH);im.data.fill(255);
   cs.forEach(function(c,k){for(y=0;y<CH;y++)for(x=0;x<CW;x++)if(c.ink[y*CW+x]){var q=(y*o.width+k*CW+x)*4;im.data[q]=im.data[q+1]=im.data[q+2]=0}});t.putImageData(im,0,0);
   var gap=used.lastIndexOf(true)-used.indexOf(true)+1!==used.filter(Boolean).length,r=cs.filter(function(c,k){return used[k]}).map(readCell);
-  return{img:o.toDataURL(),ink:o,v:r.map(function(z){return z.d}).join('').replace(/^0+(?=\d)/,''),sure:!gap&&r.every(function(z){return z.sure})}}
+  return{ink:o,v:r.map(function(z){return z.d}).join('').replace(/^0+(?=\d)/,''),sure:!gap&&r.every(function(z){return z.sure})}}
 var readerP=null;
 function reader(){ // Tesseract runs on the phone. Only its program files are downloaded; the photo is never uploaded.
   if(!readerP)readerP=new Promise(function(ok,no){if(window.Tesseract)return ok();var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=function(){s.remove();no(new Error('offline'))};document.head.appendChild(s)})
@@ -1340,7 +1339,7 @@ async function readScan(){
         say('Reading '+esc(it.name));
         if(W===undefined)W=await reader().catch(function(){return null});
         r.v=W?await freehand(W,r.ink):''}
-      rows.push({item:it,img:r.img,v:r.v,st:r.sure?'ok':'check'});
+      rows.push({item:it,v:r.v,st:r.sure?'ok':'check'});
     }
     if(scan!==job)return;job.rows=rows;job.reading=false;if(route()[0]==='scan'){render();scrollTo(0,0)}
   }catch(e){job.reading=false;console.error('Scan:',e);if(scan===job){if(e.message==='corners')job.pts=[];if(route()[0]==='scan')render()}
