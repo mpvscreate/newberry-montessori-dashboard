@@ -78,7 +78,7 @@ header.top .ib{margin-left:-4px}header.top .sync{font-size:min(.82rem,4.3vw)}@me
 
 /* switch between departments, and other small choices */
 .segc{display:flex;flex-wrap:wrap;background:var(--accent-soft);border-radius:16px;padding:4px;gap:2px}
-.segc button{flex:1 1 auto;padding:6px 8px;font-size:min(1rem,8vw);white-space:nowrap;line-height:1.15;border:0;background:none;border-radius:12px;min-height:44px;font-weight:600;color:var(--muted)}
+.segc button{min-width:44px;flex:1 1 auto;padding:6px 8px;font-size:min(1rem,8vw);white-space:nowrap;line-height:1.15;border:0;background:none;border-radius:12px;min-height:44px;font-weight:600;color:var(--muted)}
 .segc button[aria-pressed=true]{background:var(--sheet);color:var(--accent);box-shadow:0 2px 10px var(--glow-soft)}
 
 /* the green card */
@@ -105,9 +105,10 @@ header.top .ib{margin-left:-4px}header.top .sync{font-size:min(.82rem,4.3vw)}@me
 .ptile.cur{border-color:var(--em);box-shadow:0 0 0 3px var(--glow-green),var(--shadow)}
 .ptile b{font:700 min(1rem,7vw)/1.15 var(--display);max-width:100%}
 .ptile .pq{font-size:.85rem;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}.pq.now{color:var(--accent)}
-.pring{position:relative;width:68px;height:68px;display:grid;place-items:center;flex:none}
+.pring{position:relative;width:4.5rem;height:4.5rem;display:grid;place-items:center;flex:none}
 .pr{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.pr circle{fill:none;stroke:var(--line);stroke-width:5}.pr .rp{stroke:var(--em);stroke-linecap:round}
-.pav{width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--pc) 16%,var(--sheet));color:color-mix(in srgb,var(--pc) 78%,var(--ink));display:grid;place-items:center}
+.pav:has(.fr){color:color-mix(in srgb,var(--pc) 45%,var(--ink))}.pav b.fr{font:700 1.1rem/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}.pav b.fr.m{font-size:.95rem}.pav b.fr.s{font-size:.75rem}
+.pav{width:3.4rem;height:3.4rem;border-radius:50%;background:color-mix(in srgb,var(--pc) 16%,var(--sheet));color:color-mix(in srgb,var(--pc) 78%,var(--ink));display:grid;place-items:center}
 .pring.full .pav{background:var(--green-soft);color:var(--green)}
 .pbadge{position:absolute;top:8px;right:8px;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:#c2322a;color:#fff;font:700 .85rem/24px var(--body);box-shadow:0 0 0 3px var(--sheet)}
 
@@ -122,7 +123,7 @@ header.top .ib{margin-left:-4px}header.top .sync{font-size:min(.82rem,4.3vw)}@me
 .card .bigk{font:700 min(2.4rem,18vw)/1 var(--display);letter-spacing:-.035em}
 .tile{width:100%;text-align:left;border:1px solid var(--line);background:var(--sheet);border-radius:22px;padding:14px 16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px}
 .tile .tx{flex:1;min-width:0;display:grid;gap:2px}.tile b{font:700 1.2rem/1.15 var(--display)}.tile>.muted{display:grid}
-.gi{width:46px;height:46px;flex:none;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}.gi.done{background:var(--green-soft);color:var(--green)}.gi.red{background:var(--red-soft);color:var(--red)}.gi.sky{background:var(--sky-soft);color:var(--sky)}.gi.plum{background:color-mix(in srgb,var(--plum) 16%,var(--sheet));color:color-mix(in srgb,var(--plum) 70%,var(--ink))}
+.gi{width:46px;height:46px;flex:none;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}.gi.done,.gi.grn{background:var(--green-soft);color:var(--green)}.gi.red{background:var(--red-soft);color:var(--red)}.gi.sky{background:var(--sky-soft);color:var(--sky)}.gi.plum{background:color-mix(in srgb,var(--plum) 16%,var(--sheet));color:color-mix(in srgb,var(--plum) 70%,var(--ink))}
 .gh .gi{width:36px;height:36px}.gh .gi .i{width:20px;height:20px}
 .gt{min-width:0;overflow-wrap:anywhere;font:700 min(1.0625rem,5.6vw)/1.2 var(--display)}@media screen and (min-width:60rem){.gt{font-size:1.0625rem}}.gh .chev .i{width:16px;height:16px;display:block}
 .gh{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 16px 8px 12px;font-weight:700;cursor:pointer}
@@ -215,6 +216,12 @@ html{overscroll-behavior-y:contain}
 #toast{position:fixed;z-index:30;left:var(--l);right:var(--r);bottom:calc(6.8rem + var(--b));max-width:30rem;margin:0 auto;background:var(--ink);color:var(--paper);border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:50px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.3)}
 #toast span{flex:1;padding:6px 0}#toast button{min-height:44px;min-width:44px;border:0;background:none;color:inherit;text-decoration:underline;font-weight:700;padding:0 10px}
 
+/* stock level against the minimum */
+.lv{display:block;height:6px;max-width:11rem;border-radius:99px;background:var(--line);overflow:hidden;margin-top:7px}.lv i{display:block;height:100%;border-radius:99px;background:var(--accent-2)}
+.nm small .out,.nm small.low.out{color:var(--red);font-weight:700}
+/* history: one line for each round of counting */
+.round{padding:12px 16px 6px;border-top:1px solid var(--line);font-size:.85rem;font-weight:600;color:var(--muted)}.round+.rw{border-top:0}#view[data-s=history] .rw{min-height:48px}
+details[open]>summary .whos{display:none}
 /* get the app */
 .steps{list-style:none;margin:0;padding:0}.steps li{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;border-top:1px solid var(--line);font-weight:600}.steps li:first-child{border-top:0}.steps li>span:last-child{flex:1;min-width:0}
 /* scan */
@@ -255,7 +262,7 @@ html{overscroll-behavior-y:contain}
   .ptiles{grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));grid-auto-rows:minmax(150px,auto)}
   .segc{max-width:32rem}.bhero{padding:18px 22px 20px}.bhero .btn{width:auto;justify-self:start;min-width:14rem}
   .btns .btn{flex:0 1 auto}dialog .btns .btn{flex:1 1 auto}#view>.btn{justify-self:start}
-  .search{max-width:28rem}
+  .search{max-width:28rem}#view[data-s=history]>:not(.head),#view[data-s=""]>:not(.head):not(.ptiles){width:100%;max-width:46rem}
   .prog{position:sticky;top:0;z-index:4;background:var(--paper);padding:8px 0 12px;margin:-8px 0 -4px}
   .fin{display:inline-flex}
   #toast{left:calc(var(--rail) + 32px);right:32px;bottom:24px}
@@ -338,7 +345,14 @@ var KIND=[['bolt',/electr|light|batter|power supply/],['drill',/power tool|machi
 var SEEN=KEY+'-hints',seen={};try{seen=JSON.parse(localStorage.getItem(SEEN))||{}}catch(e){}
 function learnt(k){if(!seen[k]){seen[k]=1;try{localStorage.setItem(SEEN,JSON.stringify(seen))}catch(e){}}}
 function hints(a){var t=a.filter(function(x){return x[1]&&!seen[x[0]]}).map(function(x){return x[2]}).join(' ');return t?'<p class="muted small">'+t+'</p>':''}
-function gi(name){var n=name.toLowerCase(),k=KIND.find(function(x){return x[1].test(n)});return '<span class="gi">'+ic(k?k[0]:'box')+'</span>'}
+var HUE={screw:'plum',drill:'plum',spray:'plum',pencil:'plum',cross:'plum',hammer:'sky',drop:'sky',shield:'grn',leaf:'grn',bolt:'',brush:'',cup:''},HUES=['sky','plum','grn',''];
+function kindOf(name){var n=name.toLowerCase();return KIND.find(function(x){return x[1].test(n)})}
+function hue(name){ // the usual colour for its kind, unless one of the two sections above it already has that one
+  var a=groups(items()).map(function(g){return g[0]}),got=[],k=kindOf(name),want=function(x,n){var y=kindOf(x);return y?HUE[y[0]]:HUES[n%4]};
+  if(a.indexOf(name)<0)return k?HUE[k[0]]:'';
+  a.forEach(function(x,n){var h=want(x,n),near=got.slice(-2);if(near.indexOf(h)>=0)h=HUES.find(function(y){return near.indexOf(y)<0});got.push(h)});
+  return got[a.indexOf(name)]}
+function gi(name){var k=kindOf(name);return '<span class="gi '+hue(name)+'">'+ic(k?k[0]:'box')+'</span>'}
 function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -397,9 +411,12 @@ function dayOf(t){var a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(
 function dayLow(t){return dayOf(t).replace(/^(Today|Yesterday)$/,function(x){return x.toLowerCase()})}
 function clock(t){return new Date(t).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'})}
 function events(s){var a=[];(s||S).recs.forEach(function(r){if(!r.deleted)live(r).forEach(function(e){a.push({r:r,at:e[0],n:e[1],who:e[2],b:e[3]})})});return a.sort(function(x,y){return y.at-x.at||(x.r.kind==='list'?-1:1)})}
+function rounds(a){ // the same person, with no break longer than half an hour
+  var o=[];a.forEach(function(e){var r=o[o.length-1];if(r&&r[0].who===e.who&&r[r.length-1].at-e.at<18e5)r.push(e);else o.push([e])});return o}
+function roundHead(r){var a=clock(r[r.length-1].at),b=clock(r[0].at);return '<p class="round">'+esc((r[0].who?r[0].who+', ':'')+a+(a===b?'':' to '+b))+'</p>'}
 function eventRow(e,full){
   var t=e.r.kind==='list',sub=[e.who,(full?dayOf(e.at)+', ':'')+clock(e.at)].filter(Boolean).join(', ');
-  return '<button class="rw" '+(t?'data-go="list/'+esc(e.r.id)+'"':'data-act="item" data-id="'+esc(e.r.id)+'"')+'><span class="nm">'+esc(e.r.name)+(t?' finished':'')+'<small>'+esc(sub)+'</small></span><span class="num">'+(e.b?'+':'')+e.n+'<small>'+(t?'counted':e.b?'bought':'left')+'</small></span></button>'}
+  return '<button class="rw" '+(t?'data-go="list/'+esc(e.r.id)+'"':'data-act="item" data-id="'+esc(e.r.id)+'"')+'><span class="nm">'+esc(e.r.name)+(t?' finished':'')+(full?'<small>'+esc(sub)+'</small>':'')+'</span><span class="num">'+(e.b?'+':'')+e.n+(t||e.b?'<small>'+(t?'counted':'bought')+'</small>':'<span class="vh"> left</span>')+'</span></button>'}
 
 function keyOf(d){return 'newberry-stocktake-v3-'+ORG+'-'+d}
 function boss(){return !!ME&&ME.dept==='manager'}
@@ -516,11 +533,11 @@ function nBy(by){var e=dlg.querySelector('[name=n]');e.value=Math.min(99999,Math
 
 /* ---------- Pieces of the Build 3 look ---------- */
 var TINT=['#1f78b4','#c4600a','#7a55c4','#0b7a55','#b3407a'];
-function pring(part,icon){return '<span class="pring'+(part>=1?' full':'')+'"><svg class="pr" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/>'+(part?'<circle class="rp" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="'+Math.max(3,Math.round(part*100))+' 100"/>':'')+'</svg><span class="pav">'+ic(part>=1?'check':icon)+'</span></span>'}
+function pring(part,icon,c){var fr=c&&c.all&&part<1?c.n+'/'+c.all:'';return '<span class="pring'+(part>=1?' full':'')+'"><svg class="pr" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/>'+(part?'<circle class="rp" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="'+Math.max(3,Math.round(part*100))+' 100"/>':'')+'</svg><span class="pav">'+(fr?'<b class="fr'+(fr.length>5?' s':fr.length>4?' m':'')+'" aria-hidden="true">'+fr+'</b><span class="vh">'+c.n+' of '+c.all+' counted</span>':ic(part>=1?'check':icon))+'</span></span>'}
 function countOf(l,s){var a=items(l,s);return{all:a.length,n:a.filter(function(i){return isCounted(i,l)}).length}}
 function listTile(l,k){
-  var c=countOf(l),d=c.all&&due(l),full=c.all&&c.n===c.all,t=!c.all?'No items yet':full?'All counted':c.n?c.n+' of '+c.all:plural(c.all,'item'),u=full?'Tap to finish':d?d.t:'';
-  return '<button class="ptile'+(d&&d.now?' cur':'')+'" data-go="list/'+esc(l.id)+'" style="--pc:'+TINT[k%TINT.length]+'">'+pring(c.all?c.n/c.all:0,l.every==='none'?'star':'cal')+'<b>'+esc(l.name)+'</b><span class="pq">'+t+'</span>'+(u?'<span class="pq'+(full||d&&d.now?' now':'')+'">'+u+'</span>':'')+'</button>'}
+  var c=countOf(l),d=c.all&&due(l),full=c.all&&c.n===c.all,t=!c.all?'No items yet':full?'All counted':'',u=full?'Tap to finish':d?d.t:'';
+  return '<button class="ptile'+(d&&d.now?' cur':'')+'" data-go="list/'+esc(l.id)+'" style="--pc:'+TINT[k%TINT.length]+'">'+pring(c.all?c.n/c.all:0,l.every==='none'?'star':'cal',c)+'<b>'+esc(l.name)+'</b>'+(t?'<span class="pq">'+t+'</span>':'')+(u?'<span class="pq'+(full||d&&d.now?' now':'')+'">'+u+'</span>':'')+'</button>'}
 function sc(attr,icon,t,s){return '<button class="sc" '+attr+'>'+ic(icon)+'<span><b>'+esc(t)+'</b><small>'+esc(s)+'</small></span></button>'}
 function moreRow(attr,icon,t,s,tint){return '<button class="rw" '+attr+'><span class="gi '+(tint||'')+'">'+ic(icon)+'</span><span class="nm">'+esc(t)+(s?'<small>'+esc(s)+'</small>':'')+'</span><span class="muted">'+ic('chev')+'</span></button>'}
 function rph(t,go,label){return '<div class="rph"><h2 class="eyebrow">'+esc(t)+'</h2>'+(go?'<button class="lk" data-go="'+go+'">'+esc(label||'See all')+ic('chev')+'</button>':'')+'</div>'}
@@ -734,7 +751,7 @@ var SCREENS={
     mine().forEach(function(d){lists(ALL[d]).forEach(function(l){var u=due(l),c=countOf(l,ALL[d]);if(u&&c.all&&(!best||u.n<best.u.n))best={d:d,l:l,u:u,c:c}})});
     if(!everything().length)return h+deptBar()+starterBlock();
     if(best){var u=best.u,c=best.c;
-      h+='<section class="bhero"><div class="bh1"><div><h2 class="eyebrow">'+(!best.l.done?'Next count':u.n<0?(u.n===-1?'Day late':'Days late'):u.n?(u.n===1?'Day':'Days')+' to the next count':'Next count')+'</h2><div class="big">'+(!best.l.done?'First one':u.n?Math.abs(u.n):'Today')+'</div></div><span class="chipw">'+esc((boss()?DEPT[best.d]+', ':'')+best.l.name)+'</span></div><div class="meter"><i style="width:'+c.n/c.all*100+'%"></i></div><p class="ln">'+c.n+' of '+c.all+' counted</p><button class="btn" data-act="need" data-d="'+best.d+'" data-to="list/'+esc(best.l.id)+'">'+(c.n?'Carry on counting':'Start counting')+'</button></section>'}
+      h+='<section class="bhero"><div class="bh1"><div><h2 class="eyebrow">'+(!best.l.done?'Next count':u.n<0?(u.n===-1?'Day late':'Days late'):u.n?(u.n===1?'Day':'Days')+' to the next count':'Next count')+'</h2><div class="big">'+(!best.l.done?esc(best.l.name):u.n?Math.abs(u.n):'Today')+'</div></div>'+(best.l.done||boss()?'<span class="chipw">'+esc([boss()?DEPT[best.d]:'',best.l.done?best.l.name:''].filter(Boolean).join(', '))+'</span>':'')+'</div><div class="meter"><i style="width:'+c.n/c.all*100+'%"></i></div><p class="ln">'+c.n+' of '+c.all+' counted</p><button class="btn" data-act="need" data-d="'+best.d+'" data-to="list/'+esc(best.l.id)+'">'+(c.n?'Carry on counting':'Start counting')+'</button></section>'}
     h+=needLine();
     var dep=!boss()?'':rph('Departments')+'<section class="grp">'+mine().map(function(d){
       var s=ALL[d],late=lists(s).map(function(l){var u=due(l);return u&&u.now&&items(l,s).length?l.name+': '+u.t.charAt(0).toLowerCase()+u.t.slice(1):''}).filter(Boolean),b=items(null,s).filter(short).length;
@@ -750,7 +767,7 @@ var SCREENS={
     ev.forEach(function(e){var k=dayOf(e.at);if(!days.has(k))days.set(k,[]);days.get(k).push(e)});
     var n=0;return h+Array.from(days).map(function(g){
       var who=Array.from(new Set(g[1].map(function(e){return e.who}).filter(Boolean))).join(', '),key='history|'+g[0];if(closed[key]===undefined)closed[key]=n>0;n++;
-      return '<details class="grp" data-key="'+esc(key)+'"'+(closed[key]?'':' open')+'><summary class="gh"><span class="gi">'+ic('cal')+'</span><span class="gt">'+esc(g[0])+(who?'<small class="muted" style="display:block;font:400 .85rem/1.3 var(--body)">'+esc(who)+'</small>':'')+'</span><span class="chev">'+ic('chev')+'</span><span class="n">'+g[1].length+'</span></summary>'+g[1].map(function(e){return eventRow(e)}).join('')+'</details>'}).join('');
+      return '<details class="grp" data-key="'+esc(key)+'"'+(closed[key]?'':' open')+'><summary class="gh"><span class="gi">'+ic('cal')+'</span><span class="gt">'+esc(g[0])+(who?'<small class="muted whos" style="font:400 .85rem/1.3 var(--body)">'+esc(who)+'</small>':'')+'</span><span class="chev">'+ic('chev')+'</span><span class="n">'+g[1].length+'</span></summary>'+rounds(g[1]).map(function(r){return roundHead(r)+r.map(function(e){return eventRow(e)}).join('')}).join('')+'</details>'}).join('');
   },
   report:function(){
     var bs=blocks();
@@ -789,7 +806,7 @@ var SCREENS={
   shop:function(){
     var open=toBuy(),done=everything().filter(function(i){return got(i)&&!short(i)}),h=head('Shopping list');
     if(!open.length&&!done.length)return h+'<div class="empty">'+ic('cart')+'<h2>Nothing to buy</h2><p class="muted">Items show up here when a count is below their minimum.</p></div>';
-    var row=function(i){var g=got(i),d=g&&!short(i);return '<button class="rw'+(d?' got':'')+'" data-act="'+(d?'bought-edit':'bought')+'" data-id="'+esc(i.id)+'" aria-label="'+esc(i.name+(d?', bought '+i.got+', now '+i.count+'. Change':', buy '+short(i)+'. Mark as bought'))+'"><span class="mk'+(d?' on':'')+'">'+ic('check')+'</span><span class="nm">'+esc(i.name)+'<small>'+(d?'Now '+i.count:(g?'Bought '+i.got+', now ':'Have ')+i.count+', minimum '+i.min)+'</small></span>'+(d?'<span class="buy">Bought '+i.got+'</span><span class="muted">'+ic('chev')+'</span>':'<span class="buy amt">Buy '+short(i)+'</span>')+'</button>'};
+    var row=function(i){var g=got(i),d=g&&!short(i);return '<button class="rw'+(d?' got':'')+'" data-act="'+(d?'bought-edit':'bought')+'" data-id="'+esc(i.id)+'" aria-label="'+esc(i.name+(d?', bought '+i.got+', now '+i.count+'. Change':', buy '+short(i)+'. Mark as bought'))+'"><span class="mk'+(d?' on':'')+'">'+ic('check')+'</span><span class="nm">'+esc(i.name)+'<small>'+(d?'Now '+i.count:(i.count===0&&!g?'<b class="out">Out</b>':(g?'Bought '+i.got+', now ':'Have ')+i.count)+', minimum '+i.min)+'</small>'+(d?'':'<span class="lv"><i style="width:'+Math.min(100,i.count/i.min*100)+'%"></i></span>')+'</span>'+(d?'<span class="buy">Bought '+i.got+'</span><span class="muted">'+ic('chev')+'</span>':'<span class="buy amt">Buy '+short(i)+'</span>')+'</button>'};
     if(open.length)h+=hints([['buy',1,'Tap an item when you have bought it. It is added to your stock.']]);
     if(open.length)h+='<div class="btns">'+btn('shop-share','Share','primary','share')+btn('print','Print','','print')+'</div>';
     var gs=shopGroups(open).map(function(g){return [group(g[0],g[0],'<span class="n">'+g[1].length+'</span>',g[1].map(row).join('')),g[1].length]});
@@ -815,7 +832,7 @@ function found(){
 function countRow(i,l){
   var c=isCounted(i,l),s=c&&short(i);
   return '<div class="rw" data-row="'+esc(i.id)+'"><button class="tick" data-act="tick" aria-pressed="'+c+'" aria-label="'+esc(i.name)+' counted"><span>'+ic('check')+'</span></button>'+
-    '<button class="nm nmb" data-act="item" data-id="'+esc(i.id)+'"><span class="vh">Open </span>'+(items(l).every(function(x){return x.star})?'':st(i))+esc(i.name)+(s?'<small class="low">Low, buy '+s+'</small>':'')+'</button>'+
+    '<button class="nm nmb" data-act="item" data-id="'+esc(i.id)+'"><span class="vh">Open </span>'+(items(l).every(function(x){return x.star})?'':st(i))+esc(i.name)+(s?'<small class="low'+(i.count?'">Low':' out">Out')+', buy '+s+'</small>':'')+'</button>'+
     '<div class="step"><button data-act="less" aria-label="One less '+esc(i.name)+'">'+ic('minus')+'</button><input inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" aria-label="Count of '+esc(i.name)+'" value="'+(c?i.count:'')+'" placeholder="'+(i.count===null?'–':i.count)+'"><button data-act="more" aria-label="One more '+esc(i.name)+'">'+ic('plus')+'</button></div></div>';
 }
 function progress(){
@@ -832,7 +849,7 @@ function redrawRow(i){ // in place, so a tap that is still under way is never lo
   var c=isCounted(i,l),s=c&&short(i),inp=row.querySelector('input'),low=row.querySelector('small');
   row.querySelector('.tick').setAttribute('aria-pressed',c);
   inp.value=c?i.count:'';inp.placeholder=i.count===null?'–':i.count;
-  if(low)low.remove();if(s)row.querySelector('.nm').insertAdjacentHTML('beforeend','<small class="low">Low, buy '+s+'</small>');
+  if(low)low.remove();if(s)row.querySelector('.nm').insertAdjacentHTML('beforeend','<small class="low'+(i.count?'">Low':' out">Out')+', buy '+s+'</small>');
   progress();
 }
 /* Folding and hiding wait until the person has moved on, so nothing shifts between two taps on the same plus. */
