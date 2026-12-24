@@ -337,6 +337,12 @@ dialog[open]{animation:up .36s cubic-bezier(.22,1,.36,1)}dialog[open]::backdrop{
 .got{display:flex;flex-wrap:wrap;gap:6px;min-height:1.6rem;align-items:center;font-size:.9rem;color:var(--muted);margin-top:-6px}.got b{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:var(--green-soft);color:var(--green);font-weight:600}.got .i{width:15px;height:15px}
 kbd{font:600 .8rem var(--body);padding:2px 7px;border-radius:7px;border:1px solid var(--field);background:var(--paper)}.keys{display:none}
 @media (hover:hover) and (pointer:fine){.keys{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}}
+.nd .plc{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:1px}.grp>.nd:first-child{border-top:0}.nd:has(.plc) .nmb{padding-top:6px}.nd:has(.plc) .tick{margin-top:2px}
+.stay{position:sticky;bottom:calc(-20px - var(--b));z-index:4;background:var(--sheet);margin:0 -4px calc(-20px - var(--b));padding:10px 4px calc(16px + var(--b));border-top:1px solid var(--line);box-shadow:0 24px 0 var(--sheet)}.stay .low{margin-bottom:8px}
+.ovs{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media screen and (min-width:60rem){.ovs{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:18px;align-items:start}}
+.ov{display:block;width:100%;text-align:left;padding:8px 14px 10px;color:inherit}.ov:active{background:var(--wash)}.oh{display:flex;align-items:center;gap:8px;min-height:32px;color:var(--muted)}.oh b{flex:1;min-width:0;overflow-wrap:anywhere;font:700 1.0625rem/1.2 var(--display);color:var(--ink)}.oh .i{width:14px;height:14px}
+.ol{display:flex;align-items:center;gap:8px;min-height:28px;font-size:.9375rem;line-height:1.3;white-space:nowrap}.ol>.i{width:17px;height:17px;flex:none;color:color-mix(in srgb,var(--sc) 82%,var(--ink))}.ot{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.ot em{font-style:normal;color:var(--muted)}.od{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;font-weight:600;color:var(--green)}.od.late{color:var(--red)}.od .i{width:14px;height:14px}
+.pbar{height:6px;border-radius:99px;background:var(--wash);overflow:hidden}.pbar i{display:block;height:100%;border-radius:99px;background:var(--green)}.pneed{display:grid;gap:3px}.pneed b{font:700 1.3rem/1.25 var(--display);overflow-wrap:anywhere}#pother{margin-top:12px}
 .pl{position:relative}#plist{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);max-height:15rem;overflow:auto;overscroll-behavior:contain;padding:5px;border-radius:18px;background:var(--sheet);border:1px solid var(--line);box-shadow:0 14px 36px rgba(20,12,0,.28)}
 #plist div{min-height:46px;display:flex;align-items:center;padding:8px 12px;border-radius:13px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}#plist div[aria-selected=true],#plist div:active{background:var(--accent-soft)}@media (hover:hover){#plist div:hover{background:var(--accent-soft)}}
 .addn{display:flex;gap:8px;align-items:flex-end}.addn .f{flex:1;min-width:0;margin:0}.addn .btn{flex:none;width:auto}#whos:not(:empty)+.addn{margin-top:12px}
@@ -538,7 +544,7 @@ var WIDE=matchMedia('(min-width:60rem)'),WIDER=matchMedia('(min-width:100rem)');
 function btn(act,label,cls,icon,id){return '<button type="button" class="btn '+(cls||'')+'" data-act="'+act+'"'+(id?' data-id="'+esc(id)+'"':'')+'>'+(icon?ic(icon):'')+esc(label)+'</button>'}
 function head(t,back){return '<header class="head">'+(back?'<button class="ib" data-go="" aria-label="Back">'+ic('back')+'</button>':'')+'<h1 tabindex="-1">'+esc(t)+'</h1></header>'}
 function pill(r){return '<button class="spill s-'+r.status+'" data-act="status" data-id="'+r.id+'" aria-label="Status: '+ST[r.status][0]+'. Change">'+ic(ST[r.status][1])+ST[r.status][0]+ic('chev')+'</button>'}
-function row(r,o){ // o.place: say where it is; o.who: leave the person out; o.when: say when it was done
+function row(r,o){ // o.top: the place above the need; o.place: say where it is; o.who: leave the person out; o.when: say when it was done
   o=o||{};var done=!isOpen(r),l=get(r.list),bits=[];
   if(o.place)bits.push('<span>'+ic('pin')+esc(r.place+(r.list!=='week'&&l?', '+l.name:''))+'</span>');
   if(r.who.length&&!o.who)bits.push('<span>'+ic('user')+esc(r.who.join(', '))+'</span>');
@@ -546,32 +552,38 @@ function row(r,o){ // o.place: say where it is; o.who: leave the person out; o.w
   if(r.repeat&&!done)bits.push('<span>'+ic('again')+EV[r.repeat]+'</span>');
   if(done&&r.doneAt!==monday(r.doneAt))bits.push('<span>'+ic('check')+dayName(r.doneAt)+(r.doneBy?', '+esc(r.doneBy):'')+'</span>');
   return '<div class="rw nd'+(done?' isdone':'')+'" data-need-row="'+r.id+'"><button class="tick" data-act="tick" data-id="'+r.id+'" aria-pressed="'+done+'" aria-label="'+(done?'Done: ':'Mark done: ')+esc(r.text)+'"><span>'+ic('check')+'</span></button>'+
-    '<button class="nmb" data-act="edit" data-id="'+r.id+'">'+esc(r.text)+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</button>'+
+    '<button class="nmb" data-act="edit" data-id="'+r.id+'">'+(o.top?'<span class="plc">'+esc(r.place)+'</span>':'')+esc(r.text)+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</button>'+
     (r.photos.length?'<button class="th" data-act="photo" data-id="'+r.photos[0]+'" data-need="'+r.id+'" aria-label="'+(r.photos.length>1?'See '+r.photos.length+' photos':'See the photo')+'"><img alt="" data-ph="'+r.photos[0]+'"></button>':'<span></span>')+
     '<div class="low2">'+(done?'':pill(r))+bits.join('')+comBtn(r)+'</div></div>'}
 function card(key,name,rows,count,right,shut){
   var k=location.hash+L+'|'+key;
   return '<div class="sec">'+(right||'')+'<details class="grp" data-key="'+esc(k)+'"'+((closed[k]===undefined?shut:closed[k])?'':' open')+'><summary class="gh"><span class="gt">'+esc(name)+'</span><span class="chev">'+ic('chev')+'</span><span class="n">'+count+'</span></summary>'+rows+'</details></div>'}
-// two columns on a computer, three on a wide screen, read down the left one first
+// a: [html, how many needs, true for a loose need that joins the ones next to it in one card]. Two columns on a computer, three on a wide screen, read down the left one first
 function cols(a){
   var n=WIDER.matches&&a.length>2?3:2,h=function(f,t){var s=0;for(var k=f;k<t;k++)s+=a[k][1]+1;return s},best=1/0,cut=[0,0];
-  for(var x=Math.min(1,a.length);x<=a.length;x++)for(var y=n===3?x:a.length;y<=a.length;y++){var m=Math.max(h(0,x),h(x,y),h(y,a.length));if(m<best){best=m;cut=[x,y]}}
-  return '<div class="cols">'+[[0,cut[0]],[cut[0],cut[1]],[cut[1],a.length]].slice(0,n).map(function(c){return '<div class="col">'+a.slice(c[0],c[1]).map(function(x){return x[0]}).join('')+'</div>'}).join('')+'</div>'}
+  if(!WIDE.matches)cut=[a.length,a.length];else for(var x=Math.min(1,a.length);x<=a.length;x++)for(var y=n===3?x:a.length;y<=a.length;y++){var m=Math.max(h(0,x),h(x,y),h(y,a.length));if(m<best){best=m;cut=[x,y]}}
+  return '<div class="cols">'+[[0,cut[0]],[cut[0],cut[1]],[cut[1],a.length]].slice(0,n).map(function(c){return '<div class="col">'+a.slice(c[0],c[1]).map(function(x,i,b){return !x[2]?x[0]:(i&&b[i-1][2]?'':'<div class="sec"><section class="grp">')+x[0]+(b[i+1]&&b[i+1][2]?'':'</section></div>')}).join('')+'</div>'}).join('')+'</div>'}
 function empty(icon,h,p,b){return '<div class="empty">'+ic(icon)+'<h2>'+h+'</h2><p class="muted">'+p+'</p>'+(b||'')+'</div>'}
-function listBar(){return '<div class="lists" role="group" aria-label="List">'+lists().map(function(l){var n=needs(l.id).filter(here).length;return '<button data-act="list" data-id="'+l.id+'" aria-pressed="'+(l.id===L)+'">'+esc(l.name)+(n?'<span class="c" aria-label="'+n+' open">'+n+'</span>':'')+(l.id===L?ic('edit')+'<span class="vh">Tap to change this list</span>':'')+'</button>'}).join('')+'<button class="plus" data-act="list-new" aria-label="New list">'+ic('plus')+'</button></div>'}
+var whole=false; // the All overview is showing instead of one list
+function listBar(){var many=lists().length>1;if(!many)whole=false;return '<div class="lists" role="group" aria-label="List">'+(many?'<button data-act="all" aria-pressed="'+whole+'">All</button>':'')+lists().map(function(l){var n=needs(l.id).filter(here).length;return '<button data-act="list" data-id="'+l.id+'" aria-pressed="'+(!whole&&l.id===L)+'">'+esc(l.name)+(n?'<span class="c" aria-label="'+n+' open">'+n+'</span>':'')+(!whole&&l.id===L?ic('edit')+'<span class="vh">Tap to change this list</span>':'')+'</button>'}).join('')+'<button class="plus" data-act="list-new" aria-label="New list">'+ic('plus')+'</button></div>'}
+
+// every list in one view: a line for each open need. The lines are too thin to tap one by one, so the whole box opens its list
+function overview(a){return '<div class="ovs">'+lists().map(function(l){var g=a.filter(function(r){return r.list===l.id}).sort(inOrder);
+  return g.length?'<button class="grp ov" data-act="list" data-id="'+l.id+'"><span class="oh"><b>'+esc(l.name)+'</b><span class="vh">, open list, </span><span>'+g.length+'</span>'+ic('chev')+'</span>'+g.map(function(r){return '<span class="ol s-'+r.status+'">'+ic(ST[r.status][1])+'<span class="vh">'+ST[r.status][0]+': </span><span class="ot">'+esc(r.text)+' <em>'+esc(r.place)+'</em></span>'+(r.due?'<span class="od'+(late(r)?' late':'')+'">'+(late(r)?ic('alert')+'<span class="vh">Overdue, </span>':'')+dueName(r.due)+'</span>':'')+'</span>'}).join('')+'</button>':''}).join('')+'</div>'}
 
 /* ---------- Screens ---------- */
 var SCREENS={
   '':function(){
-    var all=needs(L),open=all.filter(here),shown=open.filter(function(r){return !filter||r.status===filter}).sort(inOrder),od=open.filter(late).length;
-    var h=head('Needs').replace('class="head"','class="head cnt"')+listBar();
+    var bar=listBar(),all=needs(whole?undefined:L),open=all.filter(here),shown=open.filter(function(r){return !filter||r.status===filter}).sort(inOrder),od=open.filter(late).length;
+    var h=head('Needs').replace('class="head"','class="head cnt"')+bar;
     if(!all.length)return h+empty('list','Nothing here yet','Type what is needed and pick the place. It stays on the list until it is done.',btn('add','Add the first need','primary','plus'));
     h+='<div class="sts" role="group" aria-label="Show only">'+OPEN.map(function(s){var n=open.filter(function(r){return r.status===s}).length;return '<button class="s-'+s+(n?'':' zero')+'" data-act="filter" data-id="'+s+'" aria-pressed="'+(filter===s)+'"><b>'+n+'</b><span>'+ST[s][0]+'</span></button>'}).join('')+'</div>';
     if(filter)h+='<div class="fbar"><span class="grow muted">Showing only '+ST[filter][0].toLowerCase()+'</span>'+btn('filter','Show all','quiet','',filter)+'</div>';
     else if(od)h+='<button class="attline red" data-go="due">'+ic('alert')+'<span class="grow"><b>'+plural(od,'need')+(od===1?' is':' are')+' overdue</b></span>'+ic('chev')+'</button>';
+    if(whole)return h+(shown.length?overview(shown):filter?empty('check','Nothing here','No needs with this status.'):empty('check','All done','Every list is finished. Well done.'));
     var gs=groupBy(shown,function(r){return r.place}).sort(function(a,b){return byName(a[0],b[0])});
     if(!gs.length)h+=filter?empty('check','Nothing here','No needs with this status.'):empty('check','All done','Everything on this list is finished. Well done.');
-    h+=cols(gs.map(function(g){return[card(g[0],g[0],g[1].map(function(r){return row(r)}).join(''),g[1].length>1?g[1].length:'','<button class="plusin" data-act="add" data-id="'+esc(g[0])+'" aria-label="Add a need for '+esc(g[0])+'">'+ic('plus')+'</button>'),g[1].length]}));
+    h+=cols(gs.map(function(g){return g[1].length<2?[row(g[1][0],{top:1}),1,true]:[card(g[0],g[0],g[1].map(function(r){return row(r)}).join(''),g[1].length>1?g[1].length:'','<button class="plusin" data-act="add" data-id="'+esc(g[0])+'" aria-label="Add a need for '+esc(g[0])+'">'+ic('plus')+'</button>'),g[1].length]}));
     var wk=monday(Date.now()),dn=all.filter(function(r){return !isOpen(r)&&r.doneAt>=wk}).sort(function(a,b){return b.doneAt-a.doneAt});
     if(dn.length&&!filter)h+=card('~done','Done this week',dn.map(function(r){return row(r,{place:1})}).join(''),dn.length,'',true);
     return h},
@@ -582,10 +594,10 @@ var SCREENS={
     if(none.length)list.push([card('~none','No one yet',none.map(function(r){return row(r,{place:1})}).join(''),none.length,'',true),0]);
     return h+cols(list)},
   due:function(){
-    var a=needs().filter(function(r){return isOpen(r)&&r.due}).sort(function(x,y){return x.due<y.due?-1:x.due>y.due?1:inOrder(x,y)}),t=plusDays(0),w=plusDays(7);
-    if(!a.length)return head('Due')+empty('cal','No dates yet','Open a need and pick a date. It then shows here in order, with overdue ones at the top.');
+    var a=needs().filter(function(r){return isOpen(r)&&r.due}).sort(function(x,y){return x.due<y.due?-1:x.due>y.due?1:inOrder(x,y)}),t=plusDays(0),w=plusDays(7),nd=noDate().length;
+    if(!a.length)return head('Due')+empty('cal','No dates yet',nd?'Go through the needs one by one and give each a person and a day.':'Give a need a date and it shows here, with overdue ones at the top.',nd?btn('plan','Plan week','primary','cal'):'');
     var b=[['Overdue',function(r){return r.due<t}],['Today',function(r){return r.due===t}],['Next 7 days',function(r){return r.due>t&&r.due<=w}],['Later',function(r){return r.due>w}]];
-    return head('Due')+cols(b.map(function(x){var g=a.filter(x[1]);return g.length?[card(x[0],x[0],g.map(function(r){return row(r,{place:1})}).join(''),g.length),g.length]:null}).filter(Boolean))},
+    return head('Due')+(nd?'<button class="attline" data-act="plan">'+ic('cal')+'<span class="grow"><b>Plan week</b><span>'+plural(nd,'need')+' without a date</span></span>'+ic('chev')+'</button>':'')+cols(b.map(function(x){var g=a.filter(x[1]);return g.length?[card(x[0],x[0],g.map(function(r){return row(r,{place:1})}).join(''),g.length),g.length]:null}).filter(Boolean))},
   history:function(){
     var a=needs().filter(function(r){return !isOpen(r)}).sort(function(x,y){return y.doneAt-x.doneAt}),wk=monday(Date.now());
     if(!a.length)return head('History')+empty('clock','Nothing finished yet','Needs you tick off are kept here, week by week.');
@@ -678,20 +690,21 @@ function whoChips(sel){return sel.concat(people()).filter(same).sort(byName).map
 function needSheet(r,place){
   var nu=!r,d=r?JSON.parse(JSON.stringify(r)):{text:'',place:place||'',status:'action',note:'',who:[],due:'',repeat:'',photos:[],list:L},ps=places(),fri=(5-new Date().getDay()+7)%7;
   draft=d.photos.map(function(id){return{id:id}});
+  var note='<label class="f">Note<textarea name="note" maxlength="1000" rows="2">'+esc(d.note)+'</textarea></label>',many=lists().length>1;
   var opt='<fieldset><legend>Who is it for?</legend><div class="chips" id="whos">'+whoChips(d.who)+'</div><div class="addn"><label class="f"><span class="vh">Add a name</span><input name="who2" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Type a name"></label>'+btn('who-add','Add name','','plus')+'</div></fieldset>'+
-    '<fieldset><legend>Due</legend><div class="chips" style="margin-bottom:10px">'+[['Today',0],['Tomorrow',1]].concat(fri>1?[['Friday',fri]]:[],[['In a week',7]]).map(function(x){return '<button type="button" data-act="due-set" data-id="'+plusDays(x[1])+'">'+x[0]+'</button>'}).join('')+'<button type="button" data-act="due-set" data-id="">No date</button></div><label class="f"><span class="vh">Due date</span><input type="date" name="due" value="'+d.due+'"></label></fieldset>'+
-    '<label class="f">Repeat<select name="repeat"><option value="">Does not repeat</option>'+Object.keys(EV).map(function(k){return '<option value="'+k+'"'+(k===d.repeat?' selected':'')+'>'+EV[k]+'</option>'}).join('')+'</select></label>'+
+    '<fieldset><legend>Due</legend><div class="chips" style="margin-bottom:10px">'+[['Today',0],['Tomorrow',1]].concat(fri>1?[['Friday',fri]]:[],[['In a week',7]]).map(function(x){return '<button type="button" data-act="due-set" data-id="'+plusDays(x[1])+'">'+x[0]+'</button>'}).join('')+'<button type="button" data-act="due-set" data-id="">No date</button></div><label class="f"><span class="vh">Due date</span><input type="date" name="due" value="'+d.due+'"></label></fieldset>',
+    extra='<label class="f">Repeat<select name="repeat"><option value="">Does not repeat</option>'+Object.keys(EV).map(function(k){return '<option value="'+k+'"'+(k===d.repeat?' selected':'')+'>'+EV[k]+'</option>'}).join('')+'</select></label>'+
     '<fieldset><legend>Photos</legend><div class="phs" id="phs"></div></fieldset>';
   sheet(nu?'New need':'Change need','<form><label class="f">What is needed?<input name="text" required maxlength="200" autocomplete="off" enterkeyhint="done" value="'+esc(d.text)+'"></label>'+(nu?'<div class="got" id="got" aria-live="polite"></div>':'')+
     '<div class="pl"><label class="f">Place<input name="place" maxlength="60" autocomplete="off" enterkeyhint="done" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="plist" placeholder="Type a place" value="'+esc(d.place)+'"></label><div id="plist" role="listbox" aria-label="Places used before" hidden></div></div>'+
     '<fieldset><legend>Status</legend><div class="chips stc">'+Object.keys(ST).filter(function(s){return !nu||s!=='done'}).map(function(s){return '<label class="s-'+s+'"><input type="radio" name="status" value="'+s+'"'+(s===d.status?' checked':'')+'>'+ic('check')+ST[s][0]+'</label>'}).join('')+'</div></fieldset>'+
-    '<label class="f">Note<textarea name="note" maxlength="1000" rows="2">'+esc(d.note)+'</textarea></label>'+
-    (nu?'<details class="moref"><summary>'+ic('plus')+'Person, date, repeat and photo</summary><div class="stack">'+opt+'</div></details>':opt+(lists().length>1?'<label class="f">List<select name="list">'+lists().map(function(l){return '<option value="'+l.id+'"'+(l.id===d.list?' selected':'')+'>'+esc(l.name)+'</option>'}).join('')+'</select></label>':''))+
+    (nu&&whole?'<label class="f">List<select name="list">'+lists().map(function(l){return '<option value="'+l.id+'"'+(l.id===d.list?' selected':'')+'>'+esc(l.name)+'</option>'}).join('')+'</select></label>':'')+(nu||d.note?note:'')+
+    (nu?'<details class="moref"><summary>'+ic('plus')+'Person, date, repeat and photo</summary><div class="stack">'+opt+extra+'</div></details>':opt+'<details class="moref"'+(d.repeat||d.photos.length?' open':'')+'><summary>'+ic('plus')+(d.note?'Repeat':'Note, repeat')+(many?', photos and list':' and photos')+'</summary><div class="stack">'+(d.note?'':note)+extra+(many?'<label class="f">List<select name="list">'+lists().map(function(l){return '<option value="'+l.id+'"'+(l.id===d.list?' selected':'')+'>'+esc(l.name)+'</option>'}).join('')+'</select></label>':'')+'</div></details>')+
     (r?btn('comments','Comments'+(comments(r.id).length?' ('+comments(r.id).length+')':''),'','comment',r.id):'')+
     (r&&r.added?'<p class="muted small">On the list since '+shortDate(r.added)+(r.addedBy?', added by '+esc(r.addedBy):'')+'</p>':'')+
-    '<p class="low" id="fmsg" role="alert"></p><div class="btns"><button class="btn primary">'+(nu?'Add':'Save')+'</button>'+(nu?'':btn('delete','Delete','quiet danger','trash',r.id))+'</div></form>');
+    '<div class="stay"><p class="low" id="fmsg" role="alert"></p><div class="btns"><button class="btn primary">'+(nu?'Add':'Save')+'</button>'+(nu?'':btn('delete','Delete','quiet danger','trash',r.id))+'</div></div></form>');
   paintPhotos();var f=dlg.querySelector('form');placeBox(f.elements.place,ps);if(nu)f.elements.text.focus();
-  var hand={},auto={},hint=ps.length?'Tip: you can type the place, person and day here too':'';
+  var hand={},auto={},short=function(a){return a.slice().sort(function(x,y){return x.length-y.length})[0]||''},hint='<span>Try: <q>'+esc(['Fix tap',short(ps.filter(function(p){return p.length>2})),short(people()),'Friday'].filter(Boolean).join(' '))+'</q></span>';
   f.elements.who2.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(e.target.value.trim())ACT['who-add']()}});
   function read(){
     var g=smart(f.elements.text.value,ps,people()),el=f.elements,chip=[];
@@ -727,6 +740,32 @@ function needSheet(r,place){
     if(filter&&filter!==x.status)filter='';
     save();if(route()&&route()!=='people'&&route()!=='due')go('');else render();
     toast('Added to '+x.place,function(){x.deleted=true;touch(x);save();render()})})}
+
+/* ---------- Plan week: the needs without a date, one at a time ---------- */
+var plan=null;
+function noDate(){var o=lists().map(function(l){return l.id});return needs().filter(function(r){return here(r)&&!r.due}).sort(function(a,b){return (b.list===L)-(a.list===L)||o.indexOf(a.list)-o.indexOf(b.list)||inOrder(a,b)})}
+function planDays(){var a=[],n=0,d;while(a.length<5){d=noon(plusDays(n));if(d.getDay()%6)a.push([n?n===1?'Tomorrow':dayName(d):'Today',plusDays(n)]);n++}return a}
+function planGo(){plan={ids:noDate().map(function(r){return r.id}),i:0,set:{}};planStep(1)}
+function planStep(way){
+  var r;while(plan.i>=0&&plan.i<plan.ids.length&&!((r=get(plan.ids[plan.i]))&&isOpen(r)))plan.i+=way; // a colleague may have finished one meanwhile
+  if(plan.i<0){plan.i=0;return planStep(1)}
+  if(plan.i>=plan.ids.length)return planEnd();
+  var l=get(r.list),days=planDays(),other=r.due&&!days.some(function(d){return d[1]===r.due});
+  sheet('Plan week','<div class="pbar" aria-hidden="true"><i style="width:'+Math.round((plan.i+1)/plan.ids.length*100)+'%"></i></div><div class="pneed"><span class="muted">'+(plan.i+1)+' of '+plan.ids.length+'. '+esc(r.place+(l&&r.list!=='week'?', '+l.name:''))+'</span><b>'+esc(r.text)+'</b>'+(r.note?'<span class="muted">'+esc(r.note)+'</span>':'')+'</div>'+
+    '<form><fieldset><legend>Who is it for?</legend><div class="chips" id="whos">'+whoChips(r.who)+'</div><div class="addn"><label class="f"><span class="vh">Add a name</span><input name="who2" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Type a name"></label>'+btn('who-add','Add name','','plus')+'</div></fieldset>'+
+    '<fieldset><legend>Which day?</legend><div class="chips big">'+days.map(function(d){return '<button type="button" data-act="plan-day" data-id="'+d[1]+'" aria-pressed="'+(r.due===d[1])+'">'+d[0]+'</button>'}).join('')+'<button type="button" data-act="plan-other" aria-pressed="'+!!other+'">Another day</button></div><label class="f" id="pother"'+(other?'':' hidden')+'><span class="vh">Another day</span><input type="date" name="due" value="'+(other?r.due:'')+'"></label></fieldset>'+
+    '<div class="stay"><div class="btns">'+(plan.i?btn('plan-back','Back','quiet'):'')+'<button class="btn" id="pnext"></button></div></div></form>');
+  var f=dlg.querySelector('form'),say=function(){var c=f.elements.due.value!==(other?r.due:'')||planWho(f).join('|')!==r.who.join('|')||f.elements.who2.value.trim();$('pnext').textContent=c?'Save and next':r.due?'Next':'Skip'};
+  say();f.addEventListener('input',say);f.addEventListener('change',say);
+  f.elements.who2.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.target.value.trim()){e.preventDefault();ACT['who-add']()}});
+  f.addEventListener('submit',function(e){e.preventDefault();planSave(f.elements.due.value||(other?'':r.due))})}
+function planWho(f){return Array.from(f.querySelectorAll('[name=who]:checked')).map(function(c){return c.value})}
+function planSave(due){
+  var f=dlg.querySelector('form'),r=get(plan.ids[plan.i]);if(!f||f.dataset.done)return;f.dataset.done=1; // a double tap must not jump over the next need
+  if(r&&isOpen(r)){var w=planWho(f).concat(addNames(f.elements.who2.value)).filter(same),d={};if(w.join('|')!==r.who.join('|'))d.who=w;if(due!==r.due)d.due=due;
+    if('who' in d||'due' in d){change(r,d);plan.set[r.id]=1}}
+  plan.i++;planStep(1)}
+function planEnd(){var n=Object.keys(plan.set).length;plan=null;closeSheet();render();toast(n?plural(n,'need')+' planned':'Nothing changed')}
 
 /* ---------- Sending ---------- */
 function asText(title,a,by){return '*'+title+'*\n'+groupBy(a,by).map(function(g){return '\n*'+g[0]+'*\n'+g[1].map(function(r){return '- '+r.text+' ('+ST[r.status][0].toLowerCase()+(r.due?', due '+dueName(r.due).toLowerCase().replace(/^\w{3} /,''):'')+')'+(r.note?'\n  '+r.note:'')}).join('\n')+'\n'}).join('')}
@@ -806,7 +845,7 @@ async function logout(force){
   var me=ME;closeSheet();
   if(!force){for(var n=0;syncing&&n<40;n++)await new Promise(function(ok){setTimeout(ok,200)});await syncNow();if(ME!==me)return;
     if(unsent()){sheet('Some changes are not sent yet','<p class="muted">Logging out now deletes them. Wait for a connection to keep them.</p><div class="btns">'+btn('close','Stay logged in','primary')+btn('logout-now','Log out anyway','quiet danger')+'</div>');return}}
-  rpc('productivity_logout',{p_token:me}).catch(function(){});setLogin('');clearTimeout(syncT);S=fresh();L='week';filter='';save();
+  rpc('productivity_logout',{p_token:me}).catch(function(){});setLogin('');clearTimeout(syncT);S=fresh();L='week';whole=false;filter='';save();
   Object.keys(urls).forEach(function(k){URL.revokeObjectURL(urls[k])});urls={};store('readwrite',function(s){return s.clear()}).catch(function(){});status('','Only on this device');go('');toast('Logged out')}
 
 /* ---------- Look ---------- */
@@ -858,7 +897,7 @@ function listForm(l){
   sheet(l?'Change list':'New list','<form><label class="f">Name<input name="n" required maxlength="40" autocomplete="off" placeholder="For example Holiday work" value="'+esc(l?l.name:'')+'"></label><div class="btns"><button class="btn primary">'+(l?'Save':'Make the list')+'</button>'+(l&&lists().length>1?btn('list-del','Delete list','quiet danger','trash',l.id):'')+'</div></form>');
   var f=dlg.querySelector('form');f.elements.n.focus();
   f.addEventListener('submit',function(e){e.preventDefault();var n=f.elements.n.value.trim();if(!n)return;
-    if(l){l.name=n;touch(l)}else{l=rec('list',uid(),{name:n,ord:Math.max.apply(null,lists().map(function(x){return x.ord}))+1},Date.now(),true);S.recs.push(l);L=l.id;filter='';later(1200)}
+    if(l){l.name=n;touch(l)}else{l=rec('list',uid(),{name:n,ord:Math.max.apply(null,lists().map(function(x){return x.ord}))+1},Date.now(),true);S.recs.push(l);L=l.id;whole=false;filter='';later(1200)}
     save();closeSheet();go('')})}
 
 var ACT={
@@ -885,10 +924,14 @@ var ACT={
   date:function(b){var r=get(b.dataset.id);shutRow();if(!r)return render();var fri=(5-new Date().getDay()+7)%7;
     sheet('When is it due?','<p class="muted">'+esc(r.place+': '+r.text)+'</p><div class="chips big">'+[['Today',0],['Tomorrow',1]].concat(fri>1?[['Friday',fri]]:[],[['In a week',7]]).map(function(x){var d=plusDays(x[1]);return '<button type="button" data-act="due-now" data-id="'+r.id+'" data-s="'+d+'" aria-pressed="'+(r.due===d)+'">'+x[0]+'</button>'}).join('')+(r.due?'<button type="button" data-act="due-now" data-id="'+r.id+'" data-s="">No date</button>':'')+'</div><form><label class="f">Another day<input type="date" name="due" required value="'+r.due+'"></label><button class="btn primary">Save</button></form>');
     var f=dlg.querySelector('form');f.addEventListener('submit',function(e){e.preventDefault();ACT['due-now']({dataset:{id:r.id,s:f.elements.due.value}})})},
+  plan:planGo,'plan-day':function(b){b.setAttribute('aria-pressed','true');planSave(b.dataset.id)},'plan-back':function(){plan.i--;planStep(-1)},
+  'plan-other':function(){var p=$('pother');p.hidden=false;p.querySelector('input').focus();try{p.querySelector('input').showPicker()}catch(e){}},
   'due-now':function(b){var r=get(b.dataset.id),d=b.dataset.s;closeSheet();if(!r)return render();if(r.due!==d)change(r,{due:d},d?'Due: '+dueName(d):'No date')},
   'delete':function(b){var r=get(b.dataset.id);closeSheet();if(r)change(r,{deleted:true},'Deleted: '+r.text)},
   filter:function(b){filter=filter===b.dataset.id?'':b.dataset.id;render()},
-  list:function(b){if(b.dataset.id===L){if(Date.now()-picked>500)listForm(get(L));return} // the chosen list opens to be changed, but not by a double tap
+  all:function(){whole=true;picked=Date.now();filter='';render()},
+  list:function(b){if(whole){whole=false;L=b.dataset.id;picked=Date.now();render();scrollTo(0,0);return} // keeps the status that was chosen in the overview
+    if(b.dataset.id===L){if(Date.now()-picked>500)listForm(get(L));return} // the chosen list opens to be changed, but not by a double tap
     L=b.dataset.id;picked=Date.now();filter='';render()},
   'list-new':function(){listForm()},'list-edit':function(b){listForm(get(b.dataset.id))},
   lists:function(){var a=lists();sheet('Lists','<div>'+a.map(function(l,k){var n=needs(l.id).filter(here).length,mv=function(d,i,t,off){return '<button type="button" data-act="list-move" data-id="'+l.id+'" data-s="'+d+'" aria-label="Move '+esc(l.name)+' '+t+'"'+(off?' disabled':'')+'>'+ic(i)+'</button>'};
