@@ -340,6 +340,14 @@ kbd{font:600 .8rem var(--body);padding:2px 7px;border-radius:7px;border:1px soli
 .nd .plc{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:1px}.grp>.nd:first-child{border-top:0}.nd:has(.plc) .nmb{padding-top:6px}.nd:has(.plc) .tick{margin-top:2px}
 .stay{position:sticky;bottom:calc(-20px - var(--b));z-index:4;background:var(--sheet);margin:0 -4px calc(-20px - var(--b));padding:10px 4px calc(16px + var(--b));border-top:1px solid var(--line);box-shadow:0 24px 0 var(--sheet)}.stay .low{margin-bottom:8px}
 .lists.fit{gap:4px}.lists.fit button{flex:1 0 auto;min-width:2.25rem;min-height:50px;flex-direction:column;justify-content:center;gap:1px;padding:5px;border-radius:16px;font-size:.8125rem;line-height:1.2;white-space:nowrap}.lists.fit .c{font-size:.75rem;line-height:1.2}.lists.fit :is(.plus,.i){display:none}.lists.fit2{gap:3px}.lists.fit2 button{font-size:.75rem;padding:5px 3px}.lists.fit3 button{flex-shrink:1;min-width:min-content;white-space:normal}.lists.fit3 [data-act=all]{min-width:32px}
+#ptr{position:fixed;z-index:25;left:50%;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--sheet);border:1.5px solid var(--line);box-shadow:var(--shadow);font-weight:600;font-size:min(1.0625rem,8.8vw);white-space:nowrap;opacity:0;visibility:hidden;transform:translate(-50%,-70px);pointer-events:none;transition:transform .2s,opacity .2s,visibility .2s}
+#ptr.on{visibility:visible;opacity:1}#ptr.pull{transition:none}/* pulling slides the wrench onto the nut, letting go tightens it: a sixth of a turn, off, back and on again */
+.wrn{width:50px;height:36px;margin-right:-6px;flex:none;overflow:visible;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.wrn .w{fill:var(--accent-soft);stroke:var(--accent);transform:rotate(-30deg) translateX(calc((1 - var(--p,1))*13px))}.wrn .n{stroke:var(--ink);transform:rotate(-30deg)}
+#ptr.ready .n,#ptr.spin .n{stroke:var(--green);fill:var(--green-soft)}
+#ptr.spin{transform:translate(-50%,0)}#ptr.spin .w{animation:wr .9s ease-in-out infinite}#ptr.spin .n{animation:nt .9s ease-in-out infinite}
+@keyframes wr{0%{transform:rotate(-30deg) translateX(0)}50%{transform:rotate(30deg) translateX(0)}64%{transform:rotate(30deg) translateX(13px)}84%{transform:rotate(-30deg) translateX(13px)}100%{transform:rotate(-30deg) translateX(0)}}
+@keyframes nt{0%{transform:rotate(-30deg)}50%,100%{transform:rotate(30deg)}}
 .ovs{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media screen and (min-width:60rem){.ovs{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:18px;align-items:start}}
 .ov{display:block;width:100%;text-align:left;padding:8px 14px 10px;color:inherit}.ov:active{background:var(--wash)}.oh{display:flex;align-items:center;gap:8px;min-height:32px;color:var(--muted)}.oh b{flex:1;min-width:0;overflow-wrap:anywhere;font:700 1.0625rem/1.2 var(--display);color:var(--ink)}.oh .i{width:14px;height:14px}
 .ol{display:flex;align-items:center;gap:8px;min-height:28px;font-size:.9375rem;line-height:1.3;white-space:nowrap}.ol>.i{width:17px;height:17px;flex:none;color:color-mix(in srgb,var(--sc) 82%,var(--ink))}.ot{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.ot em{font-style:normal;color:var(--muted)}.od{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;font-weight:600;color:var(--green)}.od.late{color:var(--red)}.od .i{width:14px;height:14px}
@@ -859,7 +867,7 @@ function setLook(t){if(t==='auto')delete document.documentElement.dataset.theme;
 var DARK=matchMedia('(prefers-color-scheme:dark)');
 function bar(){document.querySelectorAll('meta[name=theme-color]').forEach(function(m,n){m.content=(look()==='auto'?n===1:look()==='dark')?'#14110c':'#fbf6ec'})}
 function account(){
-  sheet('Settings','<p class="muted" id="syncf" role="status">'+esc(syncAs[1])+'</p><div class="stack menu">'+btn('name',S.who?'Your name: '+S.who:'Add your name','','user')+btn('lists','Lists','','list')+btn('reminders','Reminders'+(remindOf()?': '+remindOf().t:''),'','bell')+btn('places','Places','','pin')+btn('names','Names','','people')+btn('send-list','Send "'+get(L).name+'"','','share')+(ME?btn('pin','Change the PIN','','lock')+btn('logout','Log out','quiet danger','logout'):'<button class="btn primary" data-go="login">'+ic('people')+'Share with the team</button>')+'</div><fieldset><legend>Look</legend><div class="segc">'+[['auto','Automatic'],['light','Light'],['dark','Dark']].map(function(x){return '<button type="button" data-act="look" data-id="'+x[0]+'" aria-pressed="'+(look()===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></fieldset><p class="keys muted small"><span><kbd>N</kbd> new need</span><span><kbd>/</kbd> find</span><span><kbd>1</kbd> to <kbd>4</kbd> pages</span><span><kbd>Esc</kbd> close</span></p>')}
+  sheet('Settings','<p class="muted" id="syncf" role="status">'+esc(syncAs[1])+'</p><div class="stack menu">'+btn('name',S.who?'Your name: '+S.who:'Add your name','','user')+btn('lists','Lists','','list')+btn('refresh-now','Refresh now','','again')+btn('reminders','Reminders'+(remindOf()?': '+remindOf().t:''),'','bell')+btn('places','Places','','pin')+btn('names','Names','','people')+btn('send-list','Send "'+get(L).name+'"','','share')+(ME?btn('pin','Change the PIN','','lock')+btn('logout','Log out','quiet danger','logout'):'<button class="btn primary" data-go="login">'+ic('people')+'Share with the team</button>')+'</div><fieldset><legend>Look</legend><div class="segc">'+[['auto','Automatic'],['light','Light'],['dark','Dark']].map(function(x){return '<button type="button" data-act="look" data-id="'+x[0]+'" aria-pressed="'+(look()===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></fieldset><p class="keys muted small"><span><kbd>N</kbd> new need</span><span><kbd>/</kbd> find</span><span><kbd>1</kbd> to <kbd>4</kbd> pages</span><span><kbd>Esc</kbd> close</span></p>')}
 function paintNames(){
   var e=$('names');if(!e)return;var a=kept(memo);
   e.innerHTML=(a.length?a.map(function(n){return '<div class="nrow"><span>'+esc(n)+'</span><button type="button" data-act="name-del" data-id="'+esc(n)+'" aria-label="Remove '+esc(n)+'">'+ic('trash')+'</button></div>'}).join(''):'<p class="muted">'+(memo==='place'?'No places yet. A place you type on a need is added here.':'No names yet. Add the first one below.')+'</p>')+(lost?'<div class="fbar" role="status"><span>'+esc(lost.name)+' removed</span><button type="button" data-act="name-back">Undo</button></div>':'')}
@@ -945,6 +953,7 @@ var ACT={
     ids.splice(j,0,ids.splice(i,1)[0]);orderLists(ids);render();ACT.lists();
     var q='[data-act=list-move][data-id="'+CSS.escape(d.id)+'"]',e=dlg.querySelector(q+'[data-s="'+d.s+'"]:not(:disabled)')||dlg.querySelector(q+':not(:disabled)');if(e)e.focus({preventScroll:true})},
   'list-del':function(b){var l=get(b.dataset.id);l.deleted=true;touch(l);save();closeSheet();render();toast(l.name+' deleted, with its needs',function(){l.deleted=false;touch(l);save();render()})},
+  'refresh-now':function(){closeSheet();if(!pulling)pullRefresh()},
   reminders:remindSheet,'remind-off':function(){remindSet(null)},
   names:function(){namesSheet()},places:function(){namesSheet('place')},
   'name-del':function(b){var n=b.dataset.id,a=S.recs.filter(function(r){return r.kind===memo&&!r.deleted&&!byName(r.name,n)});a.forEach(function(r){r.deleted=true;touch(r)});lost={name:n,recs:a};save();paintNames()},
@@ -1042,6 +1051,40 @@ addEventListener('storage',function(e){
   if(e.key===null||e.key===LOGIN){location.reload();return}if(e.key!==KEY)return;
   var o=load(),hit=false;if(!o)return;S.who=o.who;o.up.forEach(function(p){if(!S.up.includes(p))S.up.push(p)});
   o.recs.forEach(function(r){var m=S.recs.find(function(x){return x.id===r.id});if(m&&m.edited===r.edited){if(!r.dirty)m.dirty=false}else if(merge({id:r.id,kind:r.kind,data:r,deleted:r.deleted,edited:r.edited,dirty:r.dirty}))hit=true});if(hit)refresh()});
+/* ---------- Pull down to refresh: the latest from the team, and the newest app ---------- */
+var ptr=document.createElement('div'),pulling=false,mySrc=[document.currentScript,document.querySelector('style')].map(function(e){return e.textContent});
+ptr.id='ptr';ptr.setAttribute('aria-hidden','true');ptr.innerHTML='<svg class="wrn" viewBox="0 0 70 50"><g transform="translate(15 25)"><g class="n"><path d="M8.100 0L4.050 7H-4.050L-8.100 0L-4.050-7H4.050z"/><circle r="3.200"/></g><path class="w" d="M-5.500-8H4.600L9.200 0L4.600 8H-5.500L-3.500 13C2.500 14.600 8.500 13.200 11.500 9C13.300 6.400 14 3 17.500 3H38A3 3 0 0 0 38-3H17.500C14-3 13.300-6.400 11.500-9C8.500-13.200 2.500-14.600-3.500-13z"/></g></svg><span></span>';document.body.appendChild(ptr);
+function ptrSay(t){ptr.lastChild.textContent=t}
+function ptrHide(){ptr.className='';ptr.style.transform='';ptr.style.removeProperty('--p')}
+function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
+async function newer(){ // is the published page different from the one that is running?
+  try{var a=await fetch(location.pathname,{cache:'no-store'});if(!a.ok)return false;var t=(await a.text()).replace(/\r\n?/g,'\n');
+    return t.includes('newberry-productivity-v1')&&!mySrc.every(function(s){return t.includes(s)})}catch(e){return false}}
+async function pullRefresh(){
+  pulling=true;ptr.className='on spin';ptr.style.transform='';ptrSay('Refreshing');
+  var sync=(async function(){while(syncing)await wait(100);await syncNow()})(),late=false,isNew=false;
+  await Promise.all([wait(900),Promise.race([Promise.all([sync,newer().then(function(n){isNew=n})]),wait(12000).then(function(){late=true})])]);
+  pulling=false;ptrHide();
+  if(isNew&&!busy()&&!(ME&&unsent())){try{sessionStorage.setItem(KEY+'-new','1')}catch(e){}location.reload();return} // everything is saved, so nothing is lost
+  if(undoFn&&!$('toast').hidden)return; // Undo stays in reach
+  toast(late?'The connection is slow. Still trying.':!navigator.onLine||ME&&syncAs[0]==='off'?(ME?'No connection. Your changes are safe here.':NET):ME?'Up to date':'You have the newest version')}
+(function(){
+  var x0,y0=null,p=0,FAR=64;
+  function drop(){p=0;if(!pulling)ptrHide()}
+  addEventListener('touchstart',function(e){
+    if(p)drop();
+    y0=scrollY<=0&&!pulling&&e.touches.length===1&&!dlg.open&&!moving&&inside()&&!e.target.closest('input,textarea,select')?e.touches[0].clientY:null;x0=e.touches[0].clientX},{passive:true});
+  addEventListener('touchmove',function(e){
+    if(y0===null)return;if(moving||openRow){y0=null;drop();return}var dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);
+    if(e.touches.length>1||!p&&(dy<0||dx>dy&&dx>8)||scrollY>0){y0=null;drop();return} // scrolling, swiping sideways or zooming
+    if(dy<=8){if(p)drop();return}
+    if(!e.cancelable){y0=null;drop();return}e.preventDefault();
+    p=Math.min((dy-8)*.5,90);var k=Math.min(1,p/FAR);
+    ptr.className='on pull'+(k===1?' ready':'');ptr.style.setProperty('--p',k);ptr.style.transform='translate(-50%,'+(k*70-70+Math.max(0,p-FAR)*.4)+'px)';ptrSay(k===1?'Let go to refresh':'Pull to refresh')},{passive:false});
+  addEventListener('touchend',function(){if(y0===null)return;y0=null;if(p)swiped=Date.now();if(p>=FAR){p=0;pullRefresh()}else drop()});
+  addEventListener('touchcancel',function(){y0=null;drop()});
+})();
+try{if(sessionStorage.getItem(KEY+'-new')){sessionStorage.removeItem(KEY+'-new');toast('You now have the newest version')}}catch(e){}
 addEventListener('online',syncNow);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){refresh();syncNow()}}); // a new week may have started
 [WIDE,WIDER].forEach(function(m){m.addEventListener('change',refresh)});
