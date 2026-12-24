@@ -1262,10 +1262,14 @@ function sheet(title,html,onMount){
   if(dk){document.body.classList.add("docked");document.body.classList.remove("lock");[$("#app"),$("nav.tabs")].forEach(e=>e.inert=false)}else{document.body.classList.remove("docked");document.body.classList.add("lock");[$("#app"),$("nav.tabs")].forEach(e=>e.inert=true)}$("#fab-wrap").hidden=true;setFab(false);
   const sh=l.querySelector(".sheet"),scrim=l.querySelector(".scrim"),vv=window.visualViewport;
   const fit=()=>{if(!vv)return;scrim.style.height=vv.height+"px";scrim.style.top=vv.offsetTop+"px";sh.style.maxHeight=(vv.height-12)+"px";sh.classList.toggle("kbd",vv.height<innerHeight-140)};
-  vv?.addEventListener("resize",fit);vv?.addEventListener("scroll",fit);fit();
-  sh.addEventListener("focusin",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))setTimeout(()=>e.target.scrollIntoView({block:"nearest",behavior:"smooth"}),320)});
+  /* keep the box being typed in between the title bar and the Save button */
+  let revT=0;const reveal=()=>{const e=document.activeElement;if(!sh.contains(e)||!/INPUT|TEXTAREA|SELECT/.test(e.tagName))return;const r=e.getBoundingClientRect(),b=sh.getBoundingClientRect(),ft=[...sh.querySelectorAll(".foot")].find(f=>f.offsetParent&&(e.compareDocumentPosition(f)&4)),top=sh.querySelector(".hd").getBoundingClientRect().bottom+34,bot=Math.min(b.bottom,ft?ft.getBoundingClientRect().top:b.bottom)-10;
+    const tall=r.height>bot-top,end=tall&&e.tagName==="TEXTAREA"&&e.selectionStart>e.value.length/2;let d=0;if(tall?end:r.bottom>bot)d=r.bottom-bot;else if(tall||r.top<top)d=r.top-top;if(Math.abs(d)>1)sh.scrollBy({top:d,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
+  const revSoon=ms=>{clearTimeout(revT);revT=setTimeout(reveal,ms)},onRs=()=>{fit();revSoon(120)};
+  vv?.addEventListener("resize",onRs);vv?.addEventListener("scroll",fit);fit();
+  sh.addEventListener("focusin",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))revSoon(320)});
   if(!navPushed){try{history.pushState({nb:1},"");navPushed=true}catch{}}
-  const close=()=>{if(!popClosing)setTimeout(()=>{if(!closeSheet&&navPushed){navPushed=false;backIgnore++;history.back()}},90);closePop();vv?.removeEventListener("resize",fit);vv?.removeEventListener("scroll",fit);l.innerHTML="";document.body.classList.remove("lock","docked");[$("#app"),$("nav.tabs")].forEach(e=>e.inert=false);$("#fab-wrap").hidden=false;closeSheet=null;lastFocus?.isConnected&&lastFocus.focus()};
+  const close=()=>{if(!popClosing)setTimeout(()=>{if(!closeSheet&&navPushed){navPushed=false;backIgnore++;history.back()}},90);closePop();clearTimeout(revT);vv?.removeEventListener("resize",onRs);vv?.removeEventListener("scroll",fit);l.innerHTML="";document.body.classList.remove("lock","docked");[$("#app"),$("nav.tabs")].forEach(e=>e.inert=false);$("#fab-wrap").hidden=false;closeSheet=null;lastFocus?.isConnected&&lastFocus.focus()};
   closeSheet=close;l.querySelector(".x").onclick=close;sheetDrag(sh,scrim,close);sh.addEventListener("scroll",()=>sh.classList.toggle("scrolled",sh.scrollTop>4),{passive:true});
   l.querySelector(".scrim").onclick=e=>{if(e.target.classList.contains("scrim"))close()};
   sh.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...sh.querySelectorAll('button:not([disabled]),[href],input:not([disabled]):not([type=hidden]),select,textarea')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
