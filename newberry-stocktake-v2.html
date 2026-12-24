@@ -226,7 +226,7 @@ html{overscroll-behavior-y:contain}
 .nm small .out,.nm small.low.out{color:var(--red);font-weight:700}
 /* history: one line for each round of counting */
 .round{padding:12px 16px 6px;border-top:1px solid var(--line);font-size:.85rem;font-weight:600;color:var(--muted)}.round+.rw{border-top:0}#view[data-s=history] .rw{min-height:48px}
-details[open]>summary .whos{display:none}
+.whos{display:block}details[open]>summary .whos{display:none}
 /* get the app */
 .steps{list-style:none;margin:0;padding:0}.steps li{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;border-top:1px solid var(--line);font-weight:600}.steps li:first-child{border-top:0}.steps li>span:last-child{flex:1;min-width:0}
 /* scan */
@@ -246,18 +246,19 @@ details[open]>summary .whos{display:none}
 
 /* computer screens: rail on the left with the plus on top, two columns, Finish beside the progress */
 @media screen and (min-width:60rem){
-  :root{scroll-padding:7.5rem 0 1rem}
+  :root{scroll-padding:7.5rem 0 1rem;--page:76rem;scrollbar-gutter:stable}
   body.in{padding-left:var(--rail)}
   .in header.top{position:fixed;left:0;top:0;width:var(--rail);z-index:21;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:16px 14px}
   body.sub header.top{display:flex}body.sub #view{padding-top:22px}
   .in header.top .grow{flex:1 1 7rem}.in header.top .nm1{font-size:min(1.2rem,22px)}.in header.top .sync{font-size:min(.82rem,16px)}
-  .in header.top .ib{position:fixed;top:22px}.in header.top{--edge:max(30px,calc((100vw - var(--rail) - 76rem)/2 + 32px))}.in header.top [data-act=find]{right:calc(var(--edge) + 54px)}.in header.top [data-act=theme]{right:calc(var(--edge) + 108px)}.in header.top .ib[data-act=account]{right:var(--edge)}
-  #view{max-width:76rem;padding:22px 32px 48px;gap:18px}
+  .in header.top .ib{position:fixed;top:22px}.in header.top{--edge:max(30px,calc((100vw - var(--rail) - var(--page))/2 + 32px))}.in header.top [data-act=find]{right:calc(var(--edge) + 54px)}.in header.top [data-act=theme]{right:calc(var(--edge) + 108px)}.in header.top .ib[data-act=account]{right:var(--edge)}
+  #view{max-width:var(--page);padding:22px 32px 48px;gap:18px}
   #view .head{padding-right:170px}
   #view[data-s=in]{max-width:28rem;padding-top:4vh}
   .dock,.dock.off{display:block;inset:0 auto 0 0;width:var(--rail);border-top:0;border-right:1px solid var(--line);padding:104px 12px 12px;overflow-y:auto}
   .dock>div{display:grid;gap:4px}.dock .foot{display:none}.dock .tabs,.dock:has(.foot) .tabs{display:grid}
-  .tab{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:48px;padding:8px 14px;font-size:1.0625rem}
+  .tab{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:44px;padding:7px 14px;font-size:1.0625rem;text-align:left}.tab.sep{margin-top:12px}
+  #view:is([data-s=items],[data-s=history],[data-s=report]) .head .back{display:none}
   .cap{order:-1;width:100%;height:50px;margin:0 0 10px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;box-shadow:0 2px 6px var(--glow-soft),0 6px 22px var(--glow)}.cap .i{width:22px;height:22px}.cap span{display:inline}
   .badge{position:static;margin-left:auto;min-width:24px;padding:0 7px;border-radius:12px;font-size:.85rem;line-height:24px}
   #fabm{left:calc(var(--rail) + 14px);right:auto;top:96px;bottom:auto;margin:0}
@@ -266,11 +267,15 @@ details[open]>summary .whos{display:none}
   .ptiles{grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));grid-auto-rows:minmax(150px,auto)}
   .segc{max-width:32rem}.bhero{padding:18px 22px 20px}.bhero .btn{width:auto;justify-self:start;min-width:14rem}
   .btns .btn{flex:0 1 auto}dialog .btns .btn{flex:1 1 auto}#view>.btn{justify-self:start}
-  .search{max-width:28rem}#view[data-s=history]>:not(.head),#view[data-s=""]>:not(.head):not(.ptiles){width:100%;max-width:46rem}
+  .search{max-width:28rem}
+  .pair{max-width:76rem}.pair .rph:first-child{margin-top:0;padding-top:0}
+  #view[data-s=history] details:not(:has(.many)){width:100%;max-width:46rem}.many{columns:21rem;column-gap:0;column-rule:1px solid var(--line)}.many .round{break-after:avoid}.many .rw{break-inside:avoid}
   .prog{position:sticky;top:0;z-index:4;background:var(--paper);padding:8px 0 12px;margin:-8px 0 -4px}
   .fin{display:inline-flex}
   #toast{left:calc(var(--rail) + 32px);right:32px;bottom:24px}
 }
+
+@media screen and (min-width:100rem){:root{--page:104rem}}
 
 /* print. Marks and boxes on the checklist are drawn as SVG (browsers drop background colours when printing); their places are in SHEET in the script. */
 .pg{position:relative;width:210mm;height:296mm;overflow:hidden;break-after:page;font-size:10pt}.pg:last-child{break-after:auto}
@@ -697,12 +702,13 @@ function st(i){return i.star?'<span class="st" role="img" aria-label="Frequently
 function starterBlock(){return '<div class="empty">'+ic('box')+'<h2>Set up your items once</h2><p class="muted">Start with a ready-made '+DEPT[D].toLowerCase()+' list and change it to suit you, or type your own.</p><div class="btns">'+btn('starter','Use the ready-made list','primary')+btn('add','Type my own')+'</div></div>'}
 
 var WIDE=matchMedia('(min-width:60rem)');
-// two columns on a computer, read down the left one first. Split by number of rows, so folding a section never moves another to the other side
+var WIDER=matchMedia('(min-width:100rem)');
+// two columns on a computer and three on a wide screen, read down the left one first. Split by number of rows, so folding a section never moves another to the other side
 function cols(a){ // a: [html, rows]
-  var all=a.reduce(function(m,x){return m+x[1]+1},0),sum=0,cut=0,best=1/0;
-  a.forEach(function(x,k){sum+=x[1]+1;var d=Math.abs(all-2*sum);if(d<best){best=d;cut=k+1}});
-  var h=function(b){return '<div class="col">'+b.map(function(x){return x[0]}).join('')+'</div>'};
-  return '<div class="cols">'+h(a.slice(0,cut))+h(a.slice(cut))+'</div>'}
+  var n=WIDER.matches&&a.length>2?3:2,h=function(from,to){var s=0;for(var k=from;k<to;k++)s+=a[k][1]+1;return s},best=1/0,cut=[0,0];
+  for(var x=Math.min(1,a.length);x<=a.length;x++)for(var y=n===3?x:a.length;y<=a.length;y++){var m=Math.max(h(0,x),h(x,y),h(y,a.length));if(m<best){best=m;cut=[x,y]}}
+  return '<div class="cols">'+[[0,cut[0]],[cut[0],cut[1]],[cut[1],a.length]].slice(0,n).map(function(c){return '<div class="col">'+a.slice(c[0],c[1]).map(function(x){return x[0]}).join('')+'</div>'}).join('')+'</div>'}
+function pair(l,r){return '<div class="cols pair"><div class="col">'+l+'</div><div class="col">'+r+'</div></div>'}
 function deptBar(){return !boss()?'':'<div class="segc depts" role="group" aria-label="Department">'+mine().map(function(d){return '<button type="button" data-act="dept" data-id="'+d+'" aria-pressed="'+(d===D)+'">'+DEPT[d]+'</button>'}).join('')+'</div>'}
 /* Get the app: a real Install button where the browser offers one, otherwise the steps for this phone or computer */
 var ask=null,justIn=false,HAVE='newberry-stocktake-installed',have=false,redo=false;
@@ -745,25 +751,25 @@ var SCREENS={
     var h=head('Count').replace('class="head"','class="head cnt"')+deptBar();
     if(!items().length)return h+starterBlock();
     if(!WHO)h+='<div class="note">'+ic('user')+'<span class="grow">Add your first name, so everyone sees who counted.</span>'+btn('name','Add name','quiet')+'</div>';
-    var ev=events().slice(0,4);
-    return h+'<div class="ptiles">'+lists().map(listTile).join('')+'</div>'+needLine()+
-      '<div class="scs">'+sc('data-act="scan"','camera','Scan sheet','Photo of a filled-in sheet')+sc('data-act="print-pick"','print','Print sheets','To count on paper')+'</div>'+
-      (ev.length?rph('Recent','history')+'<section class="grp">'+ev.map(function(e){return eventRow(e,1)}).join('')+'</section>':'');
+    var ev=events().slice(0,WIDE.matches?9:4),a='<div class="ptiles">'+lists().map(listTile).join('')+'</div>'+needLine()+
+      '<div class="scs">'+sc('data-act="scan"','camera','Scan sheet','Photo of a filled-in sheet')+sc('data-act="print-pick"','print','Print sheets','To count on paper')+'</div>',
+      b=(ev.length?rph('Recent','history')+'<section class="grp">'+ev.map(function(e){return eventRow(e,1)}).join('')+'</section>':'');
+    return h+(WIDE.matches&&b?pair(a,b):a+b);
   },
   overview:function(all){
-    var best=null,h=head('Overview');
+    var best=null,h=head('Overview'),top=h;
     mine().forEach(function(d){lists(ALL[d]).forEach(function(l){var u=due(l),c=countOf(l,ALL[d]);if(u&&c.all&&(!best||u.n<best.u.n))best={d:d,l:l,u:u,c:c}})});
     if(!everything().length)return h+deptBar()+starterBlock();
     if(best){var u=best.u,c=best.c;
-      h+='<section class="bhero"><div class="bh1"><div><h2 class="eyebrow">'+(!best.l.done?'Next count':u.n<0?(u.n===-1?'Day late':'Days late'):u.n?(u.n===1?'Day':'Days')+' to the next count':'Next count')+'</h2><div class="big">'+(!best.l.done?esc(best.l.name):u.n?Math.abs(u.n):'Today')+'</div></div>'+(best.l.done||boss()?'<span class="chipw">'+esc([boss()?DEPT[best.d]:'',best.l.done?best.l.name:''].filter(Boolean).join(', '))+'</span>':'')+'</div><div class="meter"><i style="width:'+c.n/c.all*100+'%"></i></div><p class="ln">'+c.n+' of '+c.all+' counted</p><button class="btn" data-act="need" data-d="'+best.d+'" data-to="list/'+esc(best.l.id)+'">'+(c.n?'Carry on counting':'Start counting')+'</button></section>'}
+      h+='<section class="bhero"><div class="bh1"><div><h2 class="eyebrow">'+(!best.l.done?'Next count':u.n<0?(u.n===-1?'Day late':'Days late'):u.n?(u.n===1?'Day':'Days')+' to the next count':'Next count')+'</h2><div class="big">'+(!best.l.done?esc(best.l.name):u.n?Math.abs(u.n):'Today')+'</div></div>'+(best.l.done||boss()?'<span class="chipw">'+esc([boss()?DEPT[best.d]:'',best.l.done?best.l.name:''].filter(Boolean).join(', '))+'</span>':'')+'</div><div class="meter"><i style="width:'+c.n/c.all*100+'%"></i></div><p class="ln">'+c.n+' of '+c.all+' counted</p><button class="btn" data-act="need" data-d="'+best.d+'" data-to="list/'+esc(best.l.id)+'">'+(c.n===c.all?'Check and finish':c.n?'Carry on counting':'Start counting')+'</button></section>'}
     h+=needLine();
     var dep=!boss()?'':rph('Departments')+'<section class="grp">'+mine().map(function(d){
       var s=ALL[d],late=lists(s).map(function(l){var u=due(l);return u&&u.now&&items(l,s).length?l.name+': '+u.t.charAt(0).toLowerCase()+u.t.slice(1):''}).filter(Boolean),b=items(null,s).filter(short).length;
       return '<button class="rw" data-act="need" data-d="'+d+'" data-to="">'+gi(DEPT[d])+'<span class="nm">'+DEPT[d]+'<small>'+esc(late.join(', ')||'Counts are up to date')+'</small></span>'+(b?'<span class="tag">'+b+' to buy</span>':items(null,s).some(function(i){return i.count!==null})?'<span class="tag ok">Stocked</span>':'<span class="tag">Not counted</span>')+'</button>'}).join('')+'</section>';
     var o=mine().reduce(function(a,d){return a.concat(soon(ALL[d]))},[]).filter(function(i){return !short(i)}).sort(function(a,b){return usage(a).end-usage(b).end}),any=everything().some(usage),b=toBuy().length,ev=mine().reduce(function(a,d){return a.concat(events(ALL[d]).slice(0,1))},[]).sort(function(x,y){return y.at-x.at})[0];
     var run='<div id="soon">'+rph('Runs out soon')+'</div>'+(o.length?'<section class="grp">'+o.slice(0,all?o.length:6).map(function(i){var u=usage(i);return '<button class="rw" data-act="item" data-id="'+esc(i.id)+'"><span class="nm">'+esc(i.name)+'<small>'+i.count+' left, uses '+pace(u)+'</small></span><span class="tag'+(u.end<Date.now()+3*DAY?' bad':'')+'">'+cap1(outOn(u))+'</span></button>'}).join('')+(o.length>6&&!all?'<button class="btn quiet" data-go="overview/soon">Show all '+o.length+'</button>':'')+'</section>':'<p class="muted">'+(any?'Nothing runs out in the next two weeks.':'After two counts at least 5 days apart, the app works out what is used and when it runs out.')+'</p>');
-    h+=dep?cols([[dep,1],[run,1]]):run;
-    return h+'<div class="scs">'+sc('data-go="shop"','cart','Shopping list',b?b+' to buy':everything().some(function(i){return i.count!==null})?'Nothing to buy':'Fills in as you count')+sc('data-go="report"','chart','Stock report','Send or print')+sc('data-go="history"','clock','History',ev?'Last count '+dayLow(ev.at):'No counts yet')+sc('data-go="items"','box','Items',plural(everything().length,'item'))+'</div>';
+    var go='<div class="scs">'+sc('data-go="shop"','cart','Shopping list',b?b+' to buy':everything().some(function(i){return i.count!==null})?'Nothing to buy':'Fills in as you count')+sc('data-go="report"','chart','Stock report','Send or print')+sc('data-go="history"','clock','History',ev?'Last count '+dayLow(ev.at):'No counts yet')+sc('data-go="items"','box','Items',plural(everything().length,'item'))+'</div>';
+    return WIDE.matches?top+pair(h.slice(top.length)+dep,run):h+dep+run+go;
   },
   history:function(){
     var ev=events().slice(0,300),days=new Map(),h=head('History',lastTab)+deptBar();
@@ -771,7 +777,7 @@ var SCREENS={
     ev.forEach(function(e){var k=dayOf(e.at);if(!days.has(k))days.set(k,[]);days.get(k).push(e)});
     var n=0;return h+Array.from(days).map(function(g){
       var who=Array.from(new Set(g[1].map(function(e){return e.who}).filter(Boolean))).join(', '),key='history|'+g[0];if(closed[key]===undefined)closed[key]=n>0;n++;
-      return '<details class="grp" data-key="'+esc(key)+'"'+(closed[key]?'':' open')+'><summary class="gh"><span class="gi">'+ic('cal')+'</span><span class="gt">'+esc(g[0])+(who?'<small class="muted whos" style="font:400 .85rem/1.3 var(--body)">'+esc(who)+'</small>':'')+'</span><span class="chev">'+ic('chev')+'</span><span class="n">'+g[1].length+'</span></summary>'+rounds(g[1]).map(function(r){return roundHead(r)+r.map(function(e){return eventRow(e)}).join('')}).join('')+'</details>'}).join('');
+      return '<details class="grp" data-key="'+esc(key)+'"'+(closed[key]?'':' open')+'><summary class="gh"><span class="gi">'+ic('cal')+'</span><span class="gt">'+esc(g[0])+(who?'<small class="muted whos" style="font:400 .85rem/1.3 var(--body)">'+esc(who)+'</small>':'')+'</span><span class="chev">'+ic('chev')+'</span><span class="n">'+g[1].length+'</span></summary><div class="rds'+(g[1].length>8?' many':'')+'">'+rounds(g[1]).map(function(r){return roundHead(r)+r.map(function(e){return eventRow(e)}).join('')}).join('')+'</div></details>'}).join('');
   },
   report:function(){
     var bs=blocks();
@@ -784,8 +790,8 @@ var SCREENS={
     return head('More')+cols([
       g('Stock',[moreRow('data-go="items"','box','Items',plural(n,'item')+', sections and minimums'),moreRow('data-act="list-edit"','list','New checklist','For example Term start'),moreRow('data-go="history"','clock','History','Every count, with the name')]),
       g('Share and print',[moreRow('data-go="report"','chart','Stock report','Message, picture, spreadsheet or print','sky'),moreRow('data-act="print-pick"','print','Print sheets','Count on paper, then scan','sky')]),
-      g('This phone',[moreRow('data-act="name"','user','Your name',WHO||'Not set yet','plum'),moreRow('data-act="remind"','bell','Reminders',r?'On at '+r:'When a count is due','plum'),
-        '<div class="rw" style="padding:12px 16px"><span class="nm" id="lk">Look</span><div class="segc" role="group" aria-labelledby="lk" style="flex:1 1 13rem">'+[['auto','Phone'],['light','Light'],['dark','Dark']].map(function(x){return '<button data-act="look" data-id="'+x[0]+'" aria-pressed="'+(look()===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>']),
+      g(WIDE.matches?'This computer':'This phone',[moreRow('data-act="name"','user','Your name',WHO||'Not set yet','plum'),moreRow('data-act="remind"','bell','Reminders',r?'On at '+r:'When a count is due','plum'),
+        '<div class="rw" style="padding:12px 16px"><span class="nm" id="lk">Look</span><div class="segc" role="group" aria-labelledby="lk" style="flex:1 1 13rem">'+[['auto',WIDE.matches?'Auto':'Phone'],['light','Light'],['dark','Dark']].map(function(x){return '<button data-act="look" data-id="'+x[0]+'" aria-pressed="'+(look()===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>']),
       g('Login',(installed()?[]:[moreRow('data-go="install"','down','Get the app','Put it on this phone or computer')]).concat([moreRow('data-act="app-link"','share','Send app link','')],boss()?[moreRow('data-act="pin-change"','lock','Change a PIN','For a department or yourself')]:[],[moreRow('data-act="logout"','logout','Log out',boss()?'Manager':DEPT[D],'red')]))]);
   },
   list:function(id){
@@ -890,10 +896,10 @@ function foldDone(l){groups(items(l)).forEach(function(g){if(g[1].every(function
 function renderDock(){
   var r=route()[0],l=r==='list'&&get(route()[1]);
   // on a phone Finish takes the place of the tabs while counting; on a computer the menu always stays
-  var foot=l&&items(l).length,n=toBuy().length,at={list:'',pick:'',scan:'',items:lastTab,history:lastTab,report:lastTab}[r],here=at===undefined?r:at;
+  var foot=l&&items(l).length,n=toBuy().length,W=WIDE.matches,at=(W?{list:'',pick:''}:{list:'',pick:'',scan:'',items:lastTab,history:lastTab,report:lastTab})[r],here=at===undefined?r:at;
   dock.hidden=false;dock.classList.toggle('off',!foot&&['pick','scan','list'].includes(r));
-  var tab=function(t){return '<button class="tab" data-go="'+t[0]+'"'+(t[0]===here?' aria-current="page"':'')+'>'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='shop'&&n?'<span class="badge" aria-label="'+n+' to buy">'+n+'</span>':'')+'</button>'};
-  dock.innerHTML=(foot?'<div class="foot">'+btn('finish','Finish','',null,l.id)+'</div>':'')+'<div class="tabs">'+tab(['','grid','Count'])+tab(['overview','home','Overview'])+'<button class="cap" data-act="plus" aria-label="Add or start" aria-expanded="false" aria-controls="fabm">'+ic('plus')+'<span aria-hidden="true">Add</span></button>'+tab(['shop','cart','Shop'])+tab(['more','more','More'])+'</div>';
+  var tab=function(t){return '<button class="tab'+(t[4]?' sep':'')+'" data-'+(t[3]?'act':'go')+'="'+t[0]+'"'+(t[0]===here?' aria-current="page"':'')+'>'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='shop'&&n?'<span class="badge" aria-label="'+n+' to buy">'+n+'</span>':'')+'</button>'};
+  dock.innerHTML=(foot?'<div class="foot">'+btn('finish','Finish','',null,l.id)+'</div>':'')+'<div class="tabs">'+tab(['','grid','Count'])+tab(['overview','home','Overview'])+'<button class="cap" data-act="plus" aria-label="Add or start" aria-expanded="false" aria-controls="fabm">'+ic('plus')+'<span aria-hidden="true">Add</span></button>'+tab(['shop','cart','Shop'])+(W?tab(['items','box','Items'])+tab(['scan','camera','Scan sheet',1,1])+tab(['print-pick','print','Print sheets',1])+tab(['report','chart','Stock report'])+tab(['history','clock','History'])+tab(['more','more','More',0,1]):tab(['more','more','More']))+'</div>';
 }
 function render(){
   var r=route(),old=document.activeElement,was=old&&view.contains(old)&&old.dataset.act?old.dataset:null;
@@ -1101,7 +1107,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('fabm').
 document.addEventListener('keydown',function(e){ // "/" jumps to the item search
   if(e.key!=='/'||!ME||dlg.open||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return;
   e.preventDefault();if(route()[0]!=='items'){history.pushState(null,'','#/items');render()}$('search')&&$('search').focus()});
-WIDE.addEventListener('change',function(){refresh()});
+WIDE.addEventListener('change',function(){refresh()});WIDER.addEventListener('change',function(){refresh()});
 
 function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(msg)},function(){toast('Could not copy on this phone')})}
 function send(data,text,msg){if(navigator.share)navigator.share(data).catch(function(e){if(e.name!=='AbortError')copy(text,msg)});else copy(text,msg)}
