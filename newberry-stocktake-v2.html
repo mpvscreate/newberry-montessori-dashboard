@@ -199,6 +199,8 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:.95rem}
 .chips .i{width:1.125rem;height:1.125rem;display:none}
 .chips label:has(:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.chips label:has(:checked) .i{display:block}
 .chips label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+/* reminders: the fields show when their choice is on */
+.remp{display:grid;gap:10px;padding:14px;border-radius:18px;background:var(--wash)}.remf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:12px}.remp:not(:has(input:checked)) .remf{display:none}.remf input{min-width:0;-webkit-appearance:none;appearance:none}@media (max-width:36rem){.remf label:has([type=date]){grid-column:1/-1}}
 fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 6px;font-weight:600;font-size:.95rem}
 dialog{width:100%;max-width:35rem;max-height:92dvh;margin:auto auto 0;border:0;border-radius:28px 28px 0 0;background:var(--sheet);color:inherit;padding:10px var(--r) calc(20px + var(--b)) var(--l);overflow:auto;overscroll-behavior:contain}
 dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(26px);opacity:0}}
@@ -628,28 +630,54 @@ function svgPicture(svg){return new Promise(function(ok,no){
 
 /* ---------- Reminders on this phone. The server sends them, so they arrive while the app is closed. ---------- */
 var REM='newberry-stocktake-v3-'+ORG+'-remind';
+// due: the time for "when a count is due"; plan: {d: first day, t: time, r: once, week or month}. Older versions kept only the time, under REM
 function remindAt(){try{return localStorage.getItem(REM)||''}catch(e){return ''}}
+function planOf(){try{var p=JSON.parse(localStorage.getItem(REM+'-plan'));return p&&/^\d{4}-\d\d-\d\d$/.test(p.d)?p:null}catch(e){return null}}
+function remindKeep(t,p){try{if(t)localStorage.setItem(REM,t);else localStorage.removeItem(REM);if(p)localStorage.setItem(REM+'-plan',JSON.stringify(p));else localStorage.removeItem(REM+'-plan')}catch(e){}}
+// the next time a chosen reminder comes, or null when it was once and has passed. A monthly one on the 31st comes on the last day of a shorter month
+function planNext(p){
+  if(!p)return null;
+  var a=p.d.split('-').map(Number),h=p.t.split(':').map(Number),now=new Date(),d=new Date(a[0],a[1]-1,a[2],h[0],h[1]);
+  if(p.r==='once')return d>now?d:null;
+  for(var k=1;d<=now;k++)d=p.r==='week'?new Date(a[0],a[1]-1,a[2]+7*k,h[0],h[1]):new Date(a[0],a[1]-1+k,Math.min(a[2],new Date(a[0],a[1]+k,0).getDate()),h[0],h[1]);
+  return d}
+function dayTime(d){return d.toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short'})+' at '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function remindLine(){var t=remindAt(),n=planNext(planOf());return [t?'When due, at '+t:'',n?dayTime(n):''].filter(Boolean).join('. ')}
+function isoDay(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function remindSay(t,more){var e=$('rem');if(e)e.innerHTML='<p>'+esc(t)+'</p>'+(more||'')}
 async function remindSheet(){
-  sheet('Reminders','<p class="muted">A message on this phone in the morning when a count is due or late. Monday to Friday, not on public holidays.</p><div id="rem" class="stack" role="status"><p>Checking this phone</p></div>');
+  var place=WIDE.matches?'computer':'phone';
+  sheet('Reminders','<p class="muted">A message on this '+place+', also when the app is closed.</p><div id="rem" class="stack" role="status"><p>Checking this '+place+'</p></div>');
   if(!('PushManager' in window)||!('Notification' in window))return remindSay(/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone?'Add the app to your Home Screen first, then open it from there and come back here.':'This browser cannot show reminders.');
-  if(Notification.permission==='denied')return remindSay('Notifications are blocked for this app. Allow them in the phone settings, then come back here.');
+  if(Notification.permission==='denied')return remindSay('Notifications are blocked for this app. Allow them in the '+place+' settings, then come back here.');
   try{var k=await rpc('stocktake_push_key',{p_token:ME.token});if(k.error||!k.key)throw new Error('off');remindSheet.key=k.key}
-  catch(e){return remindSay(e.message==='offline'?NET:'Phone reminders are not switched on yet. Until then, what is due shows on the Count screen and on the app icon.')}
-  var on=remindAt(),o='';for(var h=6;h<17;h++)['00','30'].forEach(function(m){var t=('0'+h).slice(-2)+':'+m;o+='<option'+(t===(on||'08:00')?' selected':'')+'>'+t+'</option>'});
-  remindSay(on?'Reminders are on at '+on+'.':'Reminders are off.','<label class="f">Time<select id="rem-t">'+o+'</select></label>'+btn('remind-on',on?'Change the time':'Turn on','primary','bell')+(on?btn('remind-off','Turn off','quiet danger'):''))}
+  catch(e){return remindSay(e.message==='offline'?NET:'Reminders are not switched on yet. Until then, what is due shows on the Count screen and on the app icon.')}
+  var on=remindAt(),p=planOf(),live=planNext(p),line=remindLine(),v=live?p:{d:isoDay(new Date(Date.now()+DAY)),t:'08:00',r:'once'};
+  var times=function(id,from,to,step,sel){var o='';for(var m=from;m<=to;m+=step){var x=('0'+(m/60|0)).slice(-2)+':'+('0'+m%60).slice(-2);o+='<option'+(x===sel?' selected':'')+'>'+x+'</option>'}return '<label class="f">Time<select id="'+id+'">'+o+'</select></label>'};
+  var part=function(id,label,is,note,body){return '<section class="remp"><div class="chips"><label><input type="checkbox" id="'+id+'"'+(is?' checked':'')+'>'+ic('check')+label+'</label></div><p class="muted">'+note+'</p><div class="remf">'+body+'</div></section>'};
+  remindSay(line?'Reminders are on. '+line+'.':'Reminders are off. Choose one or both.',
+    part('rem-due','When a count is due',on||!live,'Only on days a count is due or late. Monday to Friday, not on public holidays.',times('rem-t',360,990,30,on||'08:00'))+
+    part('rem-plan','On a date I choose',!!live,'Comes on that day, weekends too.','<label class="f">Date<input type="date" id="rem-d" required value="'+v.d+'"></label>'+times('rem-pt',300,1260,15,v.t)+
+      '<label class="f">Repeat<select id="rem-r">'+[['once','Only once'],['week','Every week'],['month','Every month']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===v.r?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>')+
+    '<p class="low" id="rem-m" role="alert"></p>'+btn('remind-on',line?'Save':'Turn on','primary','bell')+(line?btn('remind-off','Turn off','quiet danger'):''))}
 async function remindSet(on){
-  var t=on&&$('rem-t').value;remindSay(on?'Turning on. This can take a few seconds.':'Turning off');
+  var t='',p=null,m=$('rem-m');
+  if(on){
+    t=$('rem-due').checked?$('rem-t').value:'';p=$('rem-plan').checked?{d:$('rem-d').value,t:$('rem-pt').value,r:$('rem-r').value}:null;
+    if(!t&&!p){m.textContent='Choose at least one reminder.';return}
+    if(p&&!p.d){m.textContent='Choose a date.';$('rem-d').focus();return}
+    if(p&&!planNext(p)){m.textContent='That time has passed. Choose a later date or time.';$('rem-d').focus();return}
+  }
+  remindSay(on?'Turning on. This can take a few seconds.':'Turning off');
   try{
     var g=await navigator.serviceWorker.getRegistration();if(!g)return remindSay('Reminders only work in the published app.');
     var s=await g.pushManager.getSubscription();
     if(on){
       if(await Notification.requestPermission()!=='granted')return remindSay('Notifications were not allowed, so reminders stay off.');
       if(!s)s=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:remindSheet.key});
-      var r=await rpc('stocktake_push_save',{p_token:ME.token,p_sub:s.toJSON(),p_time:t});if(r.error)throw new Error(r.error);
+      var r=await rpc('stocktake_remind_save',{p_token:ME.token,p_sub:s.toJSON(),p_time:t||null,p_date:p&&p.d,p_at:p&&p.t,p_repeat:p&&p.r});if(r.error)throw new Error(r.error);
     }else if(s){await rpc('stocktake_push_drop',{p_token:ME.token,p_endpoint:s.endpoint});await s.unsubscribe()}
-    try{if(on)localStorage.setItem(REM,t);else localStorage.removeItem(REM)}catch(e){}
-    closeSheet();render();toast(on?'Reminders are on at '+t:'Reminders are off')
+    remindKeep(t,p);closeSheet();render();toast(on?'Reminders are on. '+remindLine():'Reminders are off')
   }catch(e){remindSay(why(e))}}
 
 /* ---------- Look: follows the phone, or always light or dark ---------- */
@@ -786,11 +814,11 @@ var SCREENS={
       (bs.length?cols(bs.map(function(b){return ['<section class="grp"><div class="gh" style="cursor:default"><h2 class="gt">'+esc(b.h)+'</h2></div>'+b.rows.map(function(r){return '<div class="rw" style="padding-left:16px"><span class="nm">'+esc(r[0])+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</span><span class="buy">'+esc(r[1])+'</span></div>'}).join('')+'</section>',b.rows.length]})):'<p class="muted empty">Add items first, then the report fills itself.</p>');
   },
   more:function(){
-    var g=function(t,a){return ['<div class="stack" style="gap:8px"><h2 class="eyebrow">'+t+'</h2><section class="grp">'+a.join('')+'</section></div>',a.length+1]},n=everything().length,r=remindAt();
+    var g=function(t,a){return ['<div class="stack" style="gap:8px"><h2 class="eyebrow">'+t+'</h2><section class="grp">'+a.join('')+'</section></div>',a.length+1]},n=everything().length,r=remindLine();
     return head('More')+cols([
       g('Stock',[moreRow('data-go="items"','box','Items',plural(n,'item')+', sections and minimums'),moreRow('data-act="list-edit"','list','New checklist','For example Term start'),moreRow('data-go="history"','clock','History','Every count, with the name')]),
       g('Share and print',[moreRow('data-go="report"','chart','Stock report','Message, picture, spreadsheet or print','sky'),moreRow('data-act="print-pick"','print','Print sheets','Count on paper, then scan','sky')]),
-      g(WIDE.matches?'This computer':'This phone',[moreRow('data-act="name"','user','Your name',WHO||'Not set yet','plum'),moreRow('data-act="remind"','bell','Reminders',r?'On at '+r:'When a count is due','plum'),
+      g(WIDE.matches?'This computer':'This phone',[moreRow('data-act="name"','user','Your name',WHO||'Not set yet','plum'),moreRow('data-act="remind"','bell','Reminders',r||'Off','plum'),
         '<div class="rw" style="padding:12px 16px"><span class="nm" id="lk">Look</span><div class="segc" role="group" aria-labelledby="lk" style="flex:1 1 13rem">'+[['auto',WIDE.matches?'Auto':'Phone'],['light','Light'],['dark','Dark']].map(function(x){return '<button data-act="look" data-id="'+x[0]+'" aria-pressed="'+(look()===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>']),
       g('Login',(installed()?[]:[moreRow('data-go="install"','down','Get the app','Put it on this phone or computer')]).concat([moreRow('data-act="app-link"','share','Send app link','')],boss()?[moreRow('data-act="pin-change"','lock','Change a PIN','For a department or yourself')]:[],[moreRow('data-act="logout"','logout','Log out',boss()?'Manager':DEPT[D],'red')]))]);
   },
@@ -1413,7 +1441,8 @@ async function syncNow(){
 /* ---------- Logins ---------- */
 function setLogin(l){ME=l;repAll=true;scan=null;closed={};query='';try{if(l)localStorage.setItem(LOGIN,JSON.stringify(l));else localStorage.removeItem(LOGIN)}catch(e){}openLists()}
 // the PIN was changed: the list stays on the phone, unseen, so nothing unsent is lost when the team logs in again
-function loggedOut(){save();setLogin(null);closeSheet();go('');toast('The PIN was changed. Log in again.')}
+function loggedOut(){save();setLogin(null);remindKeep(); // the server stops them too
+  closeSheet();go('');toast('The PIN was changed. Log in again.')}
 var NET='No connection. Try again when you are online.',ODD='That did not work. Try again in a moment.';
 function why(e){return e.message==='offline'?NET:ODD}
 function loginSheet(d){
@@ -1469,7 +1498,7 @@ async function logout(force){
     if(unsent()){
       sheet('Some counts are not sent yet','<p class="muted">Logging out now deletes them from this phone. Wait for a connection to keep them.</p><div class="btns">'+btn('close','Stay logged in','primary')+btn('logout-now','Log out anyway','quiet danger')+'</div>');return}}
   var had=mine();rpc('stocktake_logout',{p_token:me.token}).catch(function(){});
-  setLogin(null);setWho('');try{localStorage.removeItem(REM)}catch(e){}had.forEach(function(d){localStorage.removeItem(keyOf(d))});go('');toast('Logged out')}
+  setLogin(null);setWho('');remindKeep();had.forEach(function(d){localStorage.removeItem(keyOf(d))});go('');toast('Logged out')}
 // the app open in two tabs: take over what the other one saved, and follow its login
 addEventListener('storage',function(e){
   if(e.key===null||e.key===LOGIN){location.reload();return}

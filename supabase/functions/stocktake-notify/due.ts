@@ -14,6 +14,16 @@ export function holiday(d: string): boolean {
 }
 export const workDay = (d: string) => ![0, 6].includes(new Date(d + "T12:00:00Z").getUTCDay()) && !holiday(d);
 
+// is a reminder somebody planned for this day? A monthly one on the 31st comes on the last day of a shorter month
+export function planned(date: string | null, repeat: string, today: string): boolean {
+  if (!date || today < date) return false;
+  if (today === date) return true;
+  if (repeat === "week") return Math.round((Date.parse(today) - Date.parse(date)) / DAY) % 7 === 0;
+  if (repeat !== "month") return false;
+  const last = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate();
+  return +today.slice(8) === Math.min(+date.slice(8), last);
+}
+
 // days until the next count: below 0 is late, null is never due
 export function dueIn(l: any, today: string): number | null {
   if (!["day", "week", "month", "quarter", "year"].includes(l.every)) return null;
