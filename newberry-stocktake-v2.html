@@ -210,9 +210,14 @@ dialog::backdrop{background:var(--scrim)}
 .menu .btn{justify-content:flex-start;width:100%}
 .step2{display:flex;align-items:center;gap:10px}
 html{overscroll-behavior-y:contain}
-#ptr{position:fixed;z-index:25;left:50%;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--sheet);border:1.5px solid var(--line);box-shadow:var(--shadow);font-weight:600;white-space:nowrap;opacity:0;visibility:hidden;transform:translate(-50%,-70px);pointer-events:none;transition:transform .2s,opacity .2s,visibility .2s}
-#ptr.on{visibility:visible;opacity:1}#ptr.pull{transition:none}#ptr .i{color:var(--accent);transform:rotate(calc(var(--p,0)*270deg))}#ptr.ready .i{color:var(--green)}
-#ptr.spin{transform:translate(-50%,0)}#ptr.spin .i{animation:ptr 1s linear infinite}@keyframes ptr{to{transform:rotate(360deg)}}
+#ptr{position:fixed;z-index:25;left:50%;top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:var(--sheet);border:1.5px solid var(--line);box-shadow:var(--shadow);font-weight:600;font-size:min(1.0625rem,8.8vw);white-space:nowrap;opacity:0;visibility:hidden;transform:translate(-50%,-70px);pointer-events:none;transition:transform .2s,opacity .2s,visibility .2s}
+#ptr.on{visibility:visible;opacity:1}#ptr.pull{transition:none}/* pulling slides the wrench onto the nut, letting go tightens it: a sixth of a turn, off, back and on again */
+.wrn{width:50px;height:36px;margin-right:-6px;flex:none;overflow:visible;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.wrn .w{fill:var(--accent-soft);stroke:var(--accent);transform:rotate(-30deg) translateX(calc((1 - var(--p,1))*13px))}.wrn .n{stroke:var(--ink);transform:rotate(-30deg)}
+#ptr.ready .n,#ptr.spin .n{stroke:var(--green);fill:var(--green-soft)}
+#ptr.spin{transform:translate(-50%,0)}#ptr.spin .w{animation:wr .9s ease-in-out infinite}#ptr.spin .n{animation:nt .9s ease-in-out infinite}
+@keyframes wr{0%{transform:rotate(-30deg) translateX(0)}50%{transform:rotate(30deg) translateX(0)}64%{transform:rotate(30deg) translateX(13px)}84%{transform:rotate(-30deg) translateX(13px)}100%{transform:rotate(-30deg) translateX(0)}}
+@keyframes nt{0%{transform:rotate(-30deg)}50%,100%{transform:rotate(30deg)}}
 #toast{position:fixed;z-index:30;left:var(--l);right:var(--r);bottom:calc(6.8rem + var(--b));max-width:30rem;margin:0 auto;background:var(--ink);color:var(--paper);border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:50px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.3)}
 #toast span{flex:1;padding:6px 0}#toast button{min-height:44px;min-width:44px;border:0;background:none;color:inherit;text-decoration:underline;font-weight:700;padding:0 10px}
 
@@ -1467,9 +1472,9 @@ addEventListener('storage',function(e){
   if(hit)refresh()});
 /* ---------- Pull down to refresh: the latest counts, and the newest app ---------- */
 var ptr=document.createElement('div'),pulling=false,mySrc=[document.currentScript,document.querySelector('style')].map(function(e){return e.textContent});
-ptr.id='ptr';ptr.setAttribute('aria-hidden','true');ptr.innerHTML=ic('again')+'<span></span>';document.body.appendChild(ptr);
+ptr.id='ptr';ptr.setAttribute('aria-hidden','true');ptr.innerHTML='<svg class="wrn" viewBox="0 0 70 50"><g transform="translate(15 25)"><g class="n"><path d="M8.100 0L4.050 7H-4.050L-8.100 0L-4.050-7H4.050z"/><circle r="3.200"/></g><path class="w" d="M-5.500-8H4.600L9.200 0L4.600 8H-5.500L-3.500 13C2.500 14.600 8.500 13.200 11.500 9C13.300 6.400 14 3 17.500 3H38A3 3 0 0 0 38-3H17.500C14-3 13.300-6.400 11.500-9C8.500-13.200 2.500-14.600-3.500-13z"/></g></svg><span></span>';document.body.appendChild(ptr);
 function ptrSay(t){ptr.lastChild.textContent=t}
-function ptrHide(){ptr.className='';ptr.style.transform=''}
+function ptrHide(){ptr.className='';ptr.style.transform='';ptr.style.removeProperty('--p')}
 function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
 async function newer(){ // is the published page different from the one that is running?
   try{var a=await fetch(location.pathname,{cache:'no-store'});if(!a.ok)return false;var t=(await a.text()).replace(/\r\n?/g,'\n');
@@ -1477,7 +1482,7 @@ async function newer(){ // is the published page different from the one that is 
 async function pullRefresh(){
   pulling=true;ptr.className='on spin';ptr.style.transform='';ptrSay('Refreshing');
   var sync=(async function(){while(syncing)await wait(100);await syncNow()})(),late=false,isNew=false;
-  await Promise.all([wait(700),Promise.race([Promise.all([sync,newer().then(function(n){isNew=n})]),wait(12000).then(function(){late=true})])]);
+  await Promise.all([wait(900),Promise.race([Promise.all([sync,newer().then(function(n){isNew=n})]),wait(12000).then(function(){late=true})])]);
   pulling=false;ptrHide();
   if(isNew&&!busy()&&!adding&&!(ME&&unsent())){try{sessionStorage.setItem('newberry-stocktake-new','1')}catch(e){}location.reload();return} // everything is saved, so nothing is lost
   if(undoFn&&!$('toast').hidden)return; // Undo stays in reach
