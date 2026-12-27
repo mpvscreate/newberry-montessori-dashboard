@@ -789,7 +789,9 @@ header.top .sync,.sync{font-size:.8rem!important}
 #lbx .lb-ui{display:contents}
 #lbx .lb-cfs{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 76px);height:min(62vh,calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 300px));min-height:240px;perspective:900px;touch-action:none}#lbx .lb-cfs[hidden]{display:none}
 #lbx .lb-cf-s{position:absolute;left:50%;bottom:var(--sb,10px);transform-origin:50% 100%;width:var(--w,270px);height:var(--h,200px);margin-left:calc(var(--w,270px) / -2);border-radius:10px;overflow:hidden;background:#1b1610;box-shadow:0 12px 30px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.3,.7,.3,1),filter .45s,opacity .45s,bottom .45s cubic-bezier(.3,.7,.3,1);cursor:pointer;color:#fff;display:grid;place-items:center}
-#lbx .lb-cf-s.on{overflow:visible;cursor:default}#lbx .lb-cf-s.on img{border-radius:10px}
+#lbx .lb-cf-s.on{overflow:visible;cursor:default}
+#lbx .lb-cf-s{-webkit-box-reflect:below 10px linear-gradient(transparent 60%,rgba(0,0,0,.28))}
+#lbx .lb-cf-s.zm{-webkit-box-reflect:none}#lbx .lb-cf-s.on img{border-radius:10px}
 #lbx .lb-cf-s img{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover}
 #lbx .lb-cf-s .mmiss{display:grid;place-items:center;gap:6px;font-size:.85rem}
 #lbx .lb-cf-shelf{position:absolute;left:0;right:0;bottom:calc(var(--sb,10px) - 10px);transition:bottom .45s cubic-bezier(.3,.7,.3,1);height:10px;background:#3a2f22}
@@ -3048,7 +3050,7 @@ const cfShelf=()=>{const c=slides.get(i),h=c?parseFloat(c.style.getPropertyValue
   function gest(img){
     let sc=1,tx=0,ty=0,d0=0,sc0=1,sx=0,sy=0,lx=0,ly=0,t0=0,moved=0,multi=false,lastTap=0;const Pm=new Map();
     const lim=()=>{const mx=(sc-1)*img.clientWidth/2,my=(sc-1)*img.clientHeight/2;tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))};
-    const ap=()=>{lim();img.style.transform=sc===1&&!tx&&!ty?"":"translate("+tx+"px,"+ty+"px) scale("+sc+")"};
+    const ap=()=>{lim();img.style.transform=sc===1&&!tx&&!ty?"":"translate("+tx+"px,"+ty+"px) scale("+sc+")";img.parentElement?.classList.toggle("zm",!!img.style.transform)};
     const anim=()=>{img.style.transition="transform .2s";setTimeout(()=>img.style.transition="",230)};
     const rst=()=>{sc=1;tx=ty=0;anim();ap()};img._rst=()=>{if(sc!==1||tx||ty){sc=1;tx=ty=0;ap()}};
     img.addEventListener("pointerdown",e=>{try{img.setPointerCapture(e.pointerId)}catch{}Pm.set(e.pointerId,{x:e.clientX,y:e.clientY});if(Pm.size===2){multi=true;const[a,b]=[...Pm.values()];d0=Math.hypot(a.x-b.x,a.y-b.y)||1;sc0=sc}else{sx=lx=e.clientX;sy=ly=e.clientY;moved=0;t0=Date.now()}});
