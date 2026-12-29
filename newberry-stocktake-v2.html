@@ -369,7 +369,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function int(v){v=String(v==null?'':v).replace(/\D/g,'').slice(0,5);return v===''?null:+v}
 function plural(n,w){return n+' '+w+(n===1?'':'s')}
-function fmt(ms,y){return new Date(ms).toLocaleDateString('en-ZA',y?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'short'})}
+// made once and kept: making one for every row is what takes the time on a phone
+var DF=function(o){return new Intl.DateTimeFormat('en-ZA',o)},DLONG=DF({day:'numeric',month:'long',year:'numeric'}),DSHORT=DF({day:'numeric',month:'short'}),DWEEK=DF({weekday:'short',day:'numeric',month:'short'}),DTIME=DF({hour:'2-digit',minute:'2-digit'}),ABC=new Intl.Collator().compare,ABC1=new Intl.Collator(undefined,{numeric:true}).compare;
+function fmt(ms,y){return (y?DLONG:DSHORT).format(new Date(ms))}
 
 /* ---------- Data ----------
    item: name, group, min, lists[ids], count (last count), at (when counted), bought (when ticked off)
@@ -418,9 +420,9 @@ function pace(u){var w=u.day*7,m=u.day*30;return w>=1?'about '+Math.round(w)+' a
 function outOn(u){return u.end<Date.now()+DAY?'about now':'around '+fmt(u.end)}
 function runsOut(i){var u=usage(i);return u&&i.count>0&&u.end<Date.now()+14*DAY?u:null}
 function soon(s){return items(null,s).filter(runsOut).sort(function(a,b){return usage(a).end-usage(b).end})}
-function dayOf(t){var a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);var n=Math.round((b-a)/DAY);return n<=0?'Today':n===1?'Yesterday':new Date(t).toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short'})}
+function dayOf(t){var a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);var n=Math.round((b-a)/DAY);return n<=0?'Today':n===1?'Yesterday':DWEEK.format(new Date(t))}
 function dayLow(t){return dayOf(t).replace(/^(Today|Yesterday)$/,function(x){return x.toLowerCase()})}
-function clock(t){return new Date(t).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'})}
+function clock(t){return DTIME.format(new Date(t))}
 function events(s){var a=[];(s||S).recs.forEach(function(r){if(!r.deleted)live(r).forEach(function(e){a.push({r:r,at:e[0],n:e[1],who:e[2],b:e[3]})})});return a.sort(function(x,y){return y.at-x.at||(x.r.kind==='list'?-1:1)})}
 function rounds(a){ // the same person, with no break longer than half an hour
   var o=[];a.forEach(function(e){var r=o[o.length-1];if(r&&r[0].who===e.who&&r[r.length-1].at-e.at<18e5)r.push(e);else o.push([e])});return o}
@@ -448,8 +450,8 @@ openLists();
 function save(){try{mine().forEach(function(d){localStorage.setItem(keyOf(d),JSON.stringify(ALL[d]))})}catch(e){toast('This phone could not save. Free up some space.')}}
 // items may come from any department (the manager's shopping list); a checklist only from the one on screen, as they share ids like "monthly"
 function get(id){var f=function(r){return r.id===id&&!r.deleted},r=S.recs.find(f);if(!r)mine().forEach(function(d){r=r||ALL[d].recs.find(function(x){return x.kind==='item'&&f(x)})});return r}
-function byName(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})}
-function items(l,s){return (s||S).recs.filter(function(r){return r.kind==='item'&&!r.deleted&&(!l||r.lists.includes(l.id))}).sort(function(a,b){return a.group.localeCompare(b.group)||b.star-a.star||byName(a,b)})}
+function byName(a,b){return ABC1(a.name,b.name)}
+function items(l,s){return (s||S).recs.filter(function(r){return r.kind==='item'&&!r.deleted&&(!l||r.lists.includes(l.id))}).sort(function(a,b){return ABC(a.group,b.group)||b.star-a.star||byName(a,b)})}
 function lists(s){return (s||S).recs.filter(function(r){return r.kind==='list'&&!r.deleted}).sort(function(a,b){return a.ord-b.ord||byName(a,b)})}
 function groups(arr){var m=new Map();arr.forEach(function(i){if(!m.has(i.group))m.set(i.group,[]);m.get(i.group).push(i)});return Array.from(m)}
 // newer than any copy already seen, even if another phone's clock runs fast
@@ -1421,7 +1423,7 @@ async function syncNow(){
   if(!ME)return;if(syncing){scheduleSync();return}
   syncing=true;clearTimeout(syncT);var me=ME,hit=false;if(syncAs[0]!=='ok'||unsent())status('Syncing',syncAs[0]==='off'?'off':'','Syncing');
   try{
-    for(var d of mine()){
+    await Promise.all(mine().map(async function(d){ // the manager's departments at the same time
       var s=ALL[d],out=s.recs.filter(function(r){return r.dirty});
       for(var i=0;i<out.length;i+=200){
         var part=out.slice(i,i+200).map(function(r){return[r,r.edited]});
@@ -1432,7 +1434,8 @@ async function syncNow(){
       var res=await rpc('stocktake_dept_pull',{p_token:me.token,p_dept:d,p_since:s.since?new Date(Date.parse(s.since)-6e4).toISOString():null});
       if(ME!==me)return;if(res.error)return loggedOut();
       if(res.items.map(function(m){return merge(m,s)}).some(Boolean))hit=true;s.since=res.now;save();
-    }
+    }));
+    if(ME!==me)return;
     status('Up to date at '+new Date().toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'}),'ok','Up to date');if(hit)refresh();if(unsent())scheduleSync();
   }catch(e){console.warn('Sync:',e.message);status(e.message==='offline'?'No connection. Your changes are safe here and will send later.':'The online list could not be reached. Trying again soon.','off',e.message==='offline'?'No connection':'Trying again');clearTimeout(syncT);syncT=setTimeout(syncNow,30000)}
   finally{syncing=false}
@@ -1512,8 +1515,16 @@ function ptrSay(t){ptr.lastChild.textContent=t}
 function ptrHide(){ptr.className='';ptr.style.transform='';ptr.style.removeProperty('--p')}
 function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
 async function newer(){ // is the published page different from the one that is running?
-  try{var a=await fetch(location.pathname,{cache:'no-store'});if(!a.ok)return false;var t=(await a.text()).replace(/\r\n?/g,'\n');
+  try{var a=await fetch(location.pathname,{cache:'no-cache'});if(!a.ok)return false;var t=(await a.text()).replace(/\r\n?/g,'\n');
     return t.includes('newberry-stocktake-v3-')&&!mySrc.every(function(s){return t.includes(s)})}catch(e){return false}}
+// The app opens from its saved copy and the service worker looks for a newer one meanwhile. A newer one shows at once
+// if nothing has been touched yet, otherwise the next time the app comes to the front
+var newCopy=false,touched=false,justNew=false;
+function takeNew(){
+  if(!newCopy||justNew||busy()||adding||scan||!$('fabm').hidden||ME&&unsent())return;
+  try{sessionStorage.setItem('newberry-stocktake-new','1')}catch(e){return}location.reload()}
+['pointerdown','keydown'].forEach(function(n){addEventListener(n,function(){touched=true},{capture:true,passive:true})});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='new'){newCopy=true;if(!touched)takeNew()}});
 async function pullRefresh(){
   pulling=true;ptr.className='on spin';ptr.style.transform='';ptrSay('Refreshing');
   var sync=(async function(){while(syncing)await wait(100);await syncNow()})(),late=false,isNew=false;
@@ -1539,13 +1550,13 @@ async function pullRefresh(){
   addEventListener('touchcancel',function(){y0=null;drop()});
 })();
 addEventListener('online',syncNow);
-document.addEventListener('visibilitychange',function(){if(!document.hidden){refresh();syncNow()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){refresh();syncNow();takeNew()}});
 setInterval(function(){if(!document.hidden)syncNow()},30000);
 
 // the link people are sent: .../install
 if(new URLSearchParams(location.search).has('install')){var iq=new URL(location.href);iq.searchParams.delete('install');iq.hash='#/install';history.replaceState(null,'',iq)}
 render();syncNow();aheadSoon();
-try{if(sessionStorage.getItem('newberry-stocktake-new')){sessionStorage.removeItem('newberry-stocktake-new');toast('Updated to the newest version')}}catch(e){}
+try{if(sessionStorage.getItem('newberry-stocktake-new')){sessionStorage.removeItem('newberry-stocktake-new');justNew=true;toast('Updated to the newest version')}}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw-stocktake.js',{scope:'./newberry-stocktake.html'}).catch(function(){});
 })();
 </script>
