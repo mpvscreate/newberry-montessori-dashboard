@@ -267,7 +267,7 @@ html{overscroll-behavior-y:contain}
 .lists .plus{padding:0;width:44px;justify-content:center;color:var(--accent)}
 
 /* status colours: always with an icon and the word */
-.s-action{--sc:var(--red)}.s-discuss{--sc:var(--plum)}.s-order{--sc:var(--amber)}.s-progress{--sc:var(--sky)}.s-done{--sc:var(--green)}
+.s-action{--sc:var(--accent)}.s-discuss{--sc:var(--plum)}.s-order{--sc:var(--muted)}.s-progress{--sc:var(--sky)}.s-done{--sc:var(--green)}
 .sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.7rem),1fr));gap:8px}
 @media (max-width:359px){.sts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sts button{min-height:84px;padding:10px 4px 8px;border:1.5px solid var(--line);border-radius:18px;background:var(--sheet);box-shadow:var(--shadow);display:grid;justify-items:center;align-content:center;gap:4px;min-width:0}
@@ -367,6 +367,32 @@ kbd{font:600 .8rem var(--body);padding:2px 7px;border-radius:7px;border:1px soli
   .cap{width:54px;height:54px;margin:0 4px;box-shadow:0 4px 16px var(--glow)}.cap .i{width:26px;height:26px}
   #toast{border-radius:22px}}
 @media (prefers-color-scheme:dark) and (max-width:59.99rem){:root:not([data-theme=light]) .dock{box-shadow:0 10px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}}
+/* ---------- Quiet and even: colour only where it says something, red only for overdue ---------- */
+h1:focus-visible,h2:focus-visible{outline:0}
+.nd{padding-right:16px}.nd .rt{display:flex;gap:10px;align-items:flex-start;padding-left:8px}.nd .th{margin:6px 0 0}
+.nd .day{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;max-width:min(7rem,30vw);padding-top:13px;font-size:.875rem;line-height:1.3;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.nd:has(.plc) .day{padding-top:6px}.nd .day .i{width:15px;height:15px;flex:none}.nd .day.late{color:var(--red)}
+.nd .nmb{padding-bottom:9px}.nd:has(.plc) .nmb{padding-bottom:0}.nd:not(:has(.plc)) .low2{margin-top:-6px}.nd .low2{display:flex;flex-wrap:nowrap;gap:8px;min-height:34px;font-size:.875rem}.nd .low2 .m{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center}.nd .low2 .m>span{display:inline;overflow-wrap:anywhere}.nd .low2 .m>*+*::before{content:"\00b7";margin:0 7px}
+.spill{padding:4px 0;gap:6px;font-size:.875rem;font-weight:500;background:none;color:var(--muted);border-radius:8px}.spill .i:first-child{color:color-mix(in srgb,var(--sc) 82%,var(--ink))}.nd .low2 .spill .i:last-child{width:11px;height:11px}
+.com{margin:-5px -8px -5px 0;font-variant-numeric:tabular-nums}
+.sts button{background:var(--sheet);box-shadow:var(--shadow);border-color:transparent;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:5px 4px}.sts button>.i{width:17px;height:17px;flex:none;color:color-mix(in srgb,var(--sc) 82%,var(--ink))}.sts button>span{flex:1 0 100%}.sts button.zero{background:var(--sheet);box-shadow:none}
+.sts b{color:var(--ink);overflow:hidden;position:relative;display:block;min-width:.7em;text-align:center;line-height:1.15}.sts b i{font-style:normal;display:block}.sts span{color:var(--muted)}.sts button.zero .i{opacity:.6}
+.sts button[aria-pressed=true]{background:var(--sheet);border-color:var(--ink)}.sts button[aria-pressed=true] span{color:var(--ink)}
+.od{color:var(--muted)}.od.late{color:var(--red)}.badge{background:var(--red);color:var(--sheet)}
+.roll:is(.up,.down)::before{content:attr(data-was);position:absolute;inset:0;animation:rout .42s cubic-bezier(.22,1,.36,1) both;--to:-100%}.roll:is(.up,.down) i{animation:rin .42s cubic-bezier(.22,1,.36,1) both;--fr:100%}.roll.down::before{--to:100%}.roll.down i{--fr:-100%}
+@keyframes rout{to{transform:translateY(var(--to));opacity:0}}@keyframes rin{from{transform:translateY(var(--fr));opacity:0}}
+.empty.won>.i{color:var(--green);border-radius:50%;animation:ring 1s ease-out .15s}.empty.won>.i *{stroke-dasharray:70;animation:draw .7s ease-out both}.empty.won>:not(.i){animation:rise .5s ease-out .3s both}
+@keyframes draw{from{stroke-dashoffset:70}}@keyframes ring{from{box-shadow:0 0 0 0 var(--green-soft)}to{box-shadow:0 0 0 26px transparent}}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+/* very large text: the day gets a line of its own */
+:is(details,section).grp{container-type:inline-size}@container (max-width:15rem){.nd .nmb,.nd .rt{grid-column:2/-1}.nd .rt{padding:0;justify-content:space-between}.nd .day,.nd:has(.plc) .day{padding:0;max-width:none}}
+/* people */
+.gh.who{min-height:64px;padding-top:10px;padding-bottom:10px;gap:12px}.gh.who .gt{flex:1;min-width:0;display:grid;gap:2px}.gh.who b{font:600 1.0625rem/1.25 var(--body);color:var(--ink)}.gh.who small{font:400 .875rem/1.3 var(--body);color:var(--muted);letter-spacing:0}.gh.who em{font-style:normal;color:var(--red)}
+.av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font:700 1.0625rem/1 var(--display)}.sec>.plusin:has(~.grp .who){top:10px}.gh.who+.nd{margin-top:0}
+/* settings, in sections like a phone's own */
+.setg h3{margin:0 0 6px 16px;font:600 .875rem/1.3 var(--body);color:var(--muted)}.setg>div{border-radius:18px;background:var(--paper);overflow:hidden}
+.setg>div>button{width:100%;min-height:52px;display:flex;align-items:center;gap:14px;padding:8px 14px 8px 16px;border:0;background:none;text-align:left;font-weight:500;position:relative}.setg>div>*+*{position:relative}.setg>div>*+*::before{content:"";position:absolute;top:0;right:0;left:52px;height:1px;background:var(--line)}
+.setg button>.i:first-child{width:22px;height:22px;flex:none;color:var(--muted)}.setg button>.i:last-child:not(:first-child){width:14px;height:14px;flex:none;color:var(--muted)}.setg .grow{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.setg .val{color:var(--muted);font-weight:400;text-align:right;overflow-wrap:break-word}.setg .out,.setg .out>.i:first-child{color:var(--red)}
+.setg>div>button:active{background:var(--line)}.setg>div>button:focus-visible{outline-offset:-3px;border-radius:18px}.setg .lk{padding:10px 12px;width:100%;margin:0;border:0;min-width:0}.setg .segc{max-width:none;width:100%}
+@media (hover:hover){.setg>div>button:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.dock,header.top{background:var(--sheet)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 @media (prefers-reduced-motion:reduce){*,::backdrop{transition:none!important;animation:none!important}}
 </style>
@@ -414,6 +440,7 @@ Object.assign(ICON,{
   again:'<path d="M20 12a8 8 0 11-2.300-5.700"/><path d="M20 3v5h-5"/>',
   cloud:'<path d="M7 18a4.5 4.5 0 01-.6-9A6 6 0 0118 10.500 3.800 3.800 0 0117.500 18z"/>',
   cloudoff:'<path d="M3 3l18 18"/><path d="M7 18a4.5 4.5 0 01-.6-9 6 6 0 011.7-2.700M11 5.200A6 6 0 0118 10.500a3.800 3.800 0 011.800 6.200M10 18h7.500"/>'});
+ICON.flag='<path d="M6 21V4M6 4.500h12l-3 4 3 4H6"/>';
 ICON.comment='<path d="M5 4.500h14a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-7.500L7 20.500v-4H5A1.500 1.500 0 0 1 3.500 15V6A1.500 1.500 0 0 1 5 4.500z"/><path d="M8 9h8M8 12.500h5"/>';
 ICON.goup='<path d="M12 19V5M6 11l6-6 6 6"/>';ICON.godown='<path d="M12 5v14M6 13l6 6 6-6"/>';
 ICON.pin='<path d="M12 21c4.500-5 6.500-8 6.500-11a6.500 6.500 0 0 0-13 0c0 3 2 6 6.500 11z"/><circle cx="12" cy="10" r="2.400"/>';
@@ -424,7 +451,7 @@ ICON.pin='<path d="M12 21c4.500-5 6.500-8 6.500-11a6.500 6.500 0 0 0-13 0c0 3 2 
    Every record carries edited (when), dirty (not sent yet) and deleted. up: photos still to send; since: the last visit to the team's list. */
 var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),Q=new URLSearchParams(LOCAL?location.search:''),TEST=Q.get('api')||'',ORG=TEST?'test':'newberry'; // ?api= and ?phone= are for testing on this computer only
 var KEY='newberry-productivity-v1'+(TEST?'-test-'+(Q.get('phone')||'a'):''),LOGIN=KEY+'-login',LOOK='newberry-productivity-look',ME='';try{ME=localStorage.getItem(LOGIN)||''}catch(e){}
-var ST={action:['Action needed','alert'],discuss:['To discuss','chat'],order:['Organised','list'],progress:['In progress','clock'],done:['Done','check']},OPEN=['action','discuss','order','progress'];
+var ST={action:['Action needed','flag'],discuss:['To discuss','chat'],order:['Organised','list'],progress:['In progress','clock'],done:['Done','check']},OPEN=['action','discuss','order','progress'];
 var $=function(id){return document.getElementById(id)},view=$('view'),dock=$('dock'),dlg=$('dlg');
 function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
@@ -472,7 +499,7 @@ function addNames(t,kind){
 // change a need, with Undo putting back exactly what was there
 function change(r,d,say,soft){
   var was=JSON.parse(JSON.stringify(r));
-  if(d.status==='done'&&r.status!=='done'){d.doneAt=Date.now();d.doneBy=S.who}else if(d.status&&d.status!=='done'){d.doneAt=0;d.doneBy=''}
+  if(d.status==='done'&&r.status!=='done'){justDone=true;d.doneAt=Date.now();d.doneBy=S.who}else if(d.status&&d.status!=='done'){d.doneAt=0;d.doneBy=''}
   Object.assign(r,d);touch(r);var nx=follow(r,was.status==='done');if(nx&&say)say+='. Back '+dueName(nx.due);save();if(soft)setTimeout(render,soft);else render();
   if(say)toast(say,function(){Object.keys(was).forEach(function(k){if(k in d)r[k]=was[k]});touch(r);follow(r,d.status==='done');save();render()})}
 
@@ -527,8 +554,8 @@ function shrink(file){return new Promise(function(ok,no){
 function comments(id){return S.recs.filter(function(r){return r.kind==='comment'&&!r.deleted&&r.need===id}).sort(function(a,b){return a.at-b.at})}
 function unseen(id,a){return a.some(function(c){return c.who!==S.who&&c.at>Math.max(S.seenAll,S.seen[id]||0)})}
 function comBtn(r){
-  var a=comments(r.id),nu=unseen(r.id,a);if(!a.length&&!isOpen(r))return '';
-  return '<button class="com'+(nu?' new':'')+'" data-act="comments" data-id="'+r.id+'" aria-label="'+(a.length?plural(a.length,'comment')+(nu?', new':''):'Add a comment')+'">'+ic('comment')+(a.length?'<b>'+a.length+'</b>':'')+'</button>'}
+  var a=comments(r.id),nu=unseen(r.id,a);if(!a.length)return ''; // the first one is added in the need itself
+  return '<button class="com'+(nu?' new':'')+'" data-act="comments" data-id="'+r.id+'" aria-label="'+plural(a.length,'comment')+(nu?', new':'')+'">'+ic('comment')+'<b>'+a.length+'</b></button>'}
 function when(t){var d=new Date(t),day=iso(d),c=d.toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'});return (day===plusDays(0)?'Today':day===plusDays(-1)?'Yesterday':d.toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short'}))+' '+c}
 var talk='',gone='';
 function paintComments(){
@@ -553,20 +580,19 @@ var WIDE=matchMedia('(min-width:60rem)'),WIDER=matchMedia('(min-width:100rem)');
 function btn(act,label,cls,icon,id){return '<button type="button" class="btn '+(cls||'')+'" data-act="'+act+'"'+(id?' data-id="'+esc(id)+'"':'')+'>'+(icon?ic(icon):'')+esc(label)+'</button>'}
 function head(t,back){return '<header class="head">'+(back?'<button class="ib" data-go="" aria-label="Back">'+ic('back')+'</button>':'')+'<h1 tabindex="-1">'+esc(t)+'</h1></header>'}
 function pill(r){return '<button class="spill s-'+r.status+'" data-act="status" data-id="'+r.id+'" aria-label="Status: '+ST[r.status][0]+'. Change">'+ic(ST[r.status][1])+ST[r.status][0]+ic('chev')+'</button>'}
-function row(r,o){ // o.top: the place above the need; o.place: say where it is; o.who: leave the person out; o.when: say when it was done
-  o=o||{};var done=!isOpen(r),l=get(r.list),bits=[];
-  if(o.place)bits.push('<span>'+ic('pin')+esc(r.place+(r.list!=='week'&&l?', '+l.name:''))+'</span>');
-  if(r.who.length&&!o.who)bits.push('<span>'+ic('user')+esc(r.who.join(', '))+'</span>');
-  if(r.due&&!done)bits.push('<span class="'+(late(r)?'late':'')+'">'+ic('cal')+(late(r)?'Overdue: ':'')+dueName(r.due)+'</span>');
-  if(r.repeat&&!done)bits.push('<span>'+ic('again')+EV[r.repeat]+'</span>');
-  if(done&&r.doneAt!==monday(r.doneAt))bits.push('<span>'+ic('check')+dayName(r.doneAt)+(r.doneBy?', '+esc(r.doneBy):'')+'</span>');
+function row(r,o){ // the need, one quiet line below it, the day on the right. o.top: the place above the need; o.place: the place and its list; o.who: leave the person out; o.day: leave the day out
+  o=o||{};var done=!isOpen(r),l=get(r.list),bits=[],at=o.place?r.place+(r.list!=='week'&&l?', '+l.name:''):o.top?r.place:'',od=late(r);
+  if(r.who.length&&!o.who)bits.push('<span>'+esc(r.who.join(', '))+'</span>');
+  if(r.repeat&&!done)bits.push('<span>'+EV[r.repeat]+'</span>');
+  if(done&&r.doneAt!==monday(r.doneAt))bits.push('<span>'+dayName(r.doneAt)+(r.doneBy?', '+esc(r.doneBy):'')+'</span>');
   return '<div class="rw nd'+(done?' isdone':'')+'" data-need-row="'+r.id+'"><button class="tick" data-act="tick" data-id="'+r.id+'" aria-pressed="'+done+'" aria-label="'+(done?'Done: ':'Mark done: ')+esc(r.text)+'"><span>'+ic('check')+'</span></button>'+
-    '<button class="nmb" data-act="edit" data-id="'+r.id+'">'+(o.top?'<span class="plc">'+esc(r.place)+'</span>':'')+esc(r.text)+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</button>'+
-    (r.photos.length?'<button class="th" data-act="photo" data-id="'+r.photos[0]+'" data-need="'+r.id+'" aria-label="'+(r.photos.length>1?'See '+r.photos.length+' photos':'See the photo')+'"><img alt="" data-ph="'+r.photos[0]+'"></button>':'<span></span>')+
-    '<div class="low2">'+(done?'':pill(r))+bits.join('')+comBtn(r)+'</div></div>'}
-function card(key,name,rows,count,right,shut){
+    '<button class="nmb" data-act="edit" data-id="'+r.id+'">'+(at?'<span class="plc">'+esc(at)+'</span>':'')+esc(r.text)+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</button>'+
+    '<div class="rt">'+(r.due&&!done&&!o.day?'<span class="day'+(od?' late':'')+'">'+(od?ic('alert')+'<span class="vh">Overdue, </span>':'')+dueName(r.due)+'</span>':'')+
+    (r.photos.length?'<button class="th" data-act="photo" data-id="'+r.photos[0]+'" data-need="'+r.id+'" aria-label="'+(r.photos.length>1?'See '+r.photos.length+' photos':'See the photo')+'"><img alt="" data-ph="'+r.photos[0]+'"></button>':'')+'</div>'+
+    '<div class="low2"><div class="m">'+(done?'':pill(r))+bits.join('')+'</div>'+comBtn(r)+'</div></div>'}
+function card(key,name,rows,count,right,shut,sum){ // sum: more than a name and a count in the line you tap
   var k=location.hash+L+'|'+key;
-  return '<div class="sec">'+(right||'')+'<details class="grp" data-key="'+esc(k)+'"'+((closed[k]===undefined?shut:closed[k])?'':' open')+'><summary class="gh"><span class="gt">'+esc(name)+'</span><span class="chev">'+ic('chev')+'</span><span class="n">'+count+'</span></summary>'+rows+'</details></div>'}
+  return '<div class="sec">'+(right||'')+'<details class="grp" data-key="'+esc(k)+'"'+((closed[k]===undefined?shut:closed[k])?'':' open')+'><summary class="gh'+(sum?' who':'')+'">'+(sum||'<span class="gt">'+esc(name)+'</span>')+'<span class="chev">'+ic('chev')+'</span>'+(sum?'':'<span class="n">'+count+'</span>')+'</summary>'+rows+'</details></div>'}
 // a: [html, how many needs, true for a loose need that joins the ones next to it in one card]. Two columns on a computer, three on a wide screen, read down the left one first
 function cols(a){
   var n=WIDER.matches&&a.length>2?3:2,h=function(f,t){var s=0;for(var k=f;k<t;k++)s+=a[k][1]+1;return s},best=1/0,cut=[0,0];
@@ -590,7 +616,7 @@ var SCREENS={
     var bar=listBar(),all=needs(whole?undefined:L),open=all.filter(here),shown=open.filter(function(r){return !filter||r.status===filter}).sort(inOrder),od=open.filter(late).length;
     var h=head('Needs').replace('class="head"','class="head cnt"')+bar;
     if(!all.length)return h+empty('list','Nothing here yet','Type what is needed and pick the place. It stays on the list until it is done.',btn('add','Add the first need','primary','plus'));
-    h+='<div class="sts" role="group" aria-label="Show only">'+OPEN.map(function(s){var n=open.filter(function(r){return r.status===s}).length;return '<button class="s-'+s+(n?'':' zero')+'" data-act="filter" data-id="'+s+'" aria-pressed="'+(filter===s)+'"><b>'+n+'</b><span>'+ST[s][0]+'</span></button>'}).join('')+'</div>';
+    h+='<div class="sts" role="group" aria-label="Show only">'+OPEN.map(function(s){var n=open.filter(function(r){return r.status===s}).length;return '<button class="s-'+s+(n?'':' zero')+'" data-act="filter" data-id="'+s+'" aria-pressed="'+(filter===s)+'"><b class="roll" data-n="'+n+'"><i>'+n+'</i></b>'+ic(ST[s][1])+'<span>'+ST[s][0]+'</span></button>'}).join('')+'</div>';
     if(filter)h+='<div class="fbar"><span class="grow muted">Showing only '+ST[filter][0].toLowerCase()+'</span>'+btn('filter','Show all','quiet','',filter)+'</div>';
     else if(od)h+='<button class="attline red" data-go="due">'+ic('alert')+'<span class="grow"><b>'+plural(od,'need')+(od===1?' is':' are')+' overdue</b></span>'+ic('chev')+'</button>';
     if(whole)return h+(shown.length?overview(shown):filter?empty('check','Nothing here','No needs with this status.'):empty('check','All done','Every list is finished. Well done.'));
@@ -601,16 +627,18 @@ var SCREENS={
     if(dn.length&&!filter)h+=card('~done','Done this week',dn.map(function(r){return row(r,{place:1})}).join(''),dn.length,'',true);
     return h},
   people:function(){
+    var face=function(n,a){var od=a.filter(late).length,nx=a.filter(function(r){return r.due&&!late(r)}).map(function(r){return r.due}).sort()[0];
+      return '<span class="av" aria-hidden="true">'+esc((Array.from(n.trim())[0]||'').toUpperCase())+'</span><span class="gt"><b>'+esc(n)+'</b><small>'+plural(a.length,'need')+(od?', <em>'+od+' overdue</em>':nx?', next: '+dueName(nx):'')+'</small></span>'};
     var open=needs().filter(here).sort(inOrder),gs=groupBy(open.filter(function(r){return r.who.length}),function(r){return r.who}).sort(function(a,b){return byName(a[0],b[0])}),none=open.filter(function(r){return !r.who.length});
-    var h=head('People'),list=gs.map(function(g){return[card('p-'+g[0],g[0],g[1].map(function(r){return row(r,{place:1,who:g[1].every(function(x){return x.who.length===1})})}).join(''),g[1].length,'<button class="plusin" data-act="send-person" data-id="'+esc(g[0])+'" aria-label="Send '+esc(g[0])+' this list">'+ic('share')+'</button>',!WIDE.matches),WIDE.matches?g[1].length:0]});
+    var h=head('People'),list=gs.map(function(g){return[card('p-'+g[0],g[0],g[1].map(function(r){return row(r,{place:1,who:g[1].every(function(x){return x.who.length===1})})}).join(''),g[1].length,'<button class="plusin" data-act="send-person" data-id="'+esc(g[0])+'" aria-label="Send '+esc(g[0])+' this list">'+ic('share')+'</button>',!WIDE.matches,face(g[0],g[1])),WIDE.matches?g[1].length:0]});
     if(!gs.length)h+=empty('people','No people yet','Open a need and choose who it is for. Each person then gets a list here that you can send to them.');
-    if(none.length)list.push([card('~none','No one yet',none.map(function(r){return row(r,{place:1})}).join(''),none.length,'',true),0]);
+    if(none.length)list.push([card('~none','No one yet',none.map(function(r){return row(r,{place:1})}).join(''),none.length),none.length]);
     return h+cols(list)},
   due:function(){
     var a=needs().filter(function(r){return isOpen(r)&&r.due}).sort(function(x,y){return x.due<y.due?-1:x.due>y.due?1:inOrder(x,y)}),t=plusDays(0),w=plusDays(7),nd=noDate().length;
     if(!a.length)return head('Due')+empty('cal','No dates yet',nd?'Go through the needs one by one and give each a person and a day.':'Give a need a date and it shows here, with overdue ones at the top.',nd?btn('plan','Plan week','primary','cal'):'');
     var b=[['Overdue',function(r){return r.due<t}],['Today',function(r){return r.due===t}],['Next 7 days',function(r){return r.due>t&&r.due<=w}],['Later',function(r){return r.due>w}]];
-    return head('Due')+(nd?'<button class="attline" data-act="plan">'+ic('cal')+'<span class="grow"><b>Plan week</b><span>'+plural(nd,'need')+' without a date</span></span>'+ic('chev')+'</button>':'')+cols(b.map(function(x){var g=a.filter(x[1]);return g.length?[card(x[0],x[0],g.map(function(r){return row(r,{place:1})}).join(''),g.length),g.length]:null}).filter(Boolean))},
+    return head('Due')+(nd?'<button class="attline" data-act="plan">'+ic('cal')+'<span class="grow"><b>Plan week</b><span>'+plural(nd,'need')+' without a date</span></span>'+ic('chev')+'</button>':'')+cols(b.map(function(x){var g=a.filter(x[1]);return g.length?[card(x[0],x[0],g.map(function(r){return row(r,{place:1,day:x[0]==='Today'})}).join(''),g.length),g.length]:null}).filter(Boolean))},
   history:function(){
     var a=needs().filter(function(r){return !isOpen(r)}).sort(function(x,y){return y.doneAt-x.doneAt}),wk=monday(Date.now());
     if(!a.length)return head('History')+empty('clock','Nothing finished yet','Needs you tick off are kept here, week by week.');
@@ -633,7 +661,7 @@ function render(){
   document.body.classList.toggle('in',inside());dock.hidden=!inside();
   if(!inside()){renderTop();view.dataset.s='in';view.innerHTML=gate(route()==='setup');lastRoute=null;stale=false;return}
   if(!get(L))L=(lists()[0]||{}).id;var r=SCREENS[route()]?route():'',fn=SCREENS[r]||SCREENS[''],old=document.activeElement,was=old&&view.contains(old)&&old.dataset.act?old.dataset:null,sx=(view.querySelector('.lists')||{}).scrollLeft||0;stale=false;
-  view.dataset.s=r;renderTop();view.innerHTML=fn();renderDock();fillPhotos(view);badge();
+  view.dataset.s=r;renderTop();view.innerHTML=fn();renderDock();fillPhotos(view);badge();moveNumbers(r);
   fitLists();var b=view.querySelector('.lists');if(b){b.scrollLeft=sx;var on=b.querySelector('[aria-pressed=true]');if(on){if(on.offsetLeft<b.scrollLeft+16)b.scrollLeft=on.offsetLeft-16;else if(on.offsetLeft+on.offsetWidth>b.scrollLeft+b.clientWidth-16)b.scrollLeft=on.offsetLeft+on.offsetWidth-b.clientWidth+16}}
   if(r===lastRoute){if(was){var again=view.querySelector('[data-act="'+was.act+'"]'+(was.id?'[data-id="'+CSS.escape(was.id)+'"]':''));if(again)again.focus({preventScroll:true})}return}
   if(lastRoute!==null){scrollTo(0,0);var h=view.querySelector('h1');if(h)h.focus({preventScroll:true})}lastRoute=r}
@@ -643,6 +671,19 @@ function refresh(){paintComments();paintNames();if(!inside()&&view.dataset.s==='
 /* ---------- Bottom sheet, message with Undo ---------- */
 var dirtyForm=false,moving=false;
 function sheet(t,body){dirtyForm=false;dlg.innerHTML='<div class="stack"><div class="hd"><span class="grab"></span><h2 id="dlg-t" tabindex="-1">'+esc(t)+'</h2><button type="button" class="x" data-act="close" aria-label="Close">'+ic('x')+'</button></div>'+body+'</div>';if(!dlg.open)dlg.showModal();$('dlg-t').focus({preventScroll:true});dlg.scrollTop=0}
+function still(){return !dlg.animate||matchMedia('(prefers-reduced-motion:reduce)').matches}
+// a need opens out of its own line
+function growFrom(f){
+  if(still()||!dlg.open)return;dlg.style.animation='none';var d=dlg.getBoundingClientRect(),c=getComputedStyle(dlg).borderRadius,o={duration:340,easing:'cubic-bezier(.22,1,.36,1)'};
+  dlg.animate([{transform:'translate('+(f.left-d.left)+'px,'+(f.top-d.top)+'px)',clipPath:'inset(0 '+Math.max(0,d.width-f.width)+'px '+Math.max(0,d.height-f.height)+'px 0 round 24px)'},{transform:'none',clipPath:'inset(0 0 0 0 round '+c+')'}],o);
+  dlg.firstChild.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}
+dlg.addEventListener('close',function(){dlg.style.animation=''});
+// numbers roll to their new value, and finishing the last need gets one quiet moment
+var rolls={},rollAt='',justDone=false;
+function moveNumbers(r){
+  var at=r+'|'+L+'|'+whole,now={};
+  view.querySelectorAll('.roll').forEach(function(b){var k=b.closest('button').dataset.id,n=+b.dataset.n,w=rolls[k];now[k]=n;if(at===rollAt&&w!==undefined&&w!==n&&!still()){b.dataset.was=w;b.classList.add(n>w?'up':'down')}});
+  rolls=now;rollAt=at;var e=justDone&&r===''&&!filter&&view.querySelector('.empty');if(e)e.classList.add('won');justDone=false}
 function closeSheet(){if(dlg.open)dlg.close();if(stale)render()}
 dlg.addEventListener('close',function(){if(stale&&!dlg.open)render()});
 dlg.addEventListener('input',function(){dirtyForm=true});
@@ -867,7 +908,15 @@ function setLook(t){if(t==='auto')delete document.documentElement.dataset.theme;
 var DARK=matchMedia('(prefers-color-scheme:dark)');
 function bar(){document.querySelectorAll('meta[name=theme-color]').forEach(function(m,n){m.content=(look()==='auto'?n===1:look()==='dark')?'#14110c':'#fbf6ec'})}
 function account(){
-  sheet('Settings','<p class="muted" id="syncf" role="status">'+esc(syncAs[1])+'</p><div class="stack menu">'+btn('name',S.who?'Your name: '+S.who:'Add your name','','user')+btn('lists','Lists','','list')+btn('refresh-now','Refresh now','','again')+btn('reminders','Reminders'+(remindOf()?': '+remindOf().t:''),'','bell')+btn('places','Places','','pin')+btn('names','Names','','people')+btn('send-list','Send "'+get(L).name+'"','','share')+(ME?btn('pin','Change the PIN','','lock')+btn('logout','Log out','quiet danger','logout'):'<button class="btn primary" data-go="login">'+ic('people')+'Share with the team</button>')+'</div><fieldset><legend>Look</legend><div class="segc">'+[['auto','Automatic'],['light','Light'],['dark','Dark']].map(function(x){return '<button type="button" data-act="look" data-id="'+x[0]+'" aria-pressed="'+(look()===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></fieldset><p class="keys muted small"><span><kbd>N</kbd> new need</span><span><kbd>/</kbd> find</span><span><kbd>1</kbd> to <kbd>4</kbd> pages</span><span><kbd>Esc</kbd> close</span></p>')}
+  var line=function(act,icon,t,v,cls){return '<button type="button" class="'+(cls||'')+'" data-act="'+act+'">'+ic(icon)+'<span class="grow">'+esc(t)+'</span>'+(v||'')+(cls?'':ic('chev'))+'</button>'},val=function(v){return '<span class="val">'+esc(v)+'</span>'},
+    part=function(t,h){return '<section class="setg"><h3>'+t+'</h3><div>'+h+'</div></section>'},rm=remindOf();
+  sheet('Settings',(ME?'':'<button class="btn primary" data-go="login">'+ic('people')+'Share with the team</button>')+
+    part('You',line('name','user','Your name',val(S.who||'Add'))+line('refresh-now','again','Refresh now','<span class="val" id="syncf" role="status">'+esc(syncAs[1])+'</span>','go')+
+      '<fieldset class="lk"><legend class="vh">Look</legend><div class="segc">'+[['auto','Automatic'],['light','Light'],['dark','Dark']].map(function(x){return '<button type="button" data-act="look" data-id="'+x[0]+'" aria-pressed="'+(look()===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></fieldset>')+
+    part('Lists and names',line('lists','list','Lists')+line('places','pin','Places')+line('names','people','Names')+line('send-list','share','Send "'+get(L).name+'"'))+
+    part('Reminders',line('reminders','bell','Remind me',val(rm?rm.t:'Off')))+
+    (ME?part('Security',line('pin','lock','Change the PIN')+line('logout','logout','Log out','','go out')):'')+
+    '<p class="keys muted small"><span><kbd>N</kbd> new need</span><span><kbd>/</kbd> find</span><span><kbd>1</kbd> to <kbd>4</kbd> pages</span><span><kbd>Esc</kbd> close</span></p>')}
 function paintNames(){
   var e=$('names');if(!e)return;var a=kept(memo);
   e.innerHTML=(a.length?a.map(function(n){return '<div class="nrow"><span>'+esc(n)+'</span><button type="button" data-act="name-del" data-id="'+esc(n)+'" aria-label="Remove '+esc(n)+'">'+ic('trash')+'</button></div>'}).join(''):'<p class="muted">'+(memo==='place'?'No places yet. A place you type on a need is added here.':'No names yet. Add the first one below.')+'</p>')+(lost?'<div class="fbar" role="status"><span>'+esc(lost.name)+' removed</span><button type="button" data-act="name-back">Undo</button></div>':'')}
@@ -919,7 +968,7 @@ var ACT={
   comments:function(b){if(dlg.open&&dirtyForm){$('fmsg').textContent='Save your changes first.';return}var r=get(b.dataset.id);if(!r)return render();commentSheet(r)},
   'com-del':function(b){var c=get(b.dataset.id);if(!c)return;c.deleted=true;touch(c);gone=c.id;save();paintComments()},
   'com-back':function(){var c=S.recs.find(function(r){return r.id===gone});gone='';if(c){c.deleted=false;touch(c);save()}paintComments()},
-  edit:function(b){var r=get(b.dataset.id);if(r)needSheet(r)},
+  edit:function(b){var r=get(b.dataset.id),e=!dlg.open&&b.closest&&b.closest('.nd'),f=e&&e.getBoundingClientRect();if(r){needSheet(r);if(f)growFrom(f)}},
   tick:function(b){if(b.closest&&b.closest('.going'))return; // a second tap while the row is leaving
     var r=get(b.dataset.id);if(!r)return render();if(isOpen(r)){
     var e=b.closest&&b.closest('.nd'),x=e&&(e.parentNode.querySelectorAll('.nd').length===1?e.closest('.sec'):e),calm=!x||!x.animate||matchMedia('(prefers-reduced-motion:reduce)').matches;
