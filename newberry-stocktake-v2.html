@@ -199,6 +199,11 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:.95rem}
 .chips .i{width:1.125rem;height:1.125rem;display:none}
 .chips label:has(:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.chips label:has(:checked) .i{display:block}
 .chips label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+/* taking stock, and the summary after a count */
+.take{display:grid;gap:10px;padding:14px;border-radius:18px;background:var(--wash)}.take h3{margin:0;font-size:1.0625rem}
+.takes{display:flex;flex-wrap:wrap;gap:10px}.takes .btn{flex:1 0 auto;min-width:48px;padding-inline:12px}.takes label{flex:2 1 5.5rem}.takes input{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--field);border-radius:13px;background:var(--sheet);font-size:1.0625rem;text-align:center}.takes input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--glow-soft)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));gap:10px}.stat{display:grid;gap:2px;align-content:start;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--sheet);box-shadow:var(--shadow)}.stat b{font:700 1.75rem/1.1 var(--display);font-variant-numeric:tabular-nums}.stat b small{font-size:1rem;font-weight:600;color:var(--muted)}.stat span{color:var(--muted);font-size:.95rem}.stat.bad b{color:var(--red)}
+.same .i{flex:none}.same span{text-align:left}
 /* reminders: the fields show when their choice is on */
 .remp{display:grid;gap:10px;padding:14px;border-radius:18px;background:var(--wash)}.remf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:12px}.remp:not(:has(input:checked)) .remf{display:none}.remf input{min-width:0;-webkit-appearance:none;appearance:none}@media (max-width:36rem){.remf label:has([type=date]){grid-column:1/-1}}
 fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 6px;font-weight:600;font-size:.95rem}
@@ -271,6 +276,7 @@ html{overscroll-behavior-y:contain}
   .btns .btn{flex:0 1 auto}dialog .btns .btn{flex:1 1 auto}#view>.btn{justify-self:start}
   .search{max-width:28rem}
   .pair{max-width:76rem}.pair .rph:first-child{margin-top:0;padding-top:0}
+  .stats{max-width:36rem}
   #view[data-s=history] details:not(:has(.many)){width:100%;max-width:46rem}.many{columns:21rem;column-gap:0;column-rule:1px solid var(--line)}.many .round{break-after:avoid}.many .rw{break-inside:avoid}
   .prog{position:sticky;top:0;z-index:4;background:var(--paper);padding:8px 0 12px;margin:-8px 0 -4px}
   .fin{display:inline-flex}
@@ -395,27 +401,27 @@ var DEPT={maintenance:'Maintenance',cleaning:'Cleaning',garden:'Garden'};
 var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),ORG=LOCAL&&new URLSearchParams(location.search).get('org')||'newberry',LOGIN='newberry-stocktake-v3-'+ORG+'-login';
 var ME=null,ALL={},D='',S; // ME: this phone's login. ALL: its lists by department. D and S: the department on screen and its list
 /* ---------- Who counted, history and how fast things are used ----------
-   log on an item: [when, number, who, 1 when it was bought]; on a checklist: [when finished, items counted, who].
+   log on an item: [when, number, who, 1 when it was bought or 2 when it was taken]; on a checklist: [when finished, items counted, who].
    A null number cancels what was logged at that moment. Logs from two phones are joined, never overwritten. */
 var WHOKEY='newberry-stocktake-v3-'+ORG+'-who',WHO='';try{WHO=localStorage.getItem(WHOKEY)||''}catch(e){}
 function setWho(n){WHO=n.trim().slice(0,30);try{if(WHO)localStorage.setItem(WHOKEY,WHO);else localStorage.removeItem(WHOKEY)}catch(e){}}
 function tidy(a,max){
   var m=new Map();
   (Array.isArray(a)?a:[]).forEach(function(e){
-    if(!Array.isArray(e)||!ms(e[0]))return;var x=[ms(e[0]),int(e[1]),String(e[2]||'').slice(0,30)];if(e[3])x.push(1);
+    if(!Array.isArray(e)||!ms(e[0]))return;var x=[ms(e[0]),int(e[1]),String(e[2]||'').slice(0,30)];if(e[3])x.push(e[3]===2?2:1);
     var k=x[0]+'|'+(x[3]||0),o=m.get(k);if(!o||o[1]!==null&&(x[1]===null||x[1]>o[1]||x[1]===o[1]&&x[2]>o[2]))m.set(k,x)});
   a=Array.from(m.values()).sort(function(x,y){return x[0]-y[0]||(x[3]||0)-(y[3]||0)});
   // putting a count right within ten minutes is still one count
   return a.filter(function(e,i){if(e[3])return true;for(var j=i+1;j<a.length;j++)if(!a[j][3])return a[j][2]!==e[2]||a[j][0]-e[0]>6e5;return true}).slice(-max)}
 var KEEP={item:40,list:24};
-function note(r,at,n,b){r.log=tidy(r.log.concat([b?[at,n,WHO,1]:[at,n,WHO]]),KEEP[r.kind])}
+function note(r,at,n,b){r.log=tidy(r.log.concat([b?[at,n,WHO,b]:[at,n,WHO]]),KEEP[r.kind])}
 function live(r){return r.log.filter(function(e){return e[1]!==null})}
 function lastBy(r,b){var a=live(r).filter(function(e){return !!e[3]===!!b});return a.length?a[a.length-1]:null}
 function usage(i){ // needs two counts at least 5 days apart, and something used
-  var t0=0,t1=0,prev=null,plus=0,used=0;
-  live(i).forEach(function(e){if(e[0]<Date.now()-180*DAY)return;if(e[3]){plus+=e[1];return}if(prev===null)t0=e[0];else used+=Math.max(0,prev+plus-e[1]);prev=e[1];plus=0;t1=e[0]});
+  var t0=0,t1=0,prev=null,plus=0,used=0,took=0; // what was taken is already in the difference between two counts
+  live(i).forEach(function(e){if(e[0]<Date.now()-180*DAY)return;if(e[3]===2){took=e[0];return}if(e[3]){plus+=e[1];return}if(prev===null)t0=e[0];else used+=Math.max(0,prev+plus-e[1]);prev=e[1];plus=0;t1=e[0]});
   var days=(t1-t0)/DAY;if(prev===null||days<5||!used||i.count===null)return null;
-  var end=Math.max(i.at,i.bought,t1)+i.count/(used/days)*DAY;return end-Date.now()>365*DAY?null:{day:used/days,end:end}}
+  var end=Math.max(i.at,i.bought,t1,took)+i.count/(used/days)*DAY;return end-Date.now()>365*DAY?null:{day:used/days,end:end}}
 function pace(u){var w=u.day*7,m=u.day*30;return w>=1?'about '+Math.round(w)+' a week':m>=1?'about '+Math.round(m)+' a month':'less than 1 a month'}
 function outOn(u){return u.end<Date.now()+DAY?'about now':'around '+fmt(u.end)}
 function runsOut(i){var u=usage(i);return u&&i.count>0&&u.end<Date.now()+14*DAY?u:null}
@@ -429,7 +435,7 @@ function rounds(a){ // the same person, with no break longer than half an hour
 function roundHead(r){var a=clock(r[r.length-1].at),b=clock(r[0].at);return '<p class="round">'+esc((r[0].who?r[0].who+', ':'')+a+(a===b?'':' to '+b))+'</p>'}
 function eventRow(e,full){
   var t=e.r.kind==='list',sub=[e.who,(full?dayOf(e.at)+', ':'')+clock(e.at)].filter(Boolean).join(', ');
-  return '<button class="rw" '+(t?'data-go="list/'+esc(e.r.id)+'"':'data-act="item" data-id="'+esc(e.r.id)+'"')+'><span class="nm">'+esc(e.r.name)+(t?' finished':'')+(full?'<small>'+esc(sub)+'</small>':'')+'</span><span class="num">'+(e.b?'+':'')+e.n+(t||e.b?'<small>'+(t?'counted':'bought')+'</small>':'<span class="vh"> left</span>')+'</span></button>'}
+  return '<button class="rw" '+(t?'data-go="list/'+esc(e.r.id)+'"':'data-act="item" data-id="'+esc(e.r.id)+'"')+'><span class="nm">'+esc(e.r.name)+(t?' finished':'')+(full?'<small>'+esc(sub)+'</small>':'')+'</span><span class="num">'+(e.b===2?'−':e.b?'+':'')+e.n+(t||e.b?'<small>'+(t?'counted':e.b===2?'taken':'bought')+'</small>':'<span class="vh"> left</span>')+'</span></button>'}
 
 function keyOf(d){return 'newberry-stocktake-v3-'+ORG+'-'+d}
 function boss(){return !!ME&&ME.dept==='manager'}
@@ -468,6 +474,36 @@ function shopGroups(arr){return !boss()?groups(arr):mine().map(function(d){retur
 function shopTitle(){return (boss()?'':DEPT[D]+' ')+'shopping list'}
 // what was bought goes straight into the stock; it does not mark the item as counted
 function buy(i,n){var was=got(i)?i.got:0;i.count=Math.min(99999,Math.max(0,i.count-was+n));i.got=n;if(was)note(i,i.bought,null,1);i.bought=n?Math.max(Date.now(),i.at+1,i.bought+1):0;if(n)note(i,i.bought,n,1);touch(i);changed()}
+// something is used between two counts: the stock goes down, but the item does not count as counted
+function take(i,n){
+  var t=Math.max(Date.now(),i.at+1,i.bought+1,i.log.length?i.log[i.log.length-1][0]+1:0);
+  i.count-=n;note(i,t,n,2);touch(i);changed();
+  return function(){if(i.at>t)return;i.count=Math.min(99999,i.count+n);note(i,t,null,2);touch(i);changed();render()}}
+function takeBlock(i){
+  return '<section class="take" aria-labelledby="tk"><h3 id="tk">Took some?</h3><div class="takes">'+[1,2,5].filter(function(n){return n<=i.count}).map(function(n){return '<button type="button" class="btn" data-act="take" data-id="'+esc(i.id)+'" data-n="'+n+'" aria-label="Took '+n+'">'+n+'</button>'}).join('')+
+    '<label><span class="vh">Another amount taken</span><input id="take-n" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="Other"></label><button type="button" class="btn" id="take-go" data-act="take" data-id="'+esc(i.id)+'" hidden>Take</button></div><p class="low" id="take-m" role="alert"></p></section>'}
+// the rest of a section is still right: their last counts are kept as today's
+function sameAll(a){
+  var was=a.map(function(i){return{i:i,count:i.count,at:i.at,got:i.got,bought:i.bought}});
+  a.forEach(function(i){i.got=0;i.at=Math.max(Date.now(),i.at+1);note(i,i.at,i.count);touch(i)});changed();
+  return function(){was.forEach(function(w){var i=w.i;note(i,i.at,null);i.count=w.count;i.at=w.at;i.got=w.got;i.bought=w.bought;touch(i)});changed();render()}}
+// one finished round: what was used since the round before it, what to buy and what was left out
+function roundOf(l){
+  var its=items(l),before=live(l).filter(function(e){return e[0]<l.done}).pop(),from=before?before[0]:0,used=[],left=[];
+  its.forEach(function(i){
+    var ev=live(i).filter(function(e){return e[0]<=l.done}),c=ev.filter(function(e){return !e[3]}),now=c[c.length-1],prev=c.filter(function(e){return e[0]<=from}).pop();
+    if(!now||now[0]<=from){left.push(i);return}
+    if(!prev)return;
+    var had=prev[1]+ev.reduce(function(n,e){return n+(e[3]===1&&e[0]>prev[0]&&e[0]<now[0]?e[1]:0)},0),n=had-now[1];
+    if(n>0)used.push({i:i,n:n,left:now[1],part:n/had})});
+  used.sort(function(a,b){return b.part-a.part||b.n-a.n});
+  return{its:its,left:left,used:used,first:!before,buy:its.filter(short).sort(function(a,b){return !!a.count-!!b.count}),out:its.filter(function(i){return i.count===0}).length,who:(lastBy(l)||[])[2]||''}}
+function roundText(l){
+  var r=roundOf(l),b=function(t,a){return a.length?'\n\n*'+t+'*'+a.join(''):''};
+  return '*'+DEPT[D]+': '+l.name+' count finished*\n'+fmt(l.done,1)+(r.who?', by '+r.who:'')+'\n'+(r.its.length-r.left.length)+' of '+r.its.length+' counted'+
+    b('To buy',r.buy.map(function(i){return '\n- '+i.name+': '+short(i)+(i.count?' (have '+i.count+')':' (out)')}))+
+    b('Used most',r.used.slice(0,5).map(function(u){return '\n- '+u.i.name+': '+u.n+' used, '+u.left+' left'}))+
+    b('Not counted',r.left.map(function(i){return '\n- '+i.name}))}
 function setCount(i,v){i.count=v;i.got=0;i.at=v===null?0:Math.max(Date.now(),i.at+1);if(v!==null)note(i,i.at,v);touch(i);changed()}
 // not counted for this checklist after all; a count made just now also leaves the history
 function uncount(i,l){var e=lastBy(i);if(e&&e[0]===i.at&&e[2]===WHO&&Date.now()-i.at<6e5)note(i,i.at,null);i.at=Math.min(i.at,l.done);touch(i);changed()}
@@ -830,9 +866,22 @@ var SCREENS={
     if(!all.length&&!(adding&&adding.g!==null))return h+'<div class="empty">'+ic('list')+'<h2>Nothing on this checklist</h2><p class="muted">Pick the items you want to count here.</p><button class="btn primary" data-go="pick/'+esc(id)+'">Choose items</button></div>'+addSection();
     h+='<div class="stack prog" style="gap:8px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px"><p class="muted" id="prog"></p><button type="button" class="pill" data-act="left" aria-pressed="'+onlyLeft+'">Not counted</button>'+(all.length?btn('finish','Finish','fin',null,id):'')+'</div><span class="bar"><i id="pbar"></i></span></div>';
     h+=hints([['grey',all.some(function(i){return i.count!==null&&!isCounted(i,l)}),'Grey is the last count. Tap the circle if it is still right.'],['edit',1,'Tap a name to see its history or change it.']]);
-    h+=cols(sections(all).map(function(g){return [group(g[0],g[0],'<span class="n"></span>',addAt(g[0])+g[1].map(function(i){return countRow(i,l)}).join(''),addPlus(g[0])),g[1].length]}));
+    h+=cols(sections(all).map(function(g){return [group(g[0],g[0],'<span class="n"></span>',addAt(g[0])+g[1].map(function(i){return countRow(i,l)}).join('')+'<button type="button" class="rw ren same" data-act="same" data-id="'+esc(g[0])+'" hidden>'+ic('check')+'<span></span></button>',addPlus(g[0])),g[1].length]}));
     return h+'<p class="muted empty" id="none-left" hidden>Everything is counted.</p>'+addSection();
   },
+  done:function(id){
+    var l=get(id);if(!l||!l.done)return SCREENS['']();
+    var r=roundOf(l),n=r.its.length-r.left.length,d=due(l),stat=function(v,t,c){return '<div class="stat'+(c?' '+c:'')+'"><b>'+v+'</b><span>'+t+'</span></div>'},
+      card=function(t,icon,a,more){return ['<section class="grp"><div class="gh" style="cursor:default"><span class="gi">'+ic(icon)+'</span><h2 class="gt">'+t+'</h2></div>'+a.join('')+(more||'')+'</section>',a.length+1]},
+      row=function(i,s,v){return '<button class="rw" data-act="item" data-id="'+esc(i.id)+'"><span class="nm">'+esc(i.name)+(s?'<small>'+s+'</small>':'')+'</span>'+(v||'')+'</button>'},
+      cards=[];
+    if(r.buy.length)cards.push(card('To buy','cart',r.buy.map(function(i){return row(i,(i.count?'Have '+i.count:'<b class="out">Out</b>')+', minimum '+i.min,'<span class="buy amt">Buy '+short(i)+'</span>')})));
+    cards.push(r.used.length?card('Used most','trend',r.used.slice(0,5).map(function(u){return row(u.i,u.left+' left','<span class="num">'+u.n+'<small>used</small></span>')})):
+      card('Used most','trend',[],'<p class="muted" style="padding:0 16px 16px">'+(r.first?'From the next count on, this shows what was used since this one.':'Nothing was used since the last count.')+'</p>'));
+    if(r.left.length)cards.push(card('Not counted','list',r.left.map(function(i){return row(i,i.count===null?'Never counted':'Still '+i.count)})));
+    return head(l.name+' finished','')+'<p class="muted">'+esc(tag()+dayOf(l.done)+' at '+clock(l.done)+(r.who?', by '+r.who:''))+'.'+(d&&!d.now?' Next count: '+d.t.replace('Due ','')+'.':'')+'</p>'+
+      '<div class="stats">'+stat(n+'<small> of '+r.its.length+'</small>','Counted')+stat(r.out,'Out',r.out?'bad':'')+stat(r.buy.length,'To buy')+'</div>'+
+      '<div class="btns">'+btn('done-wa','Send on WhatsApp','primary','chat',l.id)+(toBuy().length?'<button type="button" class="btn" data-go="shop">'+ic('cart')+'Shopping list</button>':'')+'</div>'+cols(cards)},
   pick:function(id){
     var l=get(id);if(!l)return SCREENS['']();
     var h=head('Items on '+l.name,'list/'+id);
@@ -882,6 +931,8 @@ function progress(){
   $('prog').textContent=tag()+n+' of '+all.length+' counted';$('pbar').style.width=(all.length?n/all.length*100:0)+'%';
   view.querySelectorAll('details.grp').forEach(function(d){
     var rows=d.querySelectorAll('[data-row]'),k=d.querySelectorAll('.tick[aria-pressed=true]').length,e=d.querySelector('.n');
+    var s=d.querySelector('.same'),m=Array.from(rows).filter(function(x){return x.querySelector('.tick[aria-pressed=false]')&&x.querySelector('input').placeholder!=='–'}).length;
+    if(s){s.hidden=m<2;s.lastChild.textContent=k||m<rows.length?'The other '+m+' are the same as last time':(m===2?'Both':'All '+m)+' are the same as last time'}
     e.textContent=!rows.length?'':k===rows.length?'Done':k+' of '+rows.length;e.classList.toggle('done',k===rows.length)});
 }
 function redrawRow(i){ // in place, so a tap that is still under way is never lost
@@ -926,14 +977,14 @@ function foldDone(l){groups(items(l)).forEach(function(g){if(g[1].every(function
 function renderDock(){
   var r=route()[0],l=r==='list'&&get(route()[1]);
   // on a phone Finish takes the place of the tabs while counting; on a computer the menu always stays
-  var foot=l&&items(l).length,n=toBuy().length,W=WIDE.matches,at=(W?{list:'',pick:''}:{list:'',pick:'',scan:'',items:lastTab,history:lastTab,report:lastTab})[r],here=at===undefined?r:at;
+  var foot=l&&items(l).length,n=toBuy().length,W=WIDE.matches,at=(W?{list:'',pick:'',done:''}:{list:'',pick:'',done:'',scan:'',items:lastTab,history:lastTab,report:lastTab})[r],here=at===undefined?r:at;
   dock.hidden=false;dock.classList.toggle('off',!foot&&['pick','scan','list'].includes(r));
   var tab=function(t){return '<button class="tab'+(t[4]?' sep':'')+'" data-'+(t[3]?'act':'go')+'="'+t[0]+'"'+(t[0]===here?' aria-current="page"':'')+'>'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='shop'&&n?'<span class="badge" aria-label="'+n+' to buy">'+n+'</span>':'')+'</button>'};
   dock.innerHTML=(foot?'<div class="foot">'+btn('finish','Finish','',null,l.id)+'</div>':'')+'<div class="tabs">'+tab(['','grid','Count'])+tab(['overview','home','Overview'])+'<button class="cap" data-act="plus" aria-label="Add or start" aria-expanded="false" aria-controls="fabm">'+ic('plus')+'<span aria-hidden="true">Add</span></button>'+tab(['shop','cart','Shop'])+(W?tab(['items','box','Items'])+tab(['scan','camera','Scan sheet',1,1])+tab(['print-pick','print','Print sheets',1])+tab(['report','chart','Stock report'])+tab(['history','clock','History'])+tab(['more','more','More',0,1]):tab(['more','more','More']))+'</div>';
 }
 function render(){
   var r=route(),old=document.activeElement,was=old&&view.contains(old)&&old.dataset.act?old.dataset:null;
-  if(ME&&(r[0]==='scan'?!scan||!scan.src:['list','pick'].includes(r[0])&&!get(r[1]))){history.replaceState(null,'','#/');r=route()} // nothing to show there any more
+  if(ME&&(r[0]==='scan'?!scan||!scan.src:['list','pick','done'].includes(r[0])&&!get(r[1]))){history.replaceState(null,'','#/');r=route()} // nothing to show there any more
   if(r[0]==='install'&&installed()){history.replaceState(null,'','#/');r=route()}
   var k=r.join('/'),fn=SCREENS[r[0]]||SCREENS[''];stale=false;
   var main=['','overview','shop','more'].includes(r[0])||!SCREENS[r[0]];if(main)lastTab=SCREENS[r[0]]?r[0]:'';
@@ -987,7 +1038,7 @@ var ACT={
     var i=get(b.dataset.id);if(!i)return;var u=usage(i),e=lastBy(i),ev=live(i).slice(-8).reverse();
     sheet(i.name,'<form><p class="muted">'+esc([i.group,i.min===null?'':'minimum '+i.min].filter(Boolean).join(', '))+'</p><div class="step2"><button type="button" class="ib" data-act="n-less" aria-label="One less">'+ic('minus')+'</button><label class="f grow"><span class="vh">In stock now</span><input name="n" required inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" style="text-align:center;font:700 2rem var(--display)" value="'+(i.count===null?'':i.count)+'" placeholder="–"></label><button type="button" class="ib" data-act="n-more" aria-label="One more">'+ic('plus')+'</button></div>'+
       '<p class="muted">'+esc(i.count===null||!e?'Not counted yet':'Last counted '+dayLow(e[0])+(e[2]?' by '+e[2]:''))+'</p>'+(u&&i.count?'<p>'+ic('trend').replace('class="i"','class="i sm" style="vertical-align:-3px"')+' Uses '+pace(u)+', runs out '+outOn(u)+'</p>':'')+
-      '<div class="btns"><button class="btn primary">Save count</button>'+btn('item-edit','Edit item','','edit',i.id)+'</div></form>'+(ev.length?'<h3 class="eyebrow">Earlier counts</h3><section class="grp">'+ev.map(function(x){return '<div class="rw" style="padding-left:16px"><span class="nm">'+esc(x[2]||(x[3]?'Bought':'Counted'))+'<small>'+dayOf(x[0])+', '+clock(x[0])+'</small></span><span class="num">'+(x[3]?'+':'')+x[1]+'<small>'+(x[3]?'bought':'left')+'</small></span></div>'}).join('')+'</section>':''));
+      '<div class="btns"><button class="btn primary">Save count</button>'+btn('item-edit','Edit item','','edit',i.id)+'</div></form>'+(i.count?takeBlock(i):'')+(ev.length?'<h3 class="eyebrow">History</h3><section class="grp">'+ev.map(function(x){return '<div class="rw" style="padding-left:16px"><span class="nm">'+esc(x[2]||(x[3]===2?'Taken':x[3]?'Bought':'Counted'))+'<small>'+dayOf(x[0])+', '+clock(x[0])+'</small></span><span class="num">'+(x[3]===2?'−':x[3]?'+':'')+x[1]+'<small>'+(x[3]===2?'taken':x[3]?'bought':'left')+'</small></span></div>'}).join('')+'</section>':''));
     onForm(function(d){var v=int(d.get('n')),was={count:i.count,at:i.at,got:i.got,bought:i.bought};if(v===null)return false;setCount(i,v);
       toast(i.name+': '+v+' in stock',function(){note(i,i.at,null);Object.assign(i,was);touch(i);changed();render()})})},
   'n-less':function(){nBy(-1)},'n-more':function(){nBy(1)},
@@ -1007,6 +1058,16 @@ var ACT={
     else if(i.count===null){b.closest('[data-row]').querySelector('input').focus();return}
     else{setCount(i,i.count);learnt('grey')}
     redrawRow(i);movedOn(b.closest('[data-row]'),true)},
+  same:function(b){
+    var l=get(route()[1]),a=items(l).filter(function(i){return i.group===b.dataset.id&&!isCounted(i,l)&&i.count!==null}),rows=b.parentNode.querySelectorAll('[data-row]');if(!a.length)return;
+    var undo=sameAll(a);learnt('grey');a.forEach(redrawRow);movedOn(rows[rows.length-1],true);
+    var h=b.closest('details').querySelector('summary');h.focus({preventScroll:true});
+    toast(b.dataset.id+': '+plural(a.length,'item')+' kept the same',function(){closed['list'+l.id+'|'+b.dataset.id]=false;undo()})},
+  take:function(b){
+    var i=get(b.dataset.id),n=+b.dataset.n||int($('take-n').value);if(!i||!n)return;
+    if(n>i.count){$('take-m').textContent='There '+(i.count===1?'is':'are')+' only '+i.count+' in stock.';return}
+    var undo=take(i,n);closeSheet();render();toast(i.name+': took '+n+', '+i.count+' left',undo)},
+  'done-wa':function(b){var l=get(b.dataset.id);if(l)window.open('https://wa.me/?text='+encodeURIComponent(roundText(l)),'_blank','noopener')},
   left:function(){setLeft(!onlyLeft);view.querySelector('[data-act=left]').focus({preventScroll:true})},
   'left-show':function(){closeSheet();setLeft(true);scrollTo(0,0)},
   finish:function(b){
@@ -1017,8 +1078,8 @@ var ACT={
     var l=get(b.dataset.id),was=l.done,left=items(l).filter(function(i){return !isCounted(i,l)}).length;closeSheet();
     Object.keys(closed).forEach(function(k){if(k.indexOf('list'+l.id+'|')===0)delete closed[k]}); // next round starts open
     l.done=items(l).reduce(function(m,i){return Math.max(m,i.at)},Date.now());note(l,l.done,items(l).length-left);touch(l);changed();
-    var n=toBuy().length;go(n?'shop':'');
-    toast(l.name+' finished. '+(n?plural(n,'item')+' to buy.':'Nothing to buy.'),function(){note(l,l.done,null);l.done=was;touch(l);changed();go('list/'+l.id)})},
+    go('done/'+l.id);
+    toast(l.name+' finished',function(){note(l,l.done,null);l.done=was;touch(l);changed();go('list/'+l.id)})},
   pick:function(b){
     var i=get(b.dataset.id),l=b.dataset.l,on=i.lists.includes(l);
     i.lists=on?i.lists.filter(function(x){return x!==l}):i.lists.concat(l);touch(i);changed();
@@ -1131,6 +1192,8 @@ view.addEventListener('keydown',function(e){ // Enter moves to the next count
   var a=Array.from(view.querySelectorAll('.step input')).filter(function(x){return x.getClientRects().length}),n=a[a.indexOf(e.target)+1];
   if(n)n.focus();else e.target.blur();var rw=(n||e.target).closest('[data-row]');if(rw)movedOn(rw,!n)});
 
+dlg.addEventListener('input',function(e){if(e.target.id==='take-n'){$('take-go').hidden=!int(e.target.value);$('take-m').textContent=''}});
+dlg.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='take-n'){e.preventDefault();$('take-go').click()}});
 // with a mouse and keyboard, going into a count selects it, so typing replaces the number
 view.addEventListener('focusin',function(e){if(WIDE.matches&&e.target.matches('.step input'))e.target.select()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('fabm').hidden){fab(false);var c=dock.querySelector('.cap');if(c)c.focus()}});
