@@ -455,7 +455,7 @@ function load(key){
 }
 try{ME=JSON.parse(localStorage.getItem(LOGIN));if(!ME||!ME.token||!DEPT[ME.dept]&&ME.dept!=='manager')ME=null}catch(e){ME=null}
 openLists();
-function save(){try{mine().forEach(function(d){localStorage.setItem(keyOf(d),JSON.stringify(ALL[d]))})}catch(e){toast('This phone could not save. Free up some space.')}}
+function save(){edits++;try{mine().forEach(function(d){localStorage.setItem(keyOf(d),JSON.stringify(ALL[d]))})}catch(e){toast('This phone could not save. Free up some space.')}}
 // items may come from any department (the manager's shopping list); a checklist only from the one on screen, as they share ids like "monthly"
 function get(id){var f=function(r){return r.id===id&&!r.deleted},r=S.recs.find(f);if(!r)mine().forEach(function(d){r=r||ALL[d].recs.find(function(x){return x.kind==='item'&&f(x)})});return r}
 function byName(a,b){return ABC1(a.name,b.name)}
@@ -463,10 +463,18 @@ function items(l,s){return (s||S).recs.filter(function(r){return r.kind==='item'
 function lists(s){return (s||S).recs.filter(function(r){return r.kind==='list'&&!r.deleted}).sort(function(a,b){return a.ord-b.ord||byName(a,b)})}
 function groups(arr){var m=new Map();arr.forEach(function(i){if(!m.has(i.group))m.set(i.group,[]);m.get(i.group).push(i)});return Array.from(m)}
 // newer than any copy already seen, even if another phone's clock runs fast
-function touch(r){r.edited=Math.max(Date.now(),r.edited+1);r.dirty=true}
+function touch(r){r.edited=Math.max(Date.now(),r.edited+1);r.dirty=true;edits++}
 function changed(){save();scheduleSync()}
 function add(kind,d){var r=rec(kind,uid(),d,Date.now(),true);S.recs.push(r);return r}
-function isCounted(i,l){return i.at>l.done}
+// A count belongs to this round when it was made since the last finish and is recent: at most 3 days old,
+// or at most 3 days before another count of the round, so a count spread over a week keeps its ticks. Never older than 7 days.
+function roundFrom(ats,to){var a=to;ats.filter(function(t){return t>to-7*DAY}).sort(function(x,y){return y-x}).some(function(t){if(a-t>3*DAY)return true;a=Math.min(a,t)});return a}
+var edits=0,froms=new WeakMap();
+function countFrom(l){
+  var now=Date.now(),k=edits+'|'+Math.floor(now/6e4),c=froms.get(l);if(c&&c.k===k)return c.t;
+  var d=mine().find(function(x){return ALL[x].recs.includes(l)}),s=d?ALL[d]:S;
+  c={k:k,t:roundFrom(s.recs.filter(function(r){return r.kind==='item'&&!r.deleted&&r.at>l.done&&r.lists.includes(l.id)}).map(function(r){return r.at}),now)};froms.set(l,c);return c.t}
+function isCounted(i,l){return i.at>l.done&&i.at>=countFrom(l)}
 function short(i){return i.count!==null&&i.min!==null&&i.count<i.min?i.min-i.count:0}
 function got(i){return i.bought>i.at&&i.got>0}
 function everything(){return mine().reduce(function(a,d){return a.concat(items(null,ALL[d]))},[])}
@@ -491,10 +499,11 @@ function sameAll(a){
   return function(){was.forEach(function(w){var i=w.i;note(i,i.at,null);i.count=w.count;i.at=w.at;i.got=w.got;i.bought=w.bought;touch(i)});changed();render()}}
 // one finished round: what was used since the round before it, what to buy and what was left out
 function roundOf(l){
-  var its=items(l),before=live(l).filter(function(e){return e[0]<l.done}).pop(),from=before?before[0]:0,used=[],left=[];
+  var its=items(l),before=live(l).filter(function(e){return e[0]<l.done}).pop(),from=before?before[0]:0,used=[],left=[],
+    last=function(i){var c=live(i).filter(function(e){return e[0]<=l.done&&!e[3]}).pop();return c?c[0]:0},start=roundFrom(its.map(last).filter(function(t){return t>from}),l.done);
   its.forEach(function(i){
     var ev=live(i).filter(function(e){return e[0]<=l.done}),c=ev.filter(function(e){return !e[3]}),now=c[c.length-1],prev=c.filter(function(e){return e[0]<=from}).pop();
-    if(!now||now[0]<=from){left.push(i);return}
+    if(!now||now[0]<=from||now[0]<start){left.push(i);return}
     if(!prev)return;
     var had=prev[1]+ev.reduce(function(n,e){return n+(e[3]===1&&e[0]>prev[0]&&e[0]<now[0]?e[1]:0)},0),n=had-now[1];
     if(n>0)used.push({i:i,n:n,left:now[1],part:n/had})});
@@ -509,6 +518,20 @@ function roundText(l){
 function setCount(i,v){i.count=v;i.got=0;i.at=v===null?0:Math.max(Date.now(),i.at+1);if(v!==null)note(i,i.at,v);touch(i);changed()}
 // not counted for this checklist after all; a count made just now also leaves the history
 function uncount(i,l){var e=lastBy(i);if(e&&e[0]===i.at&&e[2]===WHO&&Date.now()-i.at<6e5)note(i,i.at,null);i.at=Math.min(i.at,l.done);touch(i);changed()}
+// counting on a checklist remembers what was there before, so clearing the number puts it back
+var before=new WeakMap();
+function countHere(i,v,l){
+  var w=before.get(i);if(!w||w.last!==i.at||w.done!==l.done)w={count:i.count,at:i.at,got:i.got,bought:i.bought,done:l.done};
+  setCount(i,v);w.last=i.at;w.now=v;before.set(i,w)}
+function clearCount(i,l){
+  var w=before.get(i);before.delete(i);
+  if(w&&w.last===i.at&&w.done===l.done){
+    note(i,i.at,null);i.count=w.count===null&&i.count===w.now?null:Math.min(99999,Math.max(0,(w.count||0)+i.count-w.now)); // less what was taken, plus what was bought since
+    i.at=w.at;if(i.bought===w.bought)i.got=w.got;touch(i);if(isCounted(i,l))i.at=l.done;touch(i);changed();return}
+  var at=i.at;uncount(i,l);
+  if(live(i).some(function(e){return e[0]===at&&!e[3]}))return; // an older count, or someone else's: it stays
+  var c=null;live(i).forEach(function(e){if(!e[3])c=e[1];else if(c!==null)c=Math.max(0,c+(e[3]===2?-e[1]:e[1]))});
+  if(c!==null){i.count=c;touch(i);changed()}}
 
 function due(l){
   if(l.every==='none')return null;
@@ -920,10 +943,14 @@ function found(){
   if(q)return !arr.length?'<p class="muted empty">No items match.</p>':cols(groups(arr).map(function(g){return ['<section class="grp"><div class="gh" style="cursor:default">'+gi(g[0])+'<span class="gt">'+esc(g[0])+'</span><span class="n">'+g[1].length+'</span></div>'+rows(g)+'</section>',g[1].length]}));
   return cols(sections(arr).map(function(g){return [group(g[0],g[0],'<span class="n">'+(g[1].length||'')+'</span>',addAt(g[0])+rows(g)+(g[1].length?'<button class="rw ren" data-act="group-edit" data-id="'+esc(g[0])+'" aria-label="Rename '+esc(g[0])+'">'+ic('edit')+'Rename section</button>':''),addPlus(g[0])),g[1].length]}))+addSection();
 }
+// under the name: what to buy, or the date when the last count is too old to be this round's
+function rowNote(i,l){
+  if(!isCounted(i,l))return i.at>l.done&&i.count!==null?'<small>Counted '+fmt(i.at)+'</small>':'';
+  var s=short(i);return s?'<small class="low'+(i.count?'">Low':' out">Out')+', buy '+s+'</small>':''}
 function countRow(i,l){
-  var c=isCounted(i,l),s=c&&short(i);
+  var c=isCounted(i,l);
   return '<div class="rw" data-row="'+esc(i.id)+'"><button class="tick" data-act="tick" aria-pressed="'+c+'" aria-label="'+esc(i.name)+' counted"><span>'+ic('check')+'</span></button>'+
-    '<button class="nm nmb" data-act="item" data-id="'+esc(i.id)+'"><span class="vh">Open </span>'+(items(l).every(function(x){return x.star})?'':st(i))+esc(i.name)+(s?'<small class="low'+(i.count?'">Low':' out">Out')+', buy '+s+'</small>':'')+'</button>'+
+    '<button class="nm nmb" data-act="item" data-id="'+esc(i.id)+'"><span class="vh">Open </span>'+(items(l).every(function(x){return x.star})?'':st(i))+esc(i.name)+rowNote(i,l)+'</button>'+
     '<div class="step"><button data-act="less" aria-label="One less '+esc(i.name)+'">'+ic('minus')+'</button><input inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" aria-label="Count of '+esc(i.name)+'" value="'+(c?i.count:'')+'" placeholder="'+(i.count===null?'–':i.count)+'"><button data-act="more" aria-label="One more '+esc(i.name)+'">'+ic('plus')+'</button></div></div>';
 }
 function progress(){
@@ -939,10 +966,10 @@ function progress(){
 }
 function redrawRow(i){ // in place, so a tap that is still under way is never lost
   var l=get(route()[1]),row=view.querySelector('[data-row="'+CSS.escape(i.id)+'"]');if(!row||!l)return;
-  var c=isCounted(i,l),s=c&&short(i),inp=row.querySelector('input'),low=row.querySelector('small');
+  var c=isCounted(i,l),inp=row.querySelector('input'),low=row.querySelector('small');
   row.querySelector('.tick').setAttribute('aria-pressed',c);
   inp.value=c?i.count:'';inp.placeholder=i.count===null?'–':i.count;
-  if(low)low.remove();if(s)row.querySelector('.nm').insertAdjacentHTML('beforeend','<small class="low'+(i.count?'">Low':' out">Out')+', buy '+s+'</small>');
+  if(low)low.remove();row.querySelector('.nm').insertAdjacentHTML('beforeend',rowNote(i,l));
   progress();
 }
 /* Folding and hiding wait until the person has moved on, so nothing shifts between two taps on the same plus. */
@@ -989,6 +1016,7 @@ function render(){
   if(ME&&(r[0]==='scan'?!scan||!scan.src:['list','pick','done'].includes(r[0])&&!get(r[1]))){history.replaceState(null,'','#/');r=route()} // nothing to show there any more
   if(r[0]==='install'&&installed()){history.replaceState(null,'','#/');r=route()}
   var k=r.join('/'),fn=SCREENS[r[0]]||SCREENS[''];stale=false;
+  if(ME&&k!==lastRoute&&lastRoute!==null&&toastAt!==location.hash)$('toast').hidden=true; // a message belongs to the screen it came with
   var main=['','overview','shop','more'].includes(r[0])||!SCREENS[r[0]];if(main)lastTab=SCREENS[r[0]]?r[0]:'';
   view.dataset.s=ME?r[0]:'in';fab(false);document.body.classList.toggle('in',!!ME);document.body.classList.toggle('sub',!!ME&&!main);renderTop();paintBadge();
   if(!ME){dock.hidden=true;dock.innerHTML='';view.innerHTML=r[0]==='setup'?setupScreen():r[0]==='install'?installScreen():loginScreen();lastRoute=null;return}if(k!==lastRoute){query='';adding=act=null;onlyLeft=false;kept={};if(r[0]==='list'&&get(r[1]))foldDone(get(r[1]))}
@@ -1005,18 +1033,33 @@ function busy(){var a=document.activeElement;return dlg.open||route()[0]==='scan
 function refresh(){if(busy())stale=true;else render()}
 addEventListener('scroll',function(){if(lastRoute===route().join('/'))pos[lastRoute]=scrollY},{passive:true});
 addEventListener('hashchange',function(e){
-  if(!went&&(dlg.open||!$('fabm').hidden)){closeSheet();fab(false);history.pushState(null,'',e.oldURL);return} // the phone's Back closes what is open first
+  if(!went&&(dlg.open||!$('fabm').hidden)){if(dlg.open)leave();fab(false);history.pushState(null,'',e.oldURL);return} // the phone's Back closes what is open first
   render()});
 document.addEventListener('toggle',function(e){var k=e.target.dataset&&e.target.dataset.key;if(k)closed[k]=!e.target.open},true);
 document.addEventListener('focusout',function(){setTimeout(function(){if(stale&&!busy())render()},150)});
 
 /* ---------- Bottom sheet, toast ---------- */
-function sheet(title,body){dlg.innerHTML='<div class="stack"><div class="hd"><span class="grab"></span><h2 id="dlg-t" tabindex="-1">'+esc(title)+'</h2><button type="button" class="x" data-act="close" aria-label="Close">'+ic('x')+'</button></div>'+body+'</div>';fab(false);if(!dlg.open)dlg.showModal();$('dlg-t').focus({preventScroll:true});dlg.scrollTop=0}
+function sheet(title,body){onLeave=null;dlg.setAttribute('aria-labelledby','dlg-t');dlg.innerHTML='<div class="stack"><div class="hd"><span class="grab"></span><h2 id="dlg-t" tabindex="-1">'+esc(title)+'</h2><button type="button" class="x" data-act="close" aria-label="Close">'+ic('x')+'</button></div>'+body+'</div>';fab(false);if(!dlg.open)dlg.showModal();$('dlg-t').focus({preventScroll:true});dlg.scrollTop=0}
 function closeSheet(){if(dlg.open)dlg.close()}
-dlg.addEventListener('close',function(){if(stale)refresh()});
-dlg.addEventListener('click',function(e){if(e.target===dlg&&e.detail){var b=dlg.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)closeSheet()}});
-var toastT,undoFn;
-function toast(t,undo){undoFn=undo;$('toast').innerHTML='<span>'+esc(t)+'</span>'+(undo?'<button data-act="undo">Undo</button>':'');$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){$('toast').hidden=true},undo?8000:4500)}
+// Closed by the person: a pop-up with something typed in it asks first. onLeave gives the question, or nothing.
+var onLeave=null;
+function leave(){
+  if($('ask')){askBack();return}
+  var q=onLeave&&onLeave();if(!q){closeSheet();return}
+  dlg.querySelector('.stack').hidden=true;
+  dlg.insertAdjacentHTML('beforeend','<div class="stack" id="ask"><h2 id="ask-t" tabindex="-1">'+esc(q.t)+'</h2><p class="muted">'+esc(q.p)+'</p><div class="btns">'+btn('ask-save','Save','primary')+btn('ask-drop','Don’t save')+'</div>'+btn('ask-back','Keep editing','quiet')+'</div>');
+  dlg.setAttribute('aria-labelledby','ask-t');$('ask-t').focus({preventScroll:true});dlg.scrollTop=0}
+function askBack(){$('ask').remove();dlg.querySelector('.stack').hidden=false;dlg.setAttribute('aria-labelledby','dlg-t');$('dlg-t').focus({preventScroll:true})}
+function formNow(){return JSON.stringify(Array.from(new FormData(dlg.querySelector('form'))))}
+dlg.addEventListener('cancel',function(e){if(e.target===dlg&&($('ask')||onLeave)){e.preventDefault();leave()}});
+dlg.addEventListener('close',function(){onLeave=null;if(stale)refresh()});
+dlg.addEventListener('click',function(e){if(e.target===dlg&&e.detail){var b=dlg.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right){if(!$('ask'))leave()}}});
+var toastT,undoFn,toastAt='';
+function toast(t,undo){undoFn=undo;toastAt=location.hash;$('toast').innerHTML='<span>'+esc(t)+'</span>'+(undo?'<button data-act="undo">Undo</button>':'');$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){$('toast').hidden=true},undo?8000:4500)}
+// a list typed in Add items stays on this phone until it is added, also when the app is closed
+function draft(v){
+  var k=keyOf(D)+'-draft';try{if(v===undefined){v=JSON.parse(localStorage.getItem(k));return v&&typeof v.names==='string'&&Array.isArray(v.lists)?v:null}
+    if(v)localStorage.setItem(k,JSON.stringify(v));else localStorage.removeItem(k)}catch(e){return null}}
 function chips(sel){return '<fieldset><legend>Checklists</legend><div class="chips">'+lists().map(function(l){return '<label><input type="checkbox" name="lists" value="'+esc(l.id)+'"'+(sel.includes(l.id)?' checked':'')+'>'+ic('check')+esc(l.name)+'</label>'}).join('')+'</div></fieldset>'}
 function groupField(v){return '<label class="f">Section<input name="group" list="gl" maxlength="60" autocomplete="off" placeholder="For example Hand tools" value="'+esc(v)+'"></label><datalist id="gl">'+groups(items()).map(function(g){return '<option value="'+esc(g[0])+'">'}).join('')+'</datalist>'}
 function formSay(t){var f=dlg.querySelector('form'),e=f.querySelector('.fmsg');if(!e){e=document.createElement('p');e.className='fmsg low';e.setAttribute('role','alert');f.insertBefore(e,f.querySelector('.btn.primary'))}e.textContent=t}
@@ -1024,9 +1067,9 @@ function onForm(fn){dlg.querySelector('form').addEventListener('submit',function
 
 /* ---------- Actions ---------- */
 var rowOf=function(b){return get(b.closest('[data-row]').dataset.row)};
-function bump(b,by){var i=rowOf(b);setCount(i,Math.min(99999,Math.max(0,(i.count||0)+by)));redrawRow(i);movedOn(b.closest('[data-row]'),false)}
+function bump(b,by){var i=rowOf(b);countHere(i,Math.min(99999,Math.max(0,(i.count||0)+by)),get(route()[1]));redrawRow(i);movedOn(b.closest('[data-row]'),false)}
 var ACT={
-  close:closeSheet,undo:function(){$('toast').hidden=true;if(undoFn)undoFn();undoFn=null},
+  close:leave,'ask-back':askBack,'ask-drop':closeSheet,'ask-save':function(){askBack();dlg.querySelector('form').requestSubmit()},undo:function(){$('toast').hidden=true;if(undoFn)undoFn();undoFn=null},
   starter:loadStarter,
   plus:function(){fab($('fabm').hidden)},'plus-x':function(){fab(false)},
   find:function(){closeSheet();if(route()[0]!=='items'){history.pushState(null,'','#/items');render()}$('search')?$('search').focus():toast('Add items first')},
@@ -1041,6 +1084,7 @@ var ACT={
     sheet(i.name,'<form><p class="muted">'+esc([i.group,i.min===null?'':'minimum '+i.min].filter(Boolean).join(', '))+'</p><div class="step2"><button type="button" class="ib" data-act="n-less" aria-label="One less">'+ic('minus')+'</button><label class="f grow"><span class="vh">In stock now</span><input name="n" required inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" style="text-align:center;font:700 2rem var(--display)" value="'+(i.count===null?'':i.count)+'" placeholder="–"></label><button type="button" class="ib" data-act="n-more" aria-label="One more">'+ic('plus')+'</button></div>'+
       '<p class="muted">'+esc(i.count===null||!e?'Not counted yet':'Last counted '+dayLow(e[0])+(e[2]?' by '+e[2]:''))+'</p>'+(u&&i.count?'<p>'+ic('trend').replace('class="i"','class="i sm" style="vertical-align:-3px"')+' Uses '+pace(u)+', runs out '+outOn(u)+'</p>':'')+
       '<div class="btns"><button class="btn primary">Save count</button>'+btn('item-edit','Edit item','','edit',i.id)+'</div></form>'+(i.count?takeBlock(i):'')+(ev.length?'<h3 class="eyebrow">History</h3><section class="grp">'+ev.map(function(x){return '<div class="rw" style="padding-left:16px"><span class="nm">'+esc(x[2]||(x[3]===2?'Taken':x[3]?'Bought':'Counted'))+'<small>'+dayOf(x[0])+', '+clock(x[0])+'</small></span><span class="num">'+(x[3]===2?'−':x[3]?'+':'')+x[1]+'<small>'+(x[3]===2?'taken':x[3]?'bought':'left')+'</small></span></div>'}).join('')+'</section>':''));
+    onLeave=function(){var v=int(dlg.querySelector('.step2 [name=n]').value);return v===null||v===i.count?null:{t:'Save '+v+'?',p:i.name+(i.count===null?' was not counted yet.':' was '+i.count+'.')}};
     onForm(function(d){var v=int(d.get('n')),was={count:i.count,at:i.at,got:i.got,bought:i.bought};if(v===null)return false;setCount(i,v);
       toast(i.name+': '+v+' in stock',function(){note(i,i.at,null);Object.assign(i,was);touch(i);changed();render()})})},
   'n-less':function(){nBy(-1)},'n-more':function(){nBy(1)},
@@ -1074,6 +1118,7 @@ var ACT={
   'left-show':function(){closeSheet();setLeft(true);scrollTo(0,0)},
   finish:function(b){
     var l=get(b.dataset.id),left=items(l).filter(function(i){return !isCounted(i,l)}).length;
+    if(left===items(l).length)return toast('Nothing is counted yet. Tap the circles that are still right, or type a number.');
     if(left)sheet(plural(left,'item')+' not counted','<p class="muted">You can finish anyway. They keep their last count.</p><div class="btns">'+btn('left-show','Show what is left','primary')+btn('finish-now','Finish anyway','',null,l.id)+'</div>');
     else ACT['finish-now'](b)},
   'finish-now':function(b){
@@ -1098,6 +1143,7 @@ var ACT={
     if(Date.now()<quiet.till)return;
     var i=get(b.dataset.id);
     sheet(i.name,'<form><label class="f">How many did you buy?<input name="n" required inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" value="'+i.got+'"></label><p class="muted">You had '+(i.count-i.got)+' before.</p><button class="btn primary">Save</button>'+btn('bought-not','Not bought','quiet',null,i.id)+'</form>');
+    onLeave=function(){var n=int(dlg.querySelector('[name=n]').value);return n===null||n===i.got?null:{t:'Save '+n+' bought?',p:i.name+' was '+i.got+' bought.'}};
     onForm(function(d){var n=int(d.get('n'));if(n===null)return false;buy(i,n);learnt('amount');toast(i.name+': now '+i.count+' in stock')})},
   'bought-not':function(b){var i=get(b.dataset.id);buy(i,0);closeSheet();render();toast(i.name+' is back on the list')},
   'list-menu':function(b){
@@ -1114,7 +1160,10 @@ var ACT={
   'list-del':function(b){var l=get(b.dataset.id);l.deleted=true;touch(l);changed();closeSheet();go('');toast(l.name+' deleted. Its items are kept.',function(){l.deleted=false;touch(l);changed();render()})},
   'add-in':function(b){openAdd(b.dataset.id)},'add-section':function(){openAdd(null)},
   add:function(){
-    sheet('Add items','<form><label class="f">One item per line<textarea name="names" required placeholder="Hammers, 2&#10;Wood glue, 1&#10;Work gloves"></textarea></label><p class="muted small">Add a comma and a number to set the minimum you want to keep.</p>'+groupField('')+chips(['monthly'])+'<button class="btn primary">Add</button>'+(hasStarter()?'':btn('starter','Use the ready-made list','quiet'))+'</form>');
+    var w=draft()||{names:'',group:'',lists:['monthly']};
+    sheet('Add items','<form><label class="f">One item per line<textarea name="names" required placeholder="Hammers, 2&#10;Wood glue, 1&#10;Work gloves">'+(w.names?'\n'+esc(w.names):'')+'</textarea></label><p class="muted small">Add a comma and a number to set the minimum you want to keep.</p>'+groupField(w.group)+chips(w.lists)+'<button class="btn primary">Add</button>'+(hasStarter()?'':btn('starter','Use the ready-made list','quiet'))+'</form>');
+    var f=dlg.querySelector('form'),keep=function(){var d=new FormData(f);draft(d.get('names').trim()?{names:d.get('names'),group:d.get('group'),lists:d.getAll('lists')}:null)};
+    f.addEventListener('input',keep);onLeave=function(){if(draft())toast('Your list is kept. Open Add items to go on.')};
     onForm(function(d){
       var g=d.get('group').trim()||'Other',n=0,dup=[];g=(groups(items()).find(function(x){return same(x[0],g)})||[g])[0];
       d.get('names').split(/\r?\n/).forEach(function(s){
@@ -1123,12 +1172,13 @@ var ACT={
         add('item',{name:p.name,min:p.min,group:g,lists:d.getAll('lists')});n++});
       var t=dup.length?(dup.length===1?dup[0]+' is':plural(dup.length,'item')+' are')+' already in '+g:'';
       if(!n){formSay(t||'Type at least one item.');return false}
-      changed();toast(plural(n,'item')+' added'+(t?'. '+t:''))})},
+      draft(null);changed();toast(plural(n,'item')+' added'+(t?'. '+t:''))})},
   'item-edit':function(b){
     var i=get(b.dataset.id),d=mine().find(function(x){return ALL[x].recs.includes(i)}),f=dlg.open&&dlg.querySelector('.step2 [name=n]'),v=f?int(f.value):null,put=v!==null&&v!==i.count;
     if(put)setCount(i,v);
     if(d!==D){use(d);render()} // its own sections and checklists
     sheet('Edit item',(put?'<p class="muted" role="status">Count saved: '+v+' in stock</p>':'')+'<form><label class="f">Name<input name="name" required maxlength="140" autocomplete="off" value="'+esc(i.name)+'"></label>'+groupField(i.group)+'<label class="f">Minimum to keep<input name="min" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="None" value="'+(i.min===null?'':i.min)+'"></label>'+chips(i.lists)+'<div class="chips"><label><input type="checkbox" name="star"'+(i.star?' checked':'')+'>'+ic('check')+'Frequently used, show first</label></div><button class="btn primary">Save</button>'+btn('item-del','Delete item','quiet danger','trash',i.id)+'</form>');
+    var had=formNow();onLeave=function(){return formNow()===had?null:{t:'Save your changes?',p:'You changed '+i.name+'.'}};
     onForm(function(d){var n=d.get('name').trim();if(!n)return false;i.name=n;i.group=d.get('group').trim()||'Other';i.min=int(d.get('min'));i.lists=d.getAll('lists');i.star=d.has('star');touch(i);changed();
       setTimeout(function(){var x=view.querySelector(':is([data-act=item],.srow [data-act=item-edit])[data-id="'+CSS.escape(i.id)+'"]');if(x)x.focus({preventScroll:true})});toast(i.name+' saved')})},
   'item-del':function(b){var i=get(b.dataset.id);i.deleted=true;touch(i);changed();closeSheet();render();toast(i.name+' deleted',function(){i.deleted=false;touch(i);changed();render()})},
@@ -1177,7 +1227,7 @@ view.addEventListener('input',function(e){
   // typing: save each digit, leave the field alone, redraw the row when leaving it
   var i=get(row.dataset.row),v=int(e.target.value);if(!i)return;
   if(e.target.value!==(v===null?'':String(v)))e.target.value=v===null?'':v;
-  if(v===null)uncount(i,get(route()[1]));else setCount(i,v);
+  var l=get(route()[1]);if(v===null){if(isCounted(i,l))clearCount(i,l);e.target.placeholder=i.count===null?'–':i.count}else countHere(i,v,l);
   row.querySelector('.tick').setAttribute('aria-pressed',v!==null);progress();movedOn(row,false)});
 view.addEventListener('change',function(e){
   var row=e.target.closest('[data-row]');if(row){var i=get(row.dataset.row);if(i)redrawRow(i)}
@@ -1483,7 +1533,7 @@ function merge(m,s){
     var both=tidy(old.log.concat(nu.log),KEEP[m.kind]),j=JSON.stringify(both);
     if(old.edited>=m.edited){if(j===JSON.stringify(old.log))return false;old.log=both;touch(old);return true}
     if(j!==JSON.stringify(nu.log)){nu.log=both;touch(nu)}}
-  if(old){Object.keys(old).forEach(function(k){delete old[k]});Object.assign(old,nu)}else s.recs.push(nu);return true}
+  if(old){Object.keys(old).forEach(function(k){delete old[k]});Object.assign(old,nu)}else s.recs.push(nu);edits++;return true}
 async function syncNow(){
   if(!ME)return;if(syncing){scheduleSync();return}
   syncing=true;clearTimeout(syncT);var me=ME,hit=false;if(syncAs[0]!=='ok'||unsent())status('Syncing',syncAs[0]==='off'?'off':'','Syncing');
@@ -1507,7 +1557,7 @@ async function syncNow(){
 }
 
 /* ---------- Logins ---------- */
-function setLogin(l){ME=l;repAll=true;scan=null;closed={};query='';try{if(l)localStorage.setItem(LOGIN,JSON.stringify(l));else localStorage.removeItem(LOGIN)}catch(e){}openLists()}
+function setLogin(l){ME=l;repAll=true;scan=null;closed={};query='';try{if(l)localStorage.setItem(LOGIN,JSON.stringify(l));else{localStorage.removeItem(LOGIN);Object.keys(DEPT).forEach(function(d){localStorage.removeItem(keyOf(d)+'-draft')})}}catch(e){}openLists()}
 // the PIN was changed: the list stays on the phone, unseen, so nothing unsent is lost when the team logs in again
 function loggedOut(){save();setLogin(null);remindKeep(); // the server stops them too
   closeSheet();go('');toast('The PIN was changed. Log in again.')}
