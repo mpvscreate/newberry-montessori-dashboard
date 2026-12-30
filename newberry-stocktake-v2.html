@@ -294,7 +294,9 @@ html{overscroll-behavior-y:contain}
 .shop p{padding:2mm 0;border-bottom:.2mm solid #999;display:flex;gap:4mm;break-inside:avoid}.shop p i{width:5mm;height:5mm;border:.3mm solid #000;flex:none}.shop p b{margin-left:auto}
 /* the same page, small, before it is printed */
 .prev{display:flex;gap:12px;overflow-x:auto;padding:12px;border-radius:16px;background:var(--wash);overscroll-behavior-x:contain}
-.pgp{flex:none;box-sizing:border-box;width:210mm;height:297mm;overflow:hidden;background:#fff;color:#000;font-weight:400;zoom:var(--z,.3)}.prev>:first-child{margin-left:auto}.prev>:last-child{margin-right:auto}
+/* shrunk as a whole: with zoom an iPhone keeps small text at its own smallest size, and the lines land on top of each other */
+.pgw{flex:none;width:calc(210mm*var(--z,.3));height:calc(297mm*var(--z,.3));overflow:hidden;background:#fff}
+.pgp{box-sizing:border-box;width:210mm;height:297mm;overflow:hidden;background:#fff;color:#000;font-weight:400;transform:scale(var(--z,.3));transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none}.prev>:first-child{margin-left:auto}.prev>:last-child{margin-right:auto}
 .prev img{flex:none;height:min(42dvh,24rem);width:auto;background:#fff}
 .prev~.btn,.prev~.btns{position:sticky;bottom:calc(8px + var(--b));z-index:1;box-shadow:0 -4px var(--sheet),0 24px 0 14px var(--sheet)!important;border-radius:15px}
 #print{display:none}
@@ -646,8 +648,8 @@ function preview(id){return '<div class="prev" id="'+id+'" role="img"></div><p c
 function paintPreview(id,j){
   var e=$(id),p=pagesOf(j,true),t=plural(p.length,'page');
   e.style.setProperty('--z',Math.min((e.clientWidth-24)/794,innerHeight*.38/1123,.42));
-  e.innerHTML=p.map(function(x){return '<div class="pgp" aria-hidden="true">'+x+'</div>'}).join('');e.scrollLeft=0;
-  if(!j.lists&&e.firstChild.scrollHeight>e.firstChild.clientHeight+2)t='Page 1 is shown, the rest follows on more pages';
+  e.innerHTML=p.map(function(x){return '<div class="pgw" aria-hidden="true"><div class="pgp">'+x+'</div></div>'}).join('');e.scrollLeft=0;
+  if(!j.lists&&e.firstChild.firstChild.scrollHeight>e.firstChild.firstChild.clientHeight+2)t='Page 1 is shown, the rest follows on more pages';
   else if(e.scrollWidth>e.clientWidth+2)t+=', scroll sideways to see them all';
   e.tabIndex=e.scrollWidth>e.clientWidth+2?0:-1;e.setAttribute('aria-label','Preview: '+t);e.hidden=!p.length;$(id+'-n').textContent=p.length?t:''}
 var wanted=null;
