@@ -119,6 +119,57 @@ nav.tabs .plus span.pb .i{width:26px;height:26px;stroke-width:2.6;filter:drop-sh
   #view[data-tab=mats] section.card>ul.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
   #view[data-tab=mats] section.card>ul.list>li:nth-child(2){border-top:0}
 }
+/* on a computer Money sits in the side menu, so the header does not need it twice */
+nav.tabs .navm{display:none}
+@media (min-width:900px){nav.tabs .navm{display:flex}header .hb[data-act=money],#top .hb[data-act=money]{display:none}}
+/* slim scrollbars that stay inside the rounded corners */
+@media (hover:hover) and (pointer:fine){
+  .sheet::-webkit-scrollbar,html::-webkit-scrollbar{width:12px}
+  .sheet::-webkit-scrollbar-track{background:transparent;margin:24px 0}
+  html::-webkit-scrollbar-track{background:var(--paper)}
+  .sheet::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb{background:var(--field);background-clip:padding-box;border:3px solid transparent;border-radius:12px}
+  .sheet::-webkit-scrollbar-thumb:hover,html::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:padding-box}
+  @supports not selector(::-webkit-scrollbar){.sheet,html{scrollbar-width:thin;scrollbar-color:var(--field) transparent}}
+}
+/* run chart on the scoreboard: solid = tasks done, dashed = the pace needed to open on time */
+.bd-run{flex:1 1 220px;min-width:0;display:grid;gap:5px;align-self:stretch;grid-template-rows:auto minmax(52px,1fr) auto}
+.bd-key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:var(--fs-xs);font-weight:600;color:var(--board-ink-2)}
+.bd-key span{display:inline-flex;align-items:center;gap:6px}
+.bd-key span::before{content:"";width:16px;border-top:2.5px solid var(--gold-line)}
+.bd-key .nd::before{border-top-style:dashed;border-top-color:var(--need)}
+.bd-run{--gold-line:#f2c230;--need:var(--on-dark-warn)}.bd-run.ok{--need:var(--on-dark-ok)}
+.bd-plot{position:relative;display:block;border-bottom:1px solid rgba(246,243,230,.35)}
+.bd-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bd-plot path{vector-effect:non-scaling-stroke;fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.bd-plot .ar{fill:var(--gold-line);fill-opacity:.16;stroke:none}.bd-plot .dn{stroke:var(--gold-line)}
+.bd-plot .nd{stroke:var(--need);stroke-dasharray:5 6;stroke-width:2}
+.bd-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--gold-line);box-shadow:0 0 0 3px var(--board)}
+.bd-ax{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-xs);color:var(--board-ink-2)}
+/* season plan: one bar per phase, a line for today */
+.plan{padding-bottom:8px}
+.pl-axis,.pl-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px 18px}
+.pl-axis .pl-tr{height:1.5em;font-size:var(--fs-xs);font-weight:600;color:var(--muted);margin-bottom:2px}
+.pl-axis .pl-tr span{position:absolute;top:0;white-space:nowrap;padding-left:5px;border-left:1px solid var(--line)}
+.pl-row{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:10px 0;min-height:44px;cursor:pointer;align-items:center;font:inherit;color:inherit}
+.pl-nm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;align-items:baseline;min-width:0}
+.pl-nm b{font-size:var(--fs-m);font-weight:600}.pl-nm span{font-size:var(--fs-s);color:var(--muted)}.pl-nm .bad{color:var(--red)}
+.pl-tr{position:relative;display:block;height:14px}
+.pl-row .pl-tr::before{content:"";position:absolute;inset:5px 0;border-radius:4px;background:var(--accent-soft)}
+.pl-bar{position:absolute;top:0;bottom:0;min-width:8px;border-radius:7px;background:color-mix(in srgb,var(--green) 38%,var(--sheet));box-shadow:inset 0 0 0 1.5px var(--green);overflow:hidden}
+.pl-bar i{display:block;height:100%;background:var(--green)}
+.pl-bar.late{background:var(--red-soft);box-shadow:inset 0 0 0 1.5px var(--red)}.pl-bar.late i{background:var(--red)}
+.pl-now{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ball-hi);border-radius:2px}
+.pl-leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:var(--fs-s);color:var(--muted)}
+.pl-leg span{display:inline-flex;align-items:center;gap:7px}.pl-leg span::before{content:"";width:16px;height:10px;border-radius:5px;background:var(--green)}
+.pl-leg .p::before{background:color-mix(in srgb,var(--green) 38%,var(--sheet));box-shadow:inset 0 0 0 1.5px var(--green)}.pl-leg .n::before{width:2px;height:14px;background:var(--ball-hi)}
+@media (hover:hover){.pl-row:hover .pl-nm b{color:var(--accent)}}
+@media (min-width:900px){
+  .pl-axis,.pl-row{grid-template-columns:minmax(0,15.5rem) minmax(0,1fr)}.pl-axis .pl-tr{grid-column:2}
+  .pl-nm{flex-direction:column}.pl-tr{height:18px}.pl-now{top:-20px;bottom:-20px}
+}
+.pv-list{list-style:none;margin:6px 0 0;padding:0}
+.pv-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:7px 0;border-top:1px solid var(--line);font-size:var(--fs-m)}
+.pv-list li span{color:var(--muted);font-variant-numeric:tabular-nums}
 /* keyboard shortcuts, only shown on a computer with a mouse */
 .railfoot,.kbtip{display:none}
 @media (min-width:900px){
@@ -512,6 +563,7 @@ a.btn{text-decoration:none;color:inherit}
   <button type="button" class="plus" data-act="add" aria-label="Add"><span class="pb"><svg class="i"><use href="#i-plus"/></svg></span></button>
   <button type="button" data-go="log"><svg class="i"><use href="#i-wicket"/></svg><span class="nl">Site log</span></button>
   <button type="button" data-go="mats"><svg class="i"><use href="#i-kitbag"/></svg><span class="nl">Materials</span></button>
+  <button type="button" class="navm" data-act="money"><svg class="i"><use href="#i-cash"/></svg><span class="nl">Money</span></button>
 </nav>
 <div class="railfoot"><div class="thsw" role="group" aria-label="Look"><button type="button" data-thsw="auto" aria-label="Auto, follows this computer" title="Auto, follows this computer"><svg class="i"><use href="#i-device"/></svg></button><button type="button" data-thsw="light" aria-label="Light" title="Light"><svg class="i"><use href="#i-sun"/></svg></button><button type="button" data-thsw="dark" aria-label="Dark" title="Dark"><svg class="i"><use href="#i-moon"/></svg></button></div><button type="button" class="kbtip" data-act="keys">Keyboard shortcuts<span class="kbd" aria-hidden="true">?</span></button></div>
 <div id="layer"></div>
@@ -1094,6 +1146,19 @@ function boardFacts(f){
 const plates=n=>`<span class="plates">${String(n).split("").map(d=>`<i>${d}</i>`).join("")}</span>`;
 const ordn=n=>n+((n%100>=11&&n%100<=13)?"th":({1:"st",2:"nd",3:"rd"})[n%10]||"th");
 const r1=n=>(Math.round(n*10)/10).toString().replace(".",",");
+const dayGap=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+function runChart(f,b){
+  const td=today(),tg=f.set.target>td?f.set.target:"",done=f.tasks.filter(t=>t.st==="done").map(t=>t.doneOn&&t.doneOn<=td?t.doneOn:"").sort();
+  if(!b.all||(!b.dn&&!tg))return "";
+  let from=[f.set.start||f.created,...done].filter(d=>d&&d<=td).sort()[0]||td;
+  const end=tg||td,span=dayGap(from,end);if(span<2)return "";
+  const x=d=>(dayGap(from,d)/span*100).toFixed(2),y=n=>(96-n/b.all*92).toFixed(2);
+  let n=done.filter(d=>d<=from).length,p=`M0 ${y(n)}`;
+  [...new Set(done.filter(d=>d>from))].forEach(d=>{p+=`L${x(addDays(d,-1))} ${y(n)}`;n+=done.filter(q=>q===d).length;p+=`L${x(d)} ${y(n)}`});
+  p+=`L${x(td)} ${y(n)}`;
+  const need=tg&&b.left;
+  return `<span class="bd-run${need&&b.need!=null&&b.rate>=b.need?" ok":""}" aria-hidden="true"><span class="bd-key"><span>Tasks done</span>${need?'<span class="nd">Pace needed</span>':""}</span><span class="bd-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="ar" d="${p}L${x(td)} 100L0 100Z"/>${need?`<path class="nd" d="M${x(td)} ${y(n)}L100 ${y(b.all)}"/>`:""}<path class="dn" d="${p}"/></svg><span class="bd-dot" style="left:${x(td)}%;top:${y(n)}%"></span></span><span class="bd-ax"><span>${from===td?"Today":dshort(from)}</span><span>${tg?"Opening "+dshort(tg):"Today"}</span></span></span>`;
+}
 function boardV(){
   const f=F(),b=boardFacts(f),cp=curPhase(),soc=isSoc(f);
   const st=cp?phStats(cp):null,nx=cp?f.phases[f.phases.indexOf(cp)+1]:null;
@@ -1109,7 +1174,7 @@ function boardV(){
   const say=(chase+(rr?". "+rr:"")).replace(/<\/span><span/g,". <span").replace(/<[^>]+>/g," ").replace(/\s+/g," ").replace(/ ·/g,",").replace(/\s+\./g,".").trim();
   return `<button type="button" class="board tod-${timeOfDay()}" data-act="${cp?"openph":"gophases"}" data-id="${cp?cp.id:""}" aria-label="Scoreboard. ${b.dn} of ${b.all} tasks done, ${b.phDone} of ${f.phases.length} phases done.${cp?" Now: "+esc(cp.name)+", "+st.done+" of "+st.total+" tasks.":""} ${esc(say)}. Open the phase.">
    ${top}
-   <div class="bd-main"><div class="bd-cell"><span class="bd-l">Tasks done</span>${plates(b.dn)}<span class="bd-of">of ${b.all}</span></div><div class="bd-cell"><span class="bd-l">Phases done</span>${plates(b.phDone)}<span class="bd-of">of ${f.phases.length}</span></div></div>
+   <div class="bd-main"><div class="bd-cell"><span class="bd-l">Tasks done</span>${plates(b.dn)}<span class="bd-of">of ${b.all}</span></div><div class="bd-cell"><span class="bd-l">Phases done</span>${plates(b.phDone)}<span class="bd-of">of ${f.phases.length}</span></div>${runChart(f,b)}</div>
    ${cp?`<div class="bd-bat"><span class="bd-l">${soc?"Now playing":"Now batting"}</span><span class="bd-row"><b>${esc(cp.name)}</b><span class="bd-sc">${st.done} of ${st.total}</span></span>${nx?`<span class="bd-nx">${soc?"Next on":"Next in"}: ${esc(nx.name)}</span>`:""}</div>`:""}
    ${chase}${rr}
   </button>`;
@@ -1587,7 +1652,9 @@ function diarySheet(id,date){
 /* ============ views ============ */
 let tab=lsGet("nbf-tab")||"today",curPh=null,pEdit=false,matF="all",logF="all",logMode="log",docF="all";
 if(!["today","phases","log","mats"].includes(tab))tab="today";
-function go(t){tab=t;curPh=null;pEdit=false;lsSet("nbf-tab",t);render();scrollTo(0,0);$("#view").focus({preventScroll:true})}
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+function fadeView(){if(calm.matches)return;$("#view").animate?.([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:180,easing:"ease-out"})}
+function go(t){const was=tab+curPh;tab=t;curPh=null;pEdit=false;lsSet("nbf-tab",t);render();if(was!==tab+curPh)fadeView();scrollTo(0,0);$("#view").focus({preventScroll:true})}
 
 function headerV(){
   const f=F();
@@ -1627,10 +1694,61 @@ function phTile(p,i){
   const ctl=pEdit?`<div class="ped"><button type="button" class="btn icon" data-act="pren" data-id="${p.id}" aria-label="Rename ${esc(p.name)}">${ic("pencil","sm")}</button><button type="button" class="btn icon" data-act="pmv" data-id="${p.id}|-1" aria-label="Move ${esc(p.name)} up" ${i===0?"disabled":""}>${ic("up","sm")}</button><button type="button" class="btn icon" data-act="pmv" data-id="${p.id}|1" aria-label="Move ${esc(p.name)} down" ${i===F().phases.length-1?"disabled":""}>${ic("down","sm")}</button><button type="button" class="btn icon danger" data-act="pdel" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">${ic("trash","sm")}</button></div>`:"";
   return `<${pEdit?"div":"button type=\"button\""} class="ptile${now?" now":""}${s.complete?" done":""}" ${pEdit?"":`data-act="openph" data-id="${p.id}"`}><span class="pn"><span>Phase ${i+1}${now?" · now":""}</span>${ic(s.complete?"check":p.ic||"flag")}</span><h3>${esc(p.name)}</h3><span class="pp">${s.total?`${s.done} of ${s.total} tasks`:"No tasks yet"}</span><div class="meter"><i style="width:${s.total?Math.round(s.done/s.total*100):0}%"></i></div><span class="pd">${dates?dates+"<br>":""}${when}</span>${ctl}</${pEdit?"div":"button"}>`;
 }
+/* the season plan: a bar for each phase from its start to its end */
+let phView=lsGet("nbf-phv")==="plan"?"plan":"tiles";
+/* usual length of each phase in weeks; the plan stretches or shrinks them to fit between two dates */
+const PH_WEEKS={brief:2,survey:2,approve:4,quotes:3,setup:2,earth:4,drain:3,irrig:3,root:2,surface:3,grass:10,extras:3,handover:1},GROW_DAYS=GROW.length*5;
+function planDates(ph,start,target){
+  const base=addDays(start,-1),W=workDays(base,target),n=ph.length;if(!n||W<n)return null;
+  let len=ph.map(p=>PH_WEEKS[p.k]||2),tot=len.reduce((a,b)=>a+b,0);len=len.map(w=>w/tot*W);
+  /* new grass cannot be hurried: keep its eight weeks when there is any room for that */
+  const g=ph.findIndex(p=>p.k==="grass");
+  if(g>=0&&len[g]<GROW_DAYS&&W>=GROW_DAYS+(n-1)*2){const k=(W-GROW_DAYS)/(W-len[g]);len=len.map((v,i)=>i===g?GROW_DAYS:v*k)}
+  let sum=0,prev=0;
+  return ph.map((p,i)=>{sum+=len[i];const e=i===n-1?W:Math.min(W-(n-1-i),Math.max(prev+1,Math.round(sum))),r={p,start:addWork(base,prev+1),end:i===n-1?target:addWork(base,e),days:e-prev};prev=e;return r});
+}
+function planSheet(){
+  const f=F(),td=today(),open=f.phases.filter(p=>!phStats(p).complete),skip=f.phases.length-open.length,had=open.some(p=>p.start||p.end);
+  if(!open.length){toast("Every phase is done.");return}
+  const st=f.set.start>td?f.set.start:isWork(td)?td:addWork(td,1);
+  sheet("Suggest dates",`<p class="muted" style="margin:4px 0 10px">Give a start and the opening date. ${skip?`The ${plural(open.length,"phase")} still to do share the time between them.`:"The phases share the time between them."} You can change any of them after.</p>${dateField("pls",st,skip||f.set.start&&f.set.start<=td?"Start from":"Work starts",[["Today",td],["Next work day",addWork(td,1)]])}${dateField("plt",f.set.target>td?f.set.target:"","Opening date",[["In 6 months",addDays(td,182)],["In 9 months",addDays(td,273)],["In a year",addDays(td,365)]])}<div id="plp" aria-live="polite"></div>
+   <div class="foot"><button type="button" class="btn primary block" id="plv">Use these dates</button></div>`,(sh,close)=>{
+    const calc=()=>{const a=$("#pls",sh).value,b=$("#plt",sh).value;return a&&b&&b>a?planDates(open,a,b):null};
+    const upd=()=>{const a=$("#pls",sh).value,b=$("#plt",sh).value,r=calc(),g=r?.find(x=>x.p.k==="grass");
+      $("#plp",sh).innerHTML=!r?`<p class="hint">${a&&b?(b<=a?"The opening date must be after the start.":"That is too short: each phase needs at least one work day."):"Choose the opening date to see the plan."}</p>`
+        :`${g&&g.days<GROW_DAYS?`<p class="hint bad">New grass gets only ${plural(Math.round(g.days/5),"week")} here. The task list counts on ${GROW.length} weeks to grow in, so a later opening is safer.</p>`:""}${!(g&&g.days<GROW_DAYS)&&r.reduce((n,x)=>n+x.days,0)<open.reduce((n,p)=>n+(PH_WEEKS[p.k]||2),0)*3?'<p class="hint bad">This is a tight plan: most phases get about half their usual time or less.</p>':""}${had?'<p class="hint">These replace the dates you have now.</p>':""}<ul class="pv-list">${r.map(x=>`<li><b>${esc(x.p.name)}</b><span>${dshort(x.start)} to ${dshort(x.end)}</span></li>`).join("")}</ul>`};
+    $$("input",sh).forEach(i=>{i.addEventListener("change",upd);i.addEventListener("input",upd)});upd();
+    $("#plv",sh).onclick=()=>{const a=$("#pls",sh).value,b=$("#plt",sh).value;
+      if(!a)return fieldErr(sh,"pls","Choose a start date.");if(!b)return fieldErr(sh,"plt","Choose the opening date.");if(b<=a)return fieldErr(sh,"plt","The opening date must be after the start.");
+      const r=calc();if(!r)return fieldErr(sh,"plt","That is too short: each phase needs at least one work day.");
+      const old=r.map(x=>[x.p,x.p.start,x.p.end]),oset={...f.set};
+      r.forEach(x=>{x.p.start=x.start;x.p.end=x.end});if(!f.set.start)f.set.start=a;f.set.target=b;phView="plan";lsSet("nbf-phv","plan");
+      save();close();render();toast("Dates set for "+plural(r.length,"phase")+".",()=>{old.forEach(([p,s,e])=>{const q=f.phases.find(x=>x.id===p.id)||p;q.start=s;q.end=e});f.set=oset})};
+  });
+}
+/* a finished phase without dates shows when its tasks were really ticked off */
+function phSpan(p){if(p.start||p.end||!phStats(p).complete)return p;const d=phTasks(p.id).map(t=>t.doneOn).filter(Boolean).sort();return d.length?{start:d[0],end:d[d.length-1]}:p}
+function planV(){
+  const f=F(),td=today(),ds=f.phases.map(phSpan).flatMap(p=>[p.start,p.end]).filter(Boolean).sort();
+  const btn=isLead()?`<button type="button" class="btn${ds.length?" small":" primary"}" data-act="plandates">${ic("calendar","sm")}Suggest dates</button>`:"";
+  if(!ds.length)return `<div class="card empty">${ic("calendar","xl")}<h3>No dates yet</h3><p>${isLead()?"Give a start and an opening date and the app suggests dates for every phase.":"The Project Lead has not set the phase dates yet."}</p>${btn}</div>`;
+  let a=[ds[0],td].sort()[0],z=[ds[ds.length-1],f.set.target||"",td].sort().pop();if(dayGap(a,z)<14)z=addDays(a,14);
+  const span=dayGap(a,z)+1,x=d=>dayGap(a,d)/span*100,now=`<span class="pl-now" style="left:${(x(td)+50/span).toFixed(2)}%"></span>`;
+  const ms=[];for(let m=a.slice(0,8)+"01";m<=z;m=addDays(m,32).slice(0,8)+"01")ms.push(`<span style="left:${Math.max(0,x(m)).toFixed(2)}%">${new Date(m+"T12:00").toLocaleDateString("en-ZA",{month:"short"})}</span>`);
+  const canD=lvl("tasks")>=2;
+  return `<section class="card plan"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>Season plan</h2>${btn}</div><div class="pl-axis" aria-hidden="true"><span class="pl-tr">${ms.join("")}</span></div>${f.phases.map(p=>{
+    const s=phStats(p),q=phSpan(p),b=q.start||q.end,e=q.end||q.start,late=!s.complete&&p.end&&p.end<td,pc=s.total?Math.round(s.done/s.total*100):0;
+    const when=!b?(s.complete?"Done":"No dates yet"):(q.start&&q.end?dshort(q.start)+" to "+dshort(q.end):q.start?"Starts "+dshort(q.start):"Ends "+dshort(q.end))+(s.complete?" · done":late?" · late":"");
+    const l=b?x(b):0,w=b?Math.max(0,(dayGap(b,e<b?b:e)+1)/span*100):0;
+    return `<button type="button" class="pl-row" data-act="${canD?"phdates":"openph"}" data-id="${p.id}" aria-label="${esc(p.name)}. ${when}. ${s.done} of ${s.total} tasks done. ${canD?"Change the dates":"Open the phase"}."><span class="pl-nm"><b>${esc(p.name)}</b><span class="${late?"bad":""}">${when}</span></span><span class="pl-tr">${b?`<span class="pl-bar${late?" late":""}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%"><i style="width:${pc}%"></i></span>`:""}${now}</span></button>`}).join("")}
+   <p class="pl-leg" aria-hidden="true"><span>Tasks done</span><span class="p">Planned</span><span class="n">Today</span></p></section>`;
+}
+/* month names that would run into each other are left out */
+function fitPlan(){const t=$(".pl-axis .pl-tr");if(!t)return;let r=t.getBoundingClientRect().right+5;[...t.children].reverse().forEach(c=>{const q=c.getBoundingClientRect();const ok=q.right<=r-4;c.style.visibility=ok?"":"hidden";if(ok)r=q.left})}
 function phasesV(){
   if(curPh&&phase(curPh))return phaseV(phase(curPh));
-  const f=F();
-  return `<div class="page-h"><h2>Phases</h2><div class="row wr" style="gap:8px">${lvl("docs")>=1?`<button type="button" class="btn small" data-act="godocs">${ic("map","sm")}Plans</button>`:""}${isLead()?`<button type="button" class="btn small" data-act="pedit" aria-pressed="${pEdit}">${pEdit?ic("check","sm")+"Done":ic("pencil","sm")+"Edit phases"}</button>`:""}</div></div>${pEdit?`<p class="hint" style="margin:-4px 0 10px">Rename, move or remove phases. Removing a phase also removes its tasks; you can undo it.</p>`:""}<div class="ptiles">${f.phases.map(phTile).join("")}</div>${pEdit?`<button type="button" class="btn block" data-act="padd">${ic("plus")}Add a phase</button>`:""}`;
+  const f=F(),plan=phView==="plan";
+  return `<div class="page-h"><h2>Phases</h2><div class="row wr" style="gap:8px">${lvl("docs")>=1?`<button type="button" class="btn small" data-act="godocs">${ic("map","sm")}Plans</button>`:""}${isLead()&&!plan?`<button type="button" class="btn small" data-act="pedit" aria-pressed="${pEdit}">${pEdit?ic("check","sm")+"Done":ic("pencil","sm")+"Edit phases"}</button>`:""}</div></div><div class="segc" role="group" aria-label="How to show the phases">${[["tiles","Phases"],["plan","Season plan"]].map(([k,l])=>`<button type="button" data-act="phview" data-id="${k}" aria-pressed="${phView===k}">${l}</button>`).join("")}</div>${plan?planV():""}${pEdit?`<p class="hint" style="margin:-4px 0 10px">Rename, move or remove phases. Removing a phase also removes its tasks; you can undo it.</p>`:""}${plan?"":`<div class="ptiles">${f.phases.map(phTile).join("")}</div>`}${pEdit?`<button type="button" class="btn block" data-act="padd">${ic("plus")}Add a phase</button>`:""}`;
 }
 function phaseV(p){
   const s=phStats(p),i=F().phases.indexOf(p),ts=phTasks(p.id),td=today();
@@ -1696,6 +1814,7 @@ function render(){
   v.innerHTML=`<h1 class="sr">${esc(scr)}, ${esc(F().name)}</h1>`+syncLineV()+(tab==="docs"?docsV():tab==="money"?moneyV():tab==="phases"?phasesV():tab==="log"?logV():tab==="mats"?matsV():todayV());
   document.body.classList.toggle("on-today",tab==="today");v.dataset.tab=tab;v.dataset.seg=tab==="money"?moneySeg:"";
   $$("nav.tabs [data-go]").forEach(b=>{if(b.dataset.go===tab||(tab==="docs"&&b.dataset.go==="phases"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  {const m=$("nav.tabs .navm");m.hidden=lvl("money")<1;if(tab==="money")m.setAttribute("aria-current","page");else m.removeAttribute("aria-current")}
   hydrate(v);const tl=$("#tlist");if(tl)wireDrag(tl);fitPhaseNames();animPlates();
   badgeSet();
 }
@@ -1718,12 +1837,12 @@ let hdrRO=null;function watchHeader(sp){if(!sp||!window.ResizeObserver||sp.datas
 /* very large text: the bottom bar shows icons only (names are still read out) rather than spilling labels */
 function fitNav(){const n=$("nav.tabs");if(!n)return;n.classList.remove("icons");if(innerWidth>=900)return;
   const wraps=s=>{const r=document.createRange();r.selectNodeContents(s);return r.getClientRects().length>1};
-  if($$(".nl",n).some(s=>s.scrollWidth>s.parentElement.clientWidth-2||wraps(s)))n.classList.add("icons")}
+  if($$("button:not(.navm) .nl",n).some(s=>s.scrollWidth>s.parentElement.clientWidth-2||wraps(s)))n.classList.add("icons")}
 function fitTicks(){const rows=$$("#view .mtks");if(!rows.length)return;rows.forEach(r=>r.classList.remove("stack"));
   const over=rows.some(r=>[...r.querySelectorAll(".mtk")].some(b=>b.scrollWidth>b.clientWidth+1||(()=>{const t=[...b.childNodes].find(n=>n.nodeType===3);if(!t)return false;const g=document.createRange();g.selectNodeContents(t);return g.getClientRects().length>1})()));
   if(over)rows.forEach(r=>r.classList.add("stack"))}
 function fitShare(){const r=$(".shrow");if(!r)return;r.classList.remove("two");if($$("button",r).some(b=>{const sp=$("span",b);return sp&&sp.getBoundingClientRect().width>b.clientWidth-4}))r.classList.add("two")}
-function fitPhaseNames(){fitNav();fitHeader();fitShare();fitSeg();fitTicks();const hs=$$(".ptile h3");if(!hs.length)return;hs.forEach(h=>h.style.fontSize="");
+function fitPhaseNames(){fitPlan();fitNav();fitHeader();fitShare();fitSeg();fitTicks();const hs=$$(".ptile h3");if(!hs.length)return;hs.forEach(h=>h.style.fontSize="");
   const base=parseFloat(getComputedStyle(hs[0]).fontSize),min=Math.max(12,base*.8);let fz=base;
   while(fz>min&&hs.some(h=>h.scrollWidth>h.clientWidth+1)){fz=Math.max(min,fz-.5);hs.forEach(h=>h.style.fontSize=fz+"px")}
   if(hs.some(h=>h.scrollWidth>h.clientWidth+1))hs.forEach(h=>{h.style.overflowWrap="anywhere"})}
@@ -2456,7 +2575,7 @@ function lightbox(list,start,opt={}){
 
 /* ============ the one action switch ============ */
 const MONEY_ACTS=["slipexport","addquote","editquote","quotework","qaccept","lockmoney","mseg","budget","addcon","editcon","addstage","editstage","addbill","editbill","addexp","editexp","mpay","mexport"];
-const ACT_AREA={writeupd:"upd",adddeliv:"mats",sendorder:"mats",addquote:"money",qaccept:"money",adddoc:"docs",addsnag:"log",snagfix:"log",snagreopen:"log",snagclose:"lead",adddiary:"diary",addtask:"tasks",phdates:"tasks",pedit:"lead",padd:"lead",pren:"lead",pdel:"lead",pmv:"lead",photo:"log",addlog:"log",rainday:"log",mattick:"mats",matstarter:"mats",addcontact:"tasks",budget:"money",addcon:"money",addstage:"money",addbill:"money",addexp:"money",mpay:"money"};
+const ACT_AREA={writeupd:"upd",adddeliv:"mats",sendorder:"mats",addquote:"money",qaccept:"money",adddoc:"docs",addsnag:"log",snagfix:"log",snagreopen:"log",snagclose:"lead",adddiary:"diary",addtask:"tasks",phdates:"tasks",plandates:"lead",pedit:"lead",padd:"lead",pren:"lead",pdel:"lead",pmv:"lead",photo:"log",addlog:"log",rainday:"log",mattick:"mats",matstarter:"mats",addcontact:"tasks",budget:"money",addcon:"money",addstage:"money",addbill:"money",addexp:"money",mpay:"money"};
 function act(a,id){
   if((MONEY_ACTS.includes(a)||a==="money")&&lvl("money")<1){toast("Money is hidden for you.");return}
   {const ar=ACT_AREA[a];if(ar==="lead"&&!isLead()){toast("Only the Project Lead can change the phases.");return}if(ar&&ar!=="lead"&&lvl(ar)<2){toast(AREA_MSG(ar));return}}
@@ -2467,9 +2586,9 @@ function act(a,id){
    money:()=>openMoney(),lockmoney:()=>{lockMoney();toast("Money is locked.")},mseg:()=>{moneySeg=id;if(tab!=="money")go("money");else{render();scrollTo(0,0)}},budget:()=>budgetSheet(),
    addcon:()=>conSheet(),editcon:()=>conSheet(id),addstage:()=>stageSheet(id),editstage:()=>{const[c,st]=id.split("|");stageSheet(c,st)},addbill:()=>billSheet(),editbill:()=>billSheet(id),addexp:()=>expSheet(),contacts:()=>contactsSheet(),addcontact:()=>contactSheet(),editcontact:()=>contactSheet(id),editexp:()=>expSheet(id),mpay:()=>markPaid(id),mexport:()=>moneyExportSheet(),
    add:()=>addMenu(),fields:()=>fieldsSheet(),search:()=>searchSheet(),keys:()=>kbSheet(),settings:()=>settingsSheet(),weather:()=>{if(!wx||Date.now()-wx.t>30*6e4)wxLoad(true).then(render);weatherSheet()},
-   attsheet:()=>attSheet(),gophases:()=>{curPh=null;go("phases")},openph:()=>{tab="phases";lsSet("nbf-tab","phases");curPh=id;pEdit=false;render();scrollTo(0,0)},
+   attsheet:()=>attSheet(),gophases:()=>{curPh=null;go("phases")},openph:()=>{tab="phases";lsSet("nbf-tab","phases");curPh=id;pEdit=false;render();fadeView();scrollTo(0,0)},
    task:()=>taskSheet(id),addtask:()=>taskSheet(null,id),tdone:()=>toggleDone(id),
-   phdates:()=>phDatesSheet(id),pedit:()=>{pEdit=!pEdit;render()},pren:()=>phaseNameSheet(id),padd:()=>phaseNameSheet(),pdel:()=>phaseDel(id),pmv:()=>{const[k,d]=id.split("|");phaseMove(k,+d)},
+   phdates:()=>phDatesSheet(id),plandates:()=>planSheet(),phview:()=>{phView=id;lsSet("nbf-phv",id);pEdit=false;render();fadeView()},pedit:()=>{pEdit=!pEdit;render()},pren:()=>phaseNameSheet(id),padd:()=>phaseNameSheet(),pdel:()=>phaseDel(id),pmv:()=>{const[k,d]=id.split("|");phaseMove(k,+d)},
    photo:()=>photoStart(id||""),addlog:()=>logSheet(null),rainday:()=>logSheet(null,{rainOnly:true,lost:true}),editlog:()=>logSheet(id),logf:()=>{logF=id;render()},logmode:()=>{logMode=id;render()},updates:()=>updatesSheet(),writeupd:()=>writeUpdate(),weekly:()=>weeklySheet(),slides:()=>slidePickSheet(),video:()=>slideShareSheet(null),printrep:()=>reportPrint(),slipexport:()=>slipExportSheet(),adddeliv:()=>delivSheet(),editdeliv:()=>delivSheet(id),sendorder:()=>orderSheet(),addquote:()=>quoteSheet(),editquote:()=>quoteSheet(id),quotework:()=>quoteCompare(id),godocs:()=>{go("docs")},docf:()=>{docF=id;render()},adddoc:()=>docSheet(),editdoc:()=>docSheet(id),opendoc:()=>docView(id),addsnag:()=>snagSheet(),editsnag:()=>snagSheet(id),snagfix:()=>snagStep(id,"fixed"),snagclose:()=>snagStep(id,"closed"),snagreopen:()=>snagStep(id,"open"),adddiary:()=>diarySheet(null,today()),editdiary:()=>diarySheet(id),lograin:()=>{logF="rain";go("log")},
    lb:()=>lightbox(lbList,+id),
    matf:()=>{matF=id;render()},mattick:()=>matTick(id),editmat:()=>matSheet(id),matstarter:()=>matStarter()
