@@ -91,8 +91,8 @@ nav.tabs button{position:relative;flex:1 1 0;min-width:0;border:0;background:non
 nav.tabs button .i{width:24px;height:24px}
 nav.tabs button[aria-current=page]{color:var(--accent);background:var(--accent-soft)}
 nav.tabs .dot{position:absolute;top:6px;left:50%;margin-left:8px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--red);color:#fff;font-size:var(--fs-xs);line-height:18px}
-nav.tabs .plus{flex:0 0 72px;background:none}
-nav.tabs .plus span.pb{width:58px;height:58px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58'%3E%3Cg fill='none' stroke='%23f6e7d0' stroke-linecap='round'%3E%3Cpath d='M19 4c-9 14-9 36 0 50' stroke-width='1.6'/%3E%3Cpath d='M22.5 5c-8.5 14-8.5 34 0 48' stroke-width='1.2' opacity='.7'/%3E%3Cpath d='M15.6 6c-8.5 14-8.5 32 0 46M25.9 6.5c-8 14-8 31 0 45' stroke-width='2' stroke-dasharray='1.4 2.6' opacity='.9'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(circle at 34% 28%,var(--ball-hi) 0%,var(--ball) 45%,var(--ball-lo) 100%);color:#fff;display:grid;place-items:center;margin-top:-22px;box-shadow:0 0 0 5px var(--paper),0 6px 22px rgba(179,32,28,.4),inset 0 -4px 8px rgba(0,0,0,.25)}
+nav.tabs .plus{flex:0 0 86px;background:none}
+nav.tabs .plus span.pb{width:58px;height:58px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 58'%3E%3Cg transform='translate(-5 0)' fill='none' stroke='%23f6e7d0' stroke-linecap='round'%3E%3Cpath d='M19 4c-9 14-9 36 0 50' stroke-width='1.6'/%3E%3Cpath d='M22.5 5c-8.5 14-8.5 34 0 48' stroke-width='1.2' opacity='.7'/%3E%3Cpath d='M15.6 6c-8.5 14-8.5 32 0 46M25.9 6.5c-8 14-8 31 0 45' stroke-width='2' stroke-dasharray='1.4 2.6' opacity='.9'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(circle at 34% 28%,var(--ball-hi) 0%,var(--ball) 45%,var(--ball-lo) 100%);color:#fff;display:grid;place-items:center;margin-top:-22px;box-shadow:0 0 0 5px var(--paper),0 6px 22px rgba(179,32,28,.4),inset 0 -4px 8px rgba(0,0,0,.25)}
 nav.tabs .plus span.pb .i{width:26px;height:26px;stroke-width:2.6;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 @media (min-width:900px){
   body{padding-left:var(--rail)}
@@ -145,6 +145,22 @@ nav.tabs .navm{display:none}
 .bd-plot .nd{stroke:var(--need);stroke-dasharray:5 6;stroke-width:2}
 .bd-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--gold-line);box-shadow:0 0 0 3px var(--board)}
 .bd-ax{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-xs);color:var(--board-ink-2)}
+/* the field photo: the newest one large; then and now slides between two */
+.fph{position:relative;display:block;width:100%;aspect-ratio:4/3;margin:10px 0 0;padding:0;border:0;border-radius:var(--r-m);overflow:hidden;background:var(--line);cursor:pointer;font:inherit}
+.fph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fph .cap{position:absolute;bottom:10px;max-width:calc(50% - 16px);padding:5px 11px;border-radius:var(--r-pill);background:rgba(10,20,8,.72);color:#fff;font-size:var(--fs-s);font-weight:600;line-height:1.25;text-align:left}
+.fph .cap.l{left:10px}.fph .cap.r{right:10px}.fph .cap.one{left:10px;max-width:calc(100% - 20px)}
+.tn{--p:50%;cursor:ew-resize}
+.tn .nw{clip-path:inset(0 0 0 var(--p))}
+.tn .bar{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.45);pointer-events:none}
+.tn .bar span{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#163a22;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.tn .bar .i{width:18px;height:18px}
+.tn input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.tn input:focus-visible~.bar span{outline:3px solid var(--accent-2);outline-offset:3px}
+.fph+.row,#fph+.thumbs{margin-top:10px}
+.pickph .thumb{border:0}.pickph .thumb[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
+.pickph .thumb[aria-pressed=true]::after{content:"";position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/16px no-repeat}
+.pickph .thumb .dt{position:absolute;left:0;right:0;bottom:0;padding:3px 4px;background:rgba(10,20,8,.7);color:#fff;font-size:var(--fs-xs);font-weight:600;line-height:1.2}
 /* season plan: one bar per phase, a line for today */
 .plan{padding-bottom:8px}
 .pl-axis,.pl-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px 18px}
@@ -170,6 +186,17 @@ nav.tabs .navm{display:none}
 .pv-list{list-style:none;margin:6px 0 0;padding:0}
 .pv-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:7px 0;border-top:1px solid var(--line);font-size:var(--fs-m)}
 .pv-list li span{color:var(--muted);font-variant-numeric:tabular-nums}
+/* task details beside the list: the list stays in use on the left */
+body.side #toasts{right:440px}
+body.side{padding-right:440px}
+body.side .wrap{padding-right:20px}
+@media (max-width:1560px){body.side .dcols{display:block}}
+body .scrim.side{left:auto;right:0;width:440px;padding:16px 16px 16px 0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:stretch;z-index:15;animation:none}
+.scrim.side>.sheet{max-width:none;max-height:none;border:1px solid var(--line);box-shadow:var(--shadow);animation:sidein .2s ease-out}
+.scrim.side>.sheet.still{animation:none}
+@keyframes sidein{from{transform:translateX(18px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.scrim.side>.sheet{animation:none}}
+li.trow.sel{background:var(--accent-soft);border-radius:var(--r-s);box-shadow:-8px 0 0 var(--accent-soft),8px 0 0 var(--accent-soft)}
 /* keyboard shortcuts, only shown on a computer with a mouse */
 .railfoot,.kbtip{display:none}
 @media (min-width:900px){
@@ -284,14 +311,14 @@ li.trow.drag{transition:none;position:relative;z-index:5;box-shadow:0 8px 26px r
 /* materials */
 .list li.mrow{flex-wrap:wrap;align-items:flex-start;padding:10px 0}
 .mrow>.grow{flex:1 1 0}
-.mtks{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px;align-items:center}
-.mtk{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:600 var(--fs-m)/1.15 var(--body);cursor:pointer;text-align:left;min-width:0;overflow-wrap:normal;word-break:normal}
-.rainline>.i:first-child{color:var(--sky)!important}
-/* when three ticks do not fit side by side, each circle sits above its word, still one row */
-.mtks.stack .mtk{flex-direction:column;justify-content:center;gap:3px;text-align:center;min-height:56px;font-size:var(--fs-s);padding:2px 0}
-.mtc{width:28px;height:28px;border-radius:50%;border:2px solid var(--field);display:grid;place-items:center;flex:none;color:var(--tick-ink)}
-.mtk[aria-pressed=true] .mtc{background:var(--green);border-color:var(--green)}
-
+.mrow .rowbtn{flex:1 1 9rem}
+.mst{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;margin-left:auto;min-height:44px;min-width:8.6em;padding:6px 14px;border:1.5px solid var(--field);border-radius:var(--r-pill);background:none;color:var(--muted);font:600 var(--fs-m)/1.15 var(--body)}
+button.mst{cursor:pointer}
+.mst .i{width:18px;height:18px;flex:none}
+.mst.to{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.mst.ordered{background:var(--sky-soft);border-color:var(--sky);color:var(--sky)}
+.mst.got{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+@media (hover:hover){button.mst:hover{filter:brightness(.97)}}
 
 /* sheets and forms */
 .scrim{position:fixed;left:0;right:0;top:0;height:100dvh;background:rgba(10,20,8,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
@@ -456,7 +483,7 @@ html,body{overflow-x:clip}
 /* pillow push: everything you can tap sinks softly when pressed and springs back when let go */
 :where(button:not([disabled]),[role=button],li.tap,article[data-act],.tap){--push:.955;transition:transform .42s cubic-bezier(.34,1.7,.5,1),filter .3s ease,box-shadow .25s,background .15s,border-color .2s;-webkit-tap-highlight-color:transparent}
 .board,.card,.lent,.ptile,.mrow2,.conhd,li.tap,.tap,.attline,.wxc,article[data-act]{--push:.982}
-nav.tabs button,.chip,.mtk,.st,.hb,.x,.fsw{--push:.92}
+nav.tabs button,.chip,.mst,.st,.hb,.x,.fsw{--push:.92}
 nav.tabs .plus{--push:.88}
 button:not([disabled]):active,[role=button]:active,li.tap:active,article[data-act]:active,.tap:active{transform:scale(var(--push))!important;filter:brightness(.96) saturate(1.05);transition:transform .1s cubic-bezier(.3,.7,.4,1),filter .1s ease,box-shadow .1s!important}
 :root[data-theme=dark] :is(button:not([disabled]),[role=button],li.tap,article[data-act],.tap):active{filter:brightness(1.12)}
@@ -559,7 +586,7 @@ a.btn{text-decoration:none;color:inherit}
 <div class="wrap"><header class="top" id="top"></header><main id="view" tabindex="-1"></main></div>
 <nav class="tabs" aria-label="Main">
   <button type="button" data-go="today"><svg class="i"><use href="#i-umpire"/></svg><span class="nl">Today</span></button>
-  <button type="button" data-go="phases"><svg class="i"><use href="#i-board"/></svg><span class="nl">Phases</span></button>
+  <button type="button" data-go="phases"><svg class="i"><use href="#i-board"/></svg><span class="nl">Overs</span></button>
   <button type="button" class="plus" data-act="add" aria-label="Add"><span class="pb"><svg class="i"><use href="#i-plus"/></svg></span></button>
   <button type="button" data-go="log"><svg class="i"><use href="#i-wicket"/></svg><span class="nl">Site log</span></button>
   <button type="button" data-go="mats"><svg class="i"><use href="#i-kitbag"/></svg><span class="nl">Materials</span></button>
@@ -578,7 +605,7 @@ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0
 down:'<path d="M12 5v14M6 13l6 6 6-6"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
 cdown:'<path d="M6 9l6 6 6-6"/>',
 map:'<path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/>',
-plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M6 12h12"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',
 trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
 pencil:'<path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19z"/>',
@@ -707,7 +734,7 @@ let sm={};try{sm=JSON.parse(lsGet(SYNC_KEY)||"{}")||{}}catch{sm={}}
 sm.meta=sm.meta||{};sm.pendingMedia=sm.pendingMedia||[];
 const persistSync=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sm));return true}catch{return false}};
 let sb=null,syncState=sm.code?"syncing":"off",pulling=false,pushing=false,lastErr="",syncFails=0,syncRetryT=0,pushT=0;
-const AREAS=[["tasks","Phases and tasks"],["log","Site log and snags"],["diary","Daily diary"],["mats","Materials and deliveries"],["docs","Plans and documents"],["money","Money"],["upd","Updates"]];
+const AREAS=[["tasks","Tasks and dates"],["log","Site log and snags"],["diary","Daily diary"],["mats","Materials and deliveries"],["docs","Plans and documents"],["money","Money"],["upd","Updates"]];
 const shared=()=>!!sm.code;
 const isLead=()=>!shared()||!!(sm.perm&&sm.perm.manage);
 const lvl=a=>{if(!shared())return 2;const p=sm.perm||{};if(p.manage)return 2;return +((p.areas||{})[a]??0)};
@@ -777,7 +804,7 @@ function syncFail(e,where){
   clearTimeout(syncRetryT);syncRetryT=setTimeout(()=>{if(!document.hidden)syncNow()},[4000,10000,20000,30000][Math.min(syncFails-1,3)]);
 }
 const SYNC_L={off:"On this phone only",syncing:"Syncing…",ok:"Shared with the team",offline:"Offline, saved on this phone",retry:"Reconnecting…",error:"Sync problem",unavailable:"Sharing unavailable"};
-function setSync(s){const was=syncState;syncState=s;const el=$("#syncline");if(el)el.outerHTML=syncLineV();else if(was!==s&&["offline","retry","error"].includes(s)&&!closeSheet)render()}
+function setSync(s){const was=syncState;syncState=s;const el=$("#syncline");if(el)el.outerHTML=syncLineV();else if(was!==s&&["offline","retry","error"].includes(s)&&(!closeSheet||pane))render()}
 const syncLineV=()=>shared()&&["offline","retry","error","unavailable"].includes(syncState)?`<button type="button" id="syncline" class="syncline ${syncState}" data-act="syncnow">${ic("cloudoff","sm")}<span class="grow">${SYNC_L[syncState]}${syncState==="error"?". Tap to try again.":syncState==="offline"?". It sends when you are back online.":""}</span></button>`:`<span id="syncline" hidden></span>`;
 function loadSupabase(){return new Promise(res=>{if(window.supabase)return res();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=()=>res();s.onerror=()=>res();document.head.append(s)})}
 async function connect(){if(sb)return true;await loadSupabase();if(!window.supabase){setSync(navigator.onLine?"unavailable":"offline");return false}sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});return true}
@@ -824,7 +851,7 @@ async function pull(){
     }
     if(max)sm.lastPull=max;persistSync();
     if(changed){if(!S.cur||!S.fields.some(f=>f.id===S.cur))S.cur=S.fields[0]?.id||null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
-    if((changed||gotMedia)&&!closeSheet)render();
+    if((changed||gotMedia)&&(!closeSheet||pane))render();
     if(syncState!=="syncing")setSync("ok");
   }catch(e){syncFail(e,"sync pull")}
   finally{pulling=false}
@@ -934,7 +961,7 @@ function personSheet(pid){
 }
 /* read-only parts for people who may only see */
 function roSheet(sh,area){
-  $$("input,select,textarea",sh).forEach(e=>{e.disabled=true});
+  $$("input,select,textarea,[data-ms]",sh).forEach(e=>{e.disabled=true});
   $$(".foot .btn,.mic,[data-dc],[data-st],[data-l],[data-c],#lc,#lg,#tu,#tdn,.ppic button",sh).forEach(e=>e.hidden=true);
   const p=document.createElement("p");p.className="hint";p.textContent=AREA_MSG(area);sh.querySelector(".hd").after(p);
 }
@@ -999,15 +1026,21 @@ function toast(msg,undo){
   t.addEventListener("focusin",()=>clearTimeout(toastT));t.addEventListener("focusout",hide);
 }
 const undoEdit=(rec,vals)=>{const old={...rec};Object.assign(rec,vals);return()=>{Object.keys(rec).forEach(k=>delete rec[k]);Object.assign(rec,old)}};
-function sheet(title,html,onMount){
+/* pane = the task open beside the list. Moving on keeps what was typed (with Undo); X and Esc close it without saving, like any form */
+let pane=null;
+const wide=matchMedia("(min-width:1200px)");
+wide.addEventListener("change",()=>{if(!wide.matches&&pane){pane.leave();closeSheet?.()}});
+const markSel=()=>$$("li.trow").forEach(l=>l.classList.toggle("sel",!!pane&&l.dataset.tid===pane.id));
+function sheet(title,html,onMount,side){
+  if(pane&&!side)pane.leave();
   if(closeSheet)closeSheet(true);
   const last=document.activeElement,l=$("#layer");
-  l.innerHTML=`<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1"><div class="hd"><h2 id="sh-t">${esc(title)}</h2><button class="x" aria-label="Close" type="button">${ic("x")}</button></div>${html}</div></div>`;
-  document.body.classList.add("lock");$(".wrap").inert=true;$("nav.tabs").inert=true;
+  l.innerHTML=`<div class="scrim${side?" side":""}"><div class="sheet${side?.still?" still":""}" role="dialog" ${side?"":'aria-modal="true" '}aria-labelledby="sh-t" tabindex="-1"><div class="hd"><h2 id="sh-t">${esc(title)}</h2><button class="x" aria-label="Close" type="button">${ic("x")}</button></div>${html}</div></div>`;
+  if(side)document.body.classList.add("side");else{document.body.classList.add("lock");$(".wrap").inert=true;$("nav.tabs").inert=true}
   const sh=$(".sheet",l);
   if(!navPushed){try{history.pushState({nbf:1},"");navPushed=true}catch{}}
-  const close=(quiet)=>{l.innerHTML="";document.body.classList.remove("lock");$(".wrap").inert=false;$("nav.tabs").inert=false;closeSheet=null;
-    if(!quiet)setTimeout(()=>{if(!closeSheet&&navPushed){navPushed=false;backIgnore++;try{history.back()}catch{}}},90);last?.isConnected&&last.focus({preventScroll:true})};
+  const close=(quiet)=>{const was=side&&pane;l.innerHTML="";if(was){pane=null;markSel()}document.body.classList.remove("lock","side");$(".wrap").inert=false;$("nav.tabs").inert=false;closeSheet=null;
+    if(!quiet)setTimeout(()=>{if(!closeSheet&&navPushed){navPushed=false;backIgnore++;try{history.back()}catch{}}},90);if(last?.isConnected)last.focus({preventScroll:true});else if(was)$$("#view [data-act=task]").find(b=>b.dataset.id===was.id)?.focus({preventScroll:true})};
   closeSheet=close;$(".x",l).onclick=()=>close();
   $(".scrim",l).addEventListener("click",e=>{if(e.target.classList.contains("scrim"))close()});
   sh.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
@@ -1015,7 +1048,7 @@ function sheet(title,html,onMount){
   onMount?.(sh,close);fitSeg(sh);
   if(sheetRO){roSheet(sh,sheetRO);sheetRO=null}
   if(!sh.querySelector(".foot")&&!sh.querySelector("[data-choices]")){const d=document.createElement("div");d.className="foot";d.innerHTML='<button type="button" class="btn primary block">Done</button>';sh.append(d);d.firstChild.onclick=()=>close()}
-  (sh.querySelector("[data-autofocus]")||sh).focus({preventScroll:true});return close;
+  if(!side?.quiet)(sh.querySelector("[data-autofocus]")||sh).focus({preventScroll:true});return close;
 }
 addEventListener("popstate",()=>{if(backIgnore){backIgnore--;return}if(closeSheet){navPushed=false;closeSheet(true)}else if(lbClose){lbClose()}});
 function confirmSheet(title,msg,ok,fn,good){sheet(title,`<p class="muted" style="margin:4px 0 6px">${esc(msg)}</p><div class="foot"><button class="btn block${good?" primary":""}" id="yes" type="button" ${good?"":'style="background:var(--red);border-color:var(--red);color:#fff"'}>${esc(ok)}</button><button class="btn block" id="no" type="button">Cancel</button></div>`,(sh,close)=>{$("#no",sh).onclick=()=>close();$("#yes",sh).onclick=()=>{close();fn()}})}
@@ -1033,7 +1066,7 @@ function wireMics(root){if(!SR)return;$$("textarea[data-mic]",root).forEach(ta=>
 const dateField=(id,val,label,quick)=>`<label class="f" for="${id}">${label}</label><div class="chips" style="margin-bottom:8px">${(quick||[["Today",today()],["Next work day",addWork(today(),1)],["In a week",addDays(today(),7)]]).map(([l,d])=>`<button type="button" class="chip" data-dc="${d}" data-for="${id}" aria-pressed="${val===d}">${l}</button>`).join("")}</div><input id="${id}" class="t" type="date" value="${esc(val||"")}">`;
 function wireDates(root){$$("[data-dc]",root).forEach(b=>b.addEventListener("click",()=>{const i=$("#"+b.dataset.for,root);i.value=b.dataset.dc;$$(`[data-for="${b.dataset.for}"]`,root).forEach(x=>x.setAttribute("aria-pressed",x===b));i.dispatchEvent(new Event("change"))}));
   $$("input[type=date]",root).forEach(i=>i.addEventListener("change",()=>$$(`[data-for="${i.id}"]`,root).forEach(x=>x.setAttribute("aria-pressed",x.dataset.dc===i.value))))}
-const phOptions=(sel,none="No phase")=>`<option value="">${none}</option>`+F().phases.map((p,i)=>`<option value="${p.id}" ${p.id===sel?"selected":""}>${i+1}. ${esc(p.name)}</option>`).join("");
+const phOptions=(sel,none="No "+pw())=>`<option value="">${none}</option>`+F().phases.map((p,i)=>`<option value="${p.id}" ${p.id===sel?"selected":""}>${i+1}. ${esc(p.name)}</option>`).join("");
 
 /* ============ weather ============ */
 const WX_KEY="nbfields-wx";
@@ -1132,6 +1165,8 @@ function badgeSet(){let n=0;try{n=attentionItems().length}catch{}
 
 /* ============ the scoreboard: the build told like a match ============ */
 const isSoc=f=>f.kind==="soccer";
+/* cricket fields count in overs, soccer fields in phases. Messages and reports that go to other people always say phases */
+const pw=()=>isSoc(F())?"phase":"over",Pw=()=>isSoc(F())?"Phase":"Over",aPw=()=>isSoc(F())?"a phase":"an over";
 const fieldIcon=f=>isSoc(f)?"goal":"stumps";
 /* day of the build, counted like a Test match: day 1 is the start date (or the day the field was added) */
 const buildDay=(f,d=today())=>{const s=f.set.start||f.created;if(!s||d<s)return 0;return Math.round((new Date(d+"T12:00")-new Date(s+"T12:00"))/864e5)+1};
@@ -1172,9 +1207,9 @@ function boardV(){
   const wk=n=>n>0&&n<1?"under 1":String(Math.round(n));
   const rr=b.left&&b.need!=null?`<div class="bd-rr"><span>${soc?"Pace":"Run rate"} <b>${wk(b.rate)}</b> a week</span><span class="${b.rate>=b.need?"ok":"warn"}">Need <b>${wk(b.need)}</b> a week · ${b.rate>=b.need?"ahead":"behind"}</span></div>`:"";
   const say=(chase+(rr?". "+rr:"")).replace(/<\/span><span/g,". <span").replace(/<[^>]+>/g," ").replace(/\s+/g," ").replace(/ ·/g,",").replace(/\s+\./g,".").trim();
-  return `<button type="button" class="board tod-${timeOfDay()}" data-act="${cp?"openph":"gophases"}" data-id="${cp?cp.id:""}" aria-label="Scoreboard. ${b.dn} of ${b.all} tasks done, ${b.phDone} of ${f.phases.length} phases done.${cp?" Now: "+esc(cp.name)+", "+st.done+" of "+st.total+" tasks.":""} ${esc(say)}. Open the phase.">
+  return `<button type="button" class="board tod-${timeOfDay()}" data-act="${cp?"openph":"gophases"}" data-id="${cp?cp.id:""}" aria-label="Scoreboard. ${b.dn} of ${b.all} tasks done, ${b.phDone} of ${f.phases.length} ${pw()}s done.${cp?" Now: "+esc(cp.name)+", "+st.done+" of "+st.total+" tasks.":""} ${esc(say)}. Open the ${pw()}.">
    ${top}
-   <div class="bd-main"><div class="bd-cell"><span class="bd-l">Tasks done</span>${plates(b.dn)}<span class="bd-of">of ${b.all}</span></div><div class="bd-cell"><span class="bd-l">Phases done</span>${plates(b.phDone)}<span class="bd-of">of ${f.phases.length}</span></div>${runChart(f,b)}</div>
+   <div class="bd-main"><div class="bd-cell"><span class="bd-l">Tasks done</span>${plates(b.dn)}<span class="bd-of">of ${b.all}</span></div><div class="bd-cell"><span class="bd-l">${Pw()}s done</span>${plates(b.phDone)}<span class="bd-of">of ${f.phases.length}</span></div>${runChart(f,b)}</div>
    ${cp?`<div class="bd-bat"><span class="bd-l">${soc?"Now playing":"Now batting"}</span><span class="bd-row"><b>${esc(cp.name)}</b><span class="bd-sc">${st.done} of ${st.total}</span></span>${nx?`<span class="bd-nx">${soc?"Next on":"Next in"}: ${esc(nx.name)}</span>`:""}</div>`:""}
    ${chase}${rr}
   </button>`;
@@ -1325,7 +1360,7 @@ function snagSheet(id,ph){
   sheet(s?"Snag":"Report a snag",`
    <label class="f" for="sx1">What is wrong</label><textarea id="sx1" class="t" data-mic placeholder="For example: water pooling at the north-east corner after rain">${esc(s?.text||"")}</textarea>
    ${mediaPickerV("Photos")}
-   <label class="f" for="sx2">Phase</label><select id="sx2" class="t">${phOptions(s?.ph||ph||curPhase()?.id||"")}</select>
+   <label class="f" for="sx2">${Pw()}</label><select id="sx2" class="t">${phOptions(s?.ph||ph||curPhase()?.id||"")}</select>
    <label class="f" for="sx3">Who should fix it</label><input id="sx3" class="t" list="sxl" value="${esc(s?.fixer||"")}" autocomplete="off"><datalist id="sxl">${names().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
    ${dateField("sx4",s?.date||today(),"Reported on",[["Today",today()],["Yesterday",addDays(today(),-1)]])}
    <div class="foot"><button type="button" class="btn primary block" id="sxv">${s?"Save":"Report the snag"}</button>${s?`<button type="button" class="btn danger block" id="sxx">${ic("trash","sm")}Delete this snag</button>`:""}</div>`,(sh,close)=>{
@@ -1350,7 +1385,7 @@ function docsV(){
   const f=F(),all=f.docs.filter(docVisible).sort((a,b)=>(b.date||"").localeCompare(a.date||"")),types=[...new Set(all.map(d=>d.type))];
   if(docF!=="all"&&!types.includes(docF))docF="all";
   const list=all.filter(d=>docF==="all"||d.type===docF);
-  let html=`<div class="phead"><button type="button" class="back" data-act="gophases">${ic("left","sm")}All phases</button></div><div class="page-h"><h2>Plans and documents</h2></div>`;
+  let html=`<div class="phead"><button type="button" class="back" data-act="gophases">${ic("left","sm")}All ${pw()}s</button></div><div class="page-h"><h2>Plans and documents</h2></div>`;
   if(!all.length)return html+`<div class="card empty">${ic("map","xl")}<h3>No plans yet</h3><p>Keep the drawings, surveys, soil test reports and approvals here, as photos or PDF files. Open, share or print them from the site.</p>${lvl("docs")>=2?`<button type="button" class="btn primary" data-act="adddoc">${ic("plus")}Add a plan or document</button>`:""}</div>`;
   if(types.length>1)html+=`<div class="chips" role="group" aria-label="Show" style="margin-bottom:10px">${[["all","All"],...DOC_T.filter(t=>types.includes(t[0]))].map(([k,l])=>`<button type="button" class="chip" data-act="docf" data-id="${k}" aria-pressed="${docF===k}">${l}</button>`).join("")}</div>`;
   if(lvl("docs")>=2)html+=`<button type="button" class="btn block" style="margin-bottom:12px" data-act="adddoc">${ic("plus")}Add a plan or document</button>`;
@@ -1385,7 +1420,7 @@ function docSheet(id){
    <label class="f">Files</label><ul class="list" id="dcl"></ul>
    <div class="row" style="gap:8px"><button type="button" class="btn grow" id="dcc">${ic("camera")}Photo of a page</button><button type="button" class="btn grow" id="dcf">${ic("download")}Choose files</button></div>
    <p class="hint">Photos or PDF files. Several pages are fine.</p>
-   <label class="f" for="dc2">Phase</label><select id="dc2" class="t">${phOptions(d?.ph||"")}</select>
+   <label class="f" for="dc2">${Pw()}</label><select id="dc2" class="t">${phOptions(d?.ph||"")}</select>
    ${dateField("dc3",d?.date||today(),"Date",[["Today",today()]])}
    <label class="f" for="dc4">Notes</label><textarea id="dc4" class="t" data-mic placeholder="What changed in this revision, who sent it">${esc(d?.note||"")}</textarea>
    <div class="foot"><button type="button" class="btn primary block" id="dcv">${d?"Save":"Add the document"}</button>${d?`<button type="button" class="btn danger block" id="dcx">${ic("trash","sm")}Delete this document</button>`:""}</div>`,(sh,close)=>{
@@ -1447,10 +1482,10 @@ function delivSheet(id){
 }
 /* the order list, ready to send to each supplier on WhatsApp */
 function orderSheet(){
-  const f=F(),list=f.mats.filter(m=>m.toOrd&&m.status==="need");if(!list.length){toast("Nothing is ticked To order.");return}
+  const f=F(),list=f.mats.filter(m=>m.toOrd&&m.status==="need");if(!list.length){toast("Nothing is marked To order.");return}
   const g={};list.forEach(m=>(g[m.sup||"Any supplier"]=g[m.sup||"Any supplier"]||[]).push(m));
   const text=(sup,ms)=>[`*Order for Newberry House, ${f.name}*`,dlong(today()),"",...ms.map(m=>`- ${m.name}${m.qty?": "+m.qty+" "+(m.unit||""):""}${m.due?" (needed by "+dshort(m.due)+")":""}`),"",`Please confirm the price and the delivery date. Thank you.`].join("\n");
-  sheet("Send the order",`<p class="muted small" style="margin:0 0 8px">${plural(list.length,"material")} ticked To order, by supplier. Each one opens WhatsApp with the message ready.</p>
+  sheet("Send the order",`<p class="muted small" style="margin:0 0 8px">${plural(list.length,"material")} marked To order, by supplier. Each one opens WhatsApp with the message ready.</p>
    ${Object.entries(g).map(([sup,ms],i)=>`<section class="card" style="margin-bottom:10px"><h2>${esc(sup)}</h2><pre class="ordtx">${esc(text(sup,ms))}</pre><div class="row wr" style="gap:8px"><button type="button" class="btn small primary" data-send="${i}">${ic("share","sm")}Send</button><button type="button" class="btn small" data-ord="${i}">Mark ordered</button></div></section>`).join("")}`,(sh,close)=>{
     const groups=Object.entries(g);
     $$("[data-send]",sh).forEach(b=>b.onclick=()=>{const[sup,ms]=groups[+b.dataset.send];const c=(S.cons||[]).find(x=>x.name===sup);const t=text(sup,ms);if(c&&telOf(c.phone)&&!navigator.share)window.open("https://wa.me/"+telOf(c.phone).replace(/^0/,"27")+"?text="+encodeURIComponent(t),"_blank","noopener");else shareText(t)});
@@ -1507,9 +1542,9 @@ function slidePickSheet(forVideo){
   const ph=cnt(x=>x.l.ph||""),mo=cnt(x=>(x.l.date||"").slice(0,7)),phs=F().phases.filter(p=>ph.has(p.id)),months=[...mo.keys()].sort();
   let pick=null;const key=x=>!x?"all":x.ph?"p:"+x.ph:"m:"+x.month;
   const chip=(x,l,n)=>`<button type="button" class="chip" data-k="${key(x)}" aria-pressed="${key(x)===key(pick)}">${esc(l)}<span class="sr">,</span> ${n}</button>`;
-  sheet(forVideo?"Video for WhatsApp":"Slideshow",`<p class="muted small" style="margin:0 0 8px">Show the whole field, or one phase or one month. The number is how many photos.</p>
+  sheet(forVideo?"Video for WhatsApp":"Slideshow",`<p class="muted small" style="margin:0 0 8px">Show the whole field, or one ${pw()} or one month. The number is how many photos.</p>
    <div class="chips">${chip(null,"Whole field",all.length)}</div>
-   ${phs.length>1?`<div class="sec">Phase</div><div class="chips">${phs.map(p=>chip({ph:p.id},p.name,ph.get(p.id))).join("")}</div>`:""}
+   ${phs.length>1?`<div class="sec">${Pw()}</div><div class="chips">${phs.map(p=>chip({ph:p.id},p.name,ph.get(p.id))).join("")}</div>`:""}
    ${months.length>1?`<div class="sec">Month</div><div class="chips">${months.map(m=>chip({month:m},slideLabel({month:m}),mo.get(m))).join("")}</div>`:""}
    <div class="foot"><button type="button" class="btn primary block" id="slgo">${ic(forVideo?"film":"play")}${forVideo?"Next":"Play"}</button></div>`,(sh,close)=>{
     const map=new Map([["all",null],...phs.map(p=>["p:"+p.id,{ph:p.id}]),...months.map(m=>["m:"+m,{month:m}])]);
@@ -1654,7 +1689,8 @@ let tab=lsGet("nbf-tab")||"today",curPh=null,pEdit=false,matF="all",logF="all",l
 if(!["today","phases","log","mats"].includes(tab))tab="today";
 const calm=matchMedia("(prefers-reduced-motion:reduce)");
 function fadeView(){if(calm.matches)return;$("#view").animate?.([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:180,easing:"ease-out"})}
-function go(t){const was=tab+curPh;tab=t;curPh=null;pEdit=false;lsSet("nbf-tab",t);render();if(was!==tab+curPh)fadeView();scrollTo(0,0);$("#view").focus({preventScroll:true})}
+const paneOff=()=>{if(pane){pane.leave();closeSheet?.()}};
+function go(t){paneOff();const was=tab+curPh;tab=t;curPh=null;pEdit=false;lsSet("nbf-tab",t);render();if(was!==tab+curPh)fadeView();scrollTo(0,0);$("#view").focus({preventScroll:true})}
 
 function headerV(){
   const f=F();
@@ -1669,6 +1705,45 @@ function taskRow(t,showPh){
 const thumbsV=(list,max=8)=>list.length?`<div class="thumbs">${list.slice(0,max).map((p,i)=>`<button type="button" class="thumb" data-m="${p.m}" data-act="lb" data-id="${i}" aria-label="Open photo ${i+1}">${i===max-1&&list.length>max?`<span class="more">+${list.length-max+1}</span>`:""}</button>`).join("")}</div>`:"";
 let lbList=[];
 
+/* the big photo. Videos and photos not yet on this phone are passed over */
+let tnOn=null,tnP=50;
+const okPic=p=>!!p&&urls.has(p.m)&&!isVid(p.m)&&/^image\//.test(mtype.get(p.m)||"image/");
+function fphPair(pics){
+  const f=F(),nowP=pics.find(p=>p.m===f.set.now&&okPic(p))||pics.find(okPic),rest=pics.filter(p=>p!==nowP&&okPic(p));
+  const thenP=rest.find(p=>p.m===f.set.then)||rest[rest.length-1];return{nowP,thenP,picked:!!(f.set.then&&thenP&&thenP.m===f.set.then)};
+}
+function fphV(pics){
+  const{nowP,thenP,picked}=fphPair(pics);if(!nowP)return '<span class="fph" aria-hidden="true"></span>';
+  const on=thenP&&(tnOn??picked),i=pics.indexOf(nowP),im=(p,c)=>`<img class="${c}" src="${urls.get(p.m)}" alt="" draggable="false">`;
+  const fig=on?`<div class="fph tn" style="--p:${tnP}%">${im(thenP,"th")}${im(nowP,"nw")}<input type="range" min="0" max="100" value="${tnP}" aria-label="Slide between then and now" aria-valuetext="${100-tnP}% now"><span class="bar" aria-hidden="true"><span>${ic("left","sm")}${ic("chev","sm")}</span></span><span class="cap l">Then · ${esc(dshort(thenP.l.date))}</span><span class="cap r">Now · ${esc(dshort(nowP.l.date))}</span></div>`
+    :`<button type="button" class="fph" data-act="lb" data-id="${i}" aria-label="Open the newest photo, ${esc(dlabel(nowP.l.date))}">${im(nowP,"")}<span class="cap one">${esc(dlabel(nowP.l.date))}${nowP.l.ph?" · "+esc(phName(nowP.l.ph)):""}</span></button>`;
+  return fig+(thenP?`<div class="row wr" style="gap:8px"><button type="button" class="btn small" data-act="tnow" aria-pressed="${!!on}">${ic(on?"image":"swap","sm")}${on?"Newest photo":"Then and now"}</button>${on&&isLead()?`<button type="button" class="btn small" data-act="tnpick">${ic("pencil","sm")}Choose photos</button>`:""}</div>`:"");
+}
+/* photos live in this phone's store: read what is needed, then draw */
+async function fphMount(){
+  const box=$("#fph");if(!box)return;const pics=allPhotos(),f=F(),find=async l=>{for(const p of l){await mUrl(p.m);if(okPic(p))return p}};
+  const wire=()=>{const r=$(".tn input",box);if(r)r.oninput=()=>{tnP=+r.value;r.parentElement.style.setProperty("--p",tnP+"%");r.setAttribute("aria-valuetext",(100-tnP)+"% now")}};
+  if($(".tn,button.fph",box))wire();
+  const n=await find(pics);if(!n){if(box.isConnected){box.innerHTML=pics.length===1?thumbsV(pics,4):"";hydrate(box)}return}
+  await find(pics.slice().reverse().filter(p=>p!==n));for(const m of [f.set.then,f.set.now])if(m)await mUrl(m);
+  if(!box.isConnected||F()!==f)return;const h=fphV(pics);if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h;wire()}
+}
+function tnPick(){
+  const f=F(),pics=allPhotos(),{nowP,thenP}=fphPair(pics);let a=thenP?.m||"",b=f.set.now||"";
+  const grid=(k,cur)=>`<div class="thumbs pickph" data-k="${k}">${(k==="a"?pics.slice().reverse():pics).slice(0,40).map(p=>`<button type="button" class="thumb" data-m="${p.m}" data-pk="${p.m}" aria-pressed="${cur===p.m}" aria-label="Photo from ${esc(dlabel(p.l.date))}${p.l.ph?", "+esc(phName(p.l.ph)):""}"><span class="dt">${esc(dshort(p.l.date))}</span></button>`).join("")}</div>`;
+  sheet("Then and now",`<p class="muted" style="margin:4px 0 6px">Pick two photos taken from the same spot. The whole team sees your choice.</p>
+   <h3 style="margin:12px 0 8px">Then</h3>${grid("a",a)}
+   <h3 style="margin:16px 0 8px">Now</h3><div class="chips" style="margin-bottom:10px"><button type="button" class="chip" id="tnl" aria-pressed="${!b}">Always the newest photo</button></div>${grid("b",b)}
+   <p class="hint bad" id="tne" role="alert"></p><div class="foot"><button type="button" class="btn primary block" id="tns">Save</button></div>`,(sh,close)=>{
+    hydrate(sh).then(()=>$$(".pickph .thumb",sh).forEach(t=>{if(!$("img",t))t.remove()}));
+    const mark=()=>{$$("[data-k=a] [data-pk]",sh).forEach(x=>x.setAttribute("aria-pressed",x.dataset.pk===a));$$("[data-k=b] [data-pk]",sh).forEach(x=>x.setAttribute("aria-pressed",x.dataset.pk===b));$("#tnl",sh).setAttribute("aria-pressed",!b);$("#tne",sh).textContent=""};
+    $$("[data-pk]",sh).forEach(x=>x.onclick=()=>{if(x.closest("[data-k=a]"))a=x.dataset.pk;else b=x.dataset.pk;mark()});
+    $("#tnl",sh).onclick=()=>{b="";mark()};
+    $("#tns",sh).onclick=()=>{const n=b||pics.find(okPic)?.m;if(!a||a===n){$("#tne",sh).textContent=a?"Then and now are the same photo. Pick another one.":"Pick a photo for Then.";return}
+      const old={...f.set};f.set.then=a;f.set.now=b;tnOn=true;save();close();render();toast("Then and now saved.",()=>{f.set.then=old.then||"";f.set.now=old.now||""})};
+  });
+}
+
 function todayV(){
   const f=F(),cp=curPhase(),all=f.tasks.length,dn=f.tasks.filter(t=>t.st==="done").length,idx=cp?f.phases.indexOf(cp)+1:0,s=f.set;
   const left=s.target?workDays(today(),s.target):null;
@@ -1679,10 +1754,10 @@ function todayV(){
   const pics=allPhotos();lbList=pics;
   /* order: how we are doing, what needs you, what to do next, then the weather and the photos */
   return `<div class="dcols"><div class="dcol">`+hero+sinceV()+attentionV()+updatesCardV()+
-   `<section class="card"><div class="row" style="justify-content:space-between"><h2>Next up</h2><button type="button" class="btn link small" data-act="gophases">All phases</button></div>${next.length?`<ul class="list">${next.map(t=>taskRow(t,true)).join("")}</ul>`:`<p class="muted small">No open tasks. Well done.</p>`}</section></div><div class="dcol">`+
+   `<section class="card"><div class="row" style="justify-content:space-between"><h2>Next up</h2><button type="button" class="btn link small" data-act="gophases">All ${pw()}s</button></div>${next.length?`<ul class="list">${next.map(t=>taskRow(t,true)).join("")}</ul>`:`<p class="muted small">No open tasks. Well done.</p>`}</section></div><div class="dcol">`+
    wxCard()+
    `<button type="button" class="attline rainline" data-act="lograin">${ic("rain","sm")}<span class="grow">This month: ${plural(rd,"rain day")} · ${plural(ld,"lost work day")}</span>${ic("chev","sm")}</button>`+
-   `<section class="card"><div class="row" style="justify-content:space-between"><h2>Latest photos</h2>${pics.length?`<button type="button" class="btn link small" data-go="log">Site log</button>`:""}</div>${pics.length?thumbsV(pics,8):`<div class="empty" style="padding:10px 4px"><p>Photos from the site log appear here.</p><button type="button" class="btn" data-act="photo">${ic("camera")}Add a photo</button></div>`}</section>`+shareCardV()+consCard()+`</div></div>`;
+   `<section class="card"><div class="row" style="justify-content:space-between"><h2>${pics.length?"The field in photos":"Latest photos"}</h2>${pics.length?`<button type="button" class="btn link small" data-go="log">Site log</button>`:""}</div>${pics.length?`<div id="fph">${fphV(pics)}</div>${pics.length>1?thumbsV(pics,4):""}`:`<div class="empty" style="padding:10px 4px"><p>Photos from the site log appear here.</p><button type="button" class="btn" data-act="photo">${ic("camera")}Add a photo</button></div>`}</section>`+shareCardV()+consCard()+`</div></div>`;
 }
 
 function phTile(p,i){
@@ -1692,7 +1767,7 @@ function phTile(p,i){
   else if(p.end){const w=workDays(td,p.end);when=w>0?plural(w,"work day")+" left":w===0?"Ends today":`<span class="bad">${plural(-w,"work day")} late</span>`}
   const dates=p.start||p.end?`${p.start?dshort(p.start):"…"} to ${p.end?dshort(p.end):"…"}`:"";
   const ctl=pEdit?`<div class="ped"><button type="button" class="btn icon" data-act="pren" data-id="${p.id}" aria-label="Rename ${esc(p.name)}">${ic("pencil","sm")}</button><button type="button" class="btn icon" data-act="pmv" data-id="${p.id}|-1" aria-label="Move ${esc(p.name)} up" ${i===0?"disabled":""}>${ic("up","sm")}</button><button type="button" class="btn icon" data-act="pmv" data-id="${p.id}|1" aria-label="Move ${esc(p.name)} down" ${i===F().phases.length-1?"disabled":""}>${ic("down","sm")}</button><button type="button" class="btn icon danger" data-act="pdel" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">${ic("trash","sm")}</button></div>`:"";
-  return `<${pEdit?"div":"button type=\"button\""} class="ptile${now?" now":""}${s.complete?" done":""}" ${pEdit?"":`data-act="openph" data-id="${p.id}"`}><span class="pn"><span>Phase ${i+1}${now?" · now":""}</span>${ic(s.complete?"check":p.ic||"flag")}</span><h3>${esc(p.name)}</h3><span class="pp">${s.total?`${s.done} of ${s.total} tasks`:"No tasks yet"}</span><div class="meter"><i style="width:${s.total?Math.round(s.done/s.total*100):0}%"></i></div><span class="pd">${dates?dates+"<br>":""}${when}</span>${ctl}</${pEdit?"div":"button"}>`;
+  return `<${pEdit?"div":"button type=\"button\""} class="ptile${now?" now":""}${s.complete?" done":""}" ${pEdit?"":`data-act="openph" data-id="${p.id}"`}><span class="pn"><span>${Pw()} ${i+1}${now?" · now":""}</span>${ic(s.complete?"check":p.ic||"flag")}</span><h3>${esc(p.name)}</h3><span class="pp">${s.total?`${s.done} of ${s.total} tasks`:"No tasks yet"}</span><div class="meter"><i style="width:${s.total?Math.round(s.done/s.total*100):0}%"></i></div><span class="pd">${dates?dates+"<br>":""}${when}</span>${ctl}</${pEdit?"div":"button"}>`;
 }
 /* the season plan: a bar for each phase from its start to its end */
 let phView=lsGet("nbf-phv")==="plan"?"plan":"tiles";
@@ -1709,21 +1784,21 @@ function planDates(ph,start,target){
 }
 function planSheet(){
   const f=F(),td=today(),open=f.phases.filter(p=>!phStats(p).complete),skip=f.phases.length-open.length,had=open.some(p=>p.start||p.end);
-  if(!open.length){toast("Every phase is done.");return}
+  if(!open.length){toast(`Every ${pw()} is done.`);return}
   const st=f.set.start>td?f.set.start:isWork(td)?td:addWork(td,1);
-  sheet("Suggest dates",`<p class="muted" style="margin:4px 0 10px">Give a start and the opening date. ${skip?`The ${plural(open.length,"phase")} still to do share the time between them.`:"The phases share the time between them."} You can change any of them after.</p>${dateField("pls",st,skip||f.set.start&&f.set.start<=td?"Start from":"Work starts",[["Today",td],["Next work day",addWork(td,1)]])}${dateField("plt",f.set.target>td?f.set.target:"","Opening date",[["In 6 months",addDays(td,182)],["In 9 months",addDays(td,273)],["In a year",addDays(td,365)]])}<div id="plp" aria-live="polite"></div>
+  sheet("Suggest dates",`<p class="muted" style="margin:4px 0 10px">Give a start and the opening date. ${skip?`The ${plural(open.length,pw())} still to do share the time between them.`:`The ${pw()}s share the time between them.`} You can change any of them after.</p>${dateField("pls",st,skip||f.set.start&&f.set.start<=td?"Start from":"Work starts",[["Today",td],["Next work day",addWork(td,1)]])}${dateField("plt",f.set.target>td?f.set.target:"","Opening date",[["In 6 months",addDays(td,182)],["In 9 months",addDays(td,273)],["In a year",addDays(td,365)]])}<div id="plp" aria-live="polite"></div>
    <div class="foot"><button type="button" class="btn primary block" id="plv">Use these dates</button></div>`,(sh,close)=>{
     const calc=()=>{const a=$("#pls",sh).value,b=$("#plt",sh).value;return a&&b&&b>a?planDates(open,a,b):null};
     const upd=()=>{const a=$("#pls",sh).value,b=$("#plt",sh).value,r=calc(),g=r?.find(x=>x.p.k==="grass");
-      $("#plp",sh).innerHTML=!r?`<p class="hint">${a&&b?(b<=a?"The opening date must be after the start.":"That is too short: each phase needs at least one work day."):"Choose the opening date to see the plan."}</p>`
-        :`${g&&g.days<GROW_DAYS?`<p class="hint bad">New grass gets only ${plural(Math.round(g.days/5),"week")} here. The task list counts on ${GROW.length} weeks to grow in, so a later opening is safer.</p>`:""}${!(g&&g.days<GROW_DAYS)&&r.reduce((n,x)=>n+x.days,0)<open.reduce((n,p)=>n+(PH_WEEKS[p.k]||2),0)*3?'<p class="hint bad">This is a tight plan: most phases get about half their usual time or less.</p>':""}${had?'<p class="hint">These replace the dates you have now.</p>':""}<ul class="pv-list">${r.map(x=>`<li><b>${esc(x.p.name)}</b><span>${dshort(x.start)} to ${dshort(x.end)}</span></li>`).join("")}</ul>`};
+      $("#plp",sh).innerHTML=!r?`<p class="hint">${a&&b?(b<=a?"The opening date must be after the start.":`That is too short: each ${pw()} needs at least one work day.`):"Choose the opening date to see the plan."}</p>`
+        :`${g&&g.days<GROW_DAYS?`<p class="hint bad">New grass gets only ${plural(Math.round(g.days/5),"week")} here. The task list counts on ${GROW.length} weeks to grow in, so a later opening is safer.</p>`:""}${!(g&&g.days<GROW_DAYS)&&r.reduce((n,x)=>n+x.days,0)<open.reduce((n,p)=>n+(PH_WEEKS[p.k]||2),0)*3?`<p class="hint bad">This is a tight plan: most ${pw()}s get about half their usual time or less.</p>`:""}${had?'<p class="hint">These replace the dates you have now.</p>':""}<ul class="pv-list">${r.map(x=>`<li><b>${esc(x.p.name)}</b><span>${dshort(x.start)} to ${dshort(x.end)}</span></li>`).join("")}</ul>`};
     $$("input",sh).forEach(i=>{i.addEventListener("change",upd);i.addEventListener("input",upd)});upd();
     $("#plv",sh).onclick=()=>{const a=$("#pls",sh).value,b=$("#plt",sh).value;
       if(!a)return fieldErr(sh,"pls","Choose a start date.");if(!b)return fieldErr(sh,"plt","Choose the opening date.");if(b<=a)return fieldErr(sh,"plt","The opening date must be after the start.");
-      const r=calc();if(!r)return fieldErr(sh,"plt","That is too short: each phase needs at least one work day.");
+      const r=calc();if(!r)return fieldErr(sh,"plt",`That is too short: each ${pw()} needs at least one work day.`);
       const old=r.map(x=>[x.p,x.p.start,x.p.end]),oset={...f.set};
       r.forEach(x=>{x.p.start=x.start;x.p.end=x.end});if(!f.set.start)f.set.start=a;f.set.target=b;phView="plan";lsSet("nbf-phv","plan");
-      save();close();render();toast("Dates set for "+plural(r.length,"phase")+".",()=>{old.forEach(([p,s,e])=>{const q=f.phases.find(x=>x.id===p.id)||p;q.start=s;q.end=e});f.set=oset})};
+      save();close();render();toast("Dates set for "+plural(r.length,pw())+".",()=>{old.forEach(([p,s,e])=>{const q=f.phases.find(x=>x.id===p.id)||p;q.start=s;q.end=e});f.set=oset})};
   });
 }
 /* a finished phase without dates shows when its tasks were really ticked off */
@@ -1731,7 +1806,7 @@ function phSpan(p){if(p.start||p.end||!phStats(p).complete)return p;const d=phTa
 function planV(){
   const f=F(),td=today(),ds=f.phases.map(phSpan).flatMap(p=>[p.start,p.end]).filter(Boolean).sort();
   const btn=isLead()?`<button type="button" class="btn${ds.length?" small":" primary"}" data-act="plandates">${ic("calendar","sm")}Suggest dates</button>`:"";
-  if(!ds.length)return `<div class="card empty">${ic("calendar","xl")}<h3>No dates yet</h3><p>${isLead()?"Give a start and an opening date and the app suggests dates for every phase.":"The Project Lead has not set the phase dates yet."}</p>${btn}</div>`;
+  if(!ds.length)return `<div class="card empty">${ic("calendar","xl")}<h3>No dates yet</h3><p>${isLead()?`Give a start and an opening date and the app suggests dates for every ${pw()}.`:"The Project Lead has not set the dates yet."}</p>${btn}</div>`;
   let a=[ds[0],td].sort()[0],z=[ds[ds.length-1],f.set.target||"",td].sort().pop();if(dayGap(a,z)<14)z=addDays(a,14);
   const span=dayGap(a,z)+1,x=d=>dayGap(a,d)/span*100,now=`<span class="pl-now" style="left:${(x(td)+50/span).toFixed(2)}%"></span>`;
   const ms=[];for(let m=a.slice(0,8)+"01";m<=z;m=addDays(m,32).slice(0,8)+"01")ms.push(`<span style="left:${Math.max(0,x(m)).toFixed(2)}%">${new Date(m+"T12:00").toLocaleDateString("en-ZA",{month:"short"})}</span>`);
@@ -1740,7 +1815,7 @@ function planV(){
     const s=phStats(p),q=phSpan(p),b=q.start||q.end,e=q.end||q.start,late=!s.complete&&p.end&&p.end<td,pc=s.total?Math.round(s.done/s.total*100):0;
     const when=!b?(s.complete?"Done":"No dates yet"):(q.start&&q.end?dshort(q.start)+" to "+dshort(q.end):q.start?"Starts "+dshort(q.start):"Ends "+dshort(q.end))+(s.complete?" · done":late?" · late":"");
     const l=b?x(b):0,w=b?Math.max(0,(dayGap(b,e<b?b:e)+1)/span*100):0;
-    return `<button type="button" class="pl-row" data-act="${canD?"phdates":"openph"}" data-id="${p.id}" aria-label="${esc(p.name)}. ${when}. ${s.done} of ${s.total} tasks done. ${canD?"Change the dates":"Open the phase"}."><span class="pl-nm"><b>${esc(p.name)}</b><span class="${late?"bad":""}">${when}</span></span><span class="pl-tr">${b?`<span class="pl-bar${late?" late":""}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%"><i style="width:${pc}%"></i></span>`:""}${now}</span></button>`}).join("")}
+    return `<button type="button" class="pl-row" data-act="${canD?"phdates":"openph"}" data-id="${p.id}" aria-label="${esc(p.name)}. ${when}. ${s.done} of ${s.total} tasks done. ${canD?"Change the dates":"Open the "+pw()}."><span class="pl-nm"><b>${esc(p.name)}</b><span class="${late?"bad":""}">${when}</span></span><span class="pl-tr">${b?`<span class="pl-bar${late?" late":""}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%"><i style="width:${pc}%"></i></span>`:""}${now}</span></button>`}).join("")}
    <p class="pl-leg" aria-hidden="true"><span>Tasks done</span><span class="p">Planned</span><span class="n">Today</span></p></section>`;
 }
 /* month names that would run into each other are left out */
@@ -1748,17 +1823,17 @@ function fitPlan(){const t=$(".pl-axis .pl-tr");if(!t)return;let r=t.getBounding
 function phasesV(){
   if(curPh&&phase(curPh))return phaseV(phase(curPh));
   const f=F(),plan=phView==="plan";
-  return `<div class="page-h"><h2>Phases</h2><div class="row wr" style="gap:8px">${lvl("docs")>=1?`<button type="button" class="btn small" data-act="godocs">${ic("map","sm")}Plans</button>`:""}${isLead()&&!plan?`<button type="button" class="btn small" data-act="pedit" aria-pressed="${pEdit}">${pEdit?ic("check","sm")+"Done":ic("pencil","sm")+"Edit phases"}</button>`:""}</div></div><div class="segc" role="group" aria-label="How to show the phases">${[["tiles","Phases"],["plan","Season plan"]].map(([k,l])=>`<button type="button" data-act="phview" data-id="${k}" aria-pressed="${phView===k}">${l}</button>`).join("")}</div>${plan?planV():""}${pEdit?`<p class="hint" style="margin:-4px 0 10px">Rename, move or remove phases. Removing a phase also removes its tasks; you can undo it.</p>`:""}${plan?"":`<div class="ptiles">${f.phases.map(phTile).join("")}</div>`}${pEdit?`<button type="button" class="btn block" data-act="padd">${ic("plus")}Add a phase</button>`:""}`;
+  return `<div class="page-h"><h2>${Pw()}s</h2><div class="row wr" style="gap:8px">${lvl("docs")>=1?`<button type="button" class="btn small" data-act="godocs">${ic("map","sm")}Plans</button>`:""}${isLead()&&!plan?`<button type="button" class="btn small" data-act="pedit" aria-pressed="${pEdit}">${pEdit?ic("check","sm")+"Done":ic("pencil","sm")+"Edit "+pw()+"s"}</button>`:""}</div></div><div class="segc" role="group" aria-label="How to show the ${pw()}s">${[["tiles",Pw()+"s"],["plan","Season plan"]].map(([k,l])=>`<button type="button" data-act="phview" data-id="${k}" aria-pressed="${phView===k}">${l}</button>`).join("")}</div>${plan?planV():""}${pEdit?`<p class="hint" style="margin:-4px 0 10px">Rename, move or remove ${pw()}s. Removing ${aPw()} also removes its tasks; you can undo it.</p>`:""}${plan?"":`<div class="ptiles">${f.phases.map(phTile).join("")}</div>`}${pEdit?`<button type="button" class="btn block" data-act="padd">${ic("plus")}Add ${aPw()}</button>`:""}`;
 }
 function phaseV(p){
   const s=phStats(p),i=F().phases.indexOf(p),ts=phTasks(p.id),td=today();
   let when="";if(p.end&&!s.complete){const w=workDays(td,p.end);when=w>0?plural(w,"work day")+" left":w===0?"Ends today":plural(-w,"work day")+" late"}
   const pics=allPhotos().filter(x=>x.l.ph===p.id);lbList=pics;
-  return `<div class="phead"><button type="button" class="back" data-act="gophases">${ic("left","sm")}All phases</button><div class="eyebrow">Phase ${i+1} of ${F().phases.length}</div><h2>${esc(p.name)}</h2>
+  return `<div class="phead"><button type="button" class="back" data-act="gophases">${ic("left","sm")}All ${pw()}s</button><div class="eyebrow">${Pw()} ${i+1} of ${F().phases.length}</div><h2>${esc(p.name)}</h2>
    <div class="row wr" style="gap:8px"><button type="button" class="chip" data-act="phdates" data-id="${p.id}">${ic("calendar","sm")}${p.start||p.end?`${p.start?dshort(p.start):"…"} to ${p.end?dshort(p.end):"…"}`:"Set dates"}</button>${when?`<span class="pill ${when.includes("late")?"bad":"warm"}">${when}</span>`:""}${s.complete?'<span class="pill">Done</span>':""}</div>
    <div class="meter" style="margin-top:12px" role="img" aria-label="${s.done} of ${s.total} tasks done"><i style="width:${s.total?Math.round(s.done/s.total*100):0}%"></i></div><p class="hint">${s.done} of ${s.total} tasks done</p></div>
-   <section class="card"><div class="row" style="justify-content:space-between"><h2>Tasks</h2></div>${ts.length?`<ul class="list" id="tlist">${ts.map(t=>taskRow(t)).join("")}</ul><p class="hint">Swipe a task right to tick it, left to move it to the next work day. Hold and drag to change the order, or open it and use Move up or Move down.</p>`:`<p class="muted small">No tasks in this phase yet.</p>`}<button type="button" class="btn block" style="margin-top:10px" data-act="addtask" data-id="${p.id}">${ic("plus")}Add a task</button></section>
-   <section class="card"><div class="row" style="justify-content:space-between"><h2>Photos</h2><button type="button" class="btn small" data-act="photo" data-id="${p.id}">${ic("camera","sm")}Add</button></div>${pics.length?thumbsV(pics,8):`<p class="muted small">Photos you log for this phase appear here.</p>`}</section>`;
+   <section class="card"><div class="row" style="justify-content:space-between"><h2>Tasks</h2></div>${ts.length?`<ul class="list" id="tlist">${ts.map(t=>taskRow(t)).join("")}</ul><p class="hint">Swipe a task right to tick it, left to move it to the next work day. Hold and drag to change the order, or open it and use Move up or Move down.</p>`:`<p class="muted small">No tasks in this ${pw()} yet.</p>`}<button type="button" class="btn block" style="margin-top:10px" data-act="addtask" data-id="${p.id}">${ic("plus")}Add a task</button></section>
+   <section class="card"><div class="row" style="justify-content:space-between"><h2>Photos</h2><button type="button" class="btn small" data-act="photo" data-id="${p.id}">${ic("camera","sm")}Add</button></div>${pics.length?thumbsV(pics,8):`<p class="muted small">Photos you log for this ${pw()} appear here.</p>`}</section>`;
 }
 
 /* the site log has three parts: the log itself, snags, and the daily diary */
@@ -1787,12 +1862,17 @@ function logListV(){
 }
 
 function matCounts(){const m=F().mats;return{all:m.length,to:m.filter(x=>x.toOrd&&x.status==="need").length,ordered:m.filter(x=>x.status==="ordered").length,got:m.filter(x=>x.status==="got").length}}
+/* a material moves along one line: not yet, to order, ordered, received */
+const MAT_ST={none:["Not yet","minus"],to:["To order","clip"],ordered:["Ordered","truck"],got:["Received","check"]},MAT_NEXT={none:"to",to:"ordered",ordered:"got"};
+const matSt=m=>m.status==="got"?"got":m.status==="ordered"?"ordered":m.toOrd?"to":"none";
+const matVals=(m,k)=>k==="none"||k==="to"?{toOrd:k==="to",status:"need",ordOn:"",recOn:""}:k==="ordered"?{toOrd:false,status:"ordered",ordOn:m?.ordOn||today(),recOn:""}:{toOrd:false,status:"got",ordOn:m?.ordOn||today(),recOn:m?.recOn||today()};
 function matRow(m){
   const ord=m.status==="ordered"||m.status==="got",rec=m.status==="got";
   const dv=delivered(m),used=+m.used||0;
   const meta=[m.qty?(dv?`delivered ${r1(dv)} of ${esc(m.qty)} ${esc(m.unit||"")}`:esc(m.qty)+" "+esc(m.unit||"")):dv?`delivered ${r1(dv)} ${esc(m.unit||"")}`:"",used?`used ${r1(used)}, ${r1(Math.max(0,dv-used))} left on site`:"",m.ph?esc(phName(m.ph)):"",m.sup?esc(m.sup):"",m.due&&!rec?"need by "+dshort(m.due):"",rec&&m.recOn?"received "+dshort(m.recOn):ord&&m.ordOn?"ordered "+dshort(m.ordOn):""].filter(Boolean).join(" · ");
-  const tk=(k,on,l)=>`<button type="button" class="mtk" data-act="mattick" data-id="${m.id}|${k}" aria-pressed="${on}" aria-label="${esc(m.name)}: ${l}${on?", ticked":", not ticked"}"><span class="mtc">${on?ic("check","sm"):""}</span>${l}</button>`;
-  return `<li class="mrow"><button type="button" class="rowbtn" data-act="editmat" data-id="${m.id}"><span class="lt">${esc(m.name)}</span>${meta?` <span class="ls">${meta}</span>`:""}</button><div class="mtks">${rec?'<span aria-hidden="true"></span>':tk("t",!!m.toOrd&&!ord,"To order")}${tk("o",ord,"Ordered")}${tk("r",rec,"Received")}</div></li>`;
+  const k=matSt(m),[l,i]=MAT_ST[k],nx=MAT_NEXT[k],inner=ic(i,"sm")+l;
+  const lab=lvl("mats")<2?`<span class="mst ${k}">${inner}</span>`:`<button type="button" class="mst ${k}" data-act="${nx?"matnext":"editmat"}" data-id="${m.id}" aria-label="${esc(m.name)}: ${l}. ${nx?"Mark as "+MAT_ST[nx][0].toLowerCase():"Open to change it"}.">${inner}</button>`;
+  return `<li class="mrow"><button type="button" class="rowbtn" data-act="editmat" data-id="${m.id}"><span class="lt">${esc(m.name)}</span>${meta?` <span class="ls">${meta}</span>`:""}</button>${lab}</li>`;
 }
 function matsV(){
   const f=F(),c=matCounts();
@@ -1802,21 +1882,22 @@ function matsV(){
   let html=`<div class="page-h"><h2>Materials</h2>${f.mats.length&&lvl("mats")>=2?`<div class="row wr" style="gap:8px">${toOrd.length?`<button type="button" class="btn small" data-act="sendorder">${ic("share","sm")}Send the order</button>`:""}<button type="button" class="btn small" data-act="adddeliv">${ic("truck","sm")}Delivery</button></div>`:""}</div>`;
   if(!f.mats.length)return html+`<div class="card empty">${ic("kitbag","xl")}<h3>No materials yet</h3><p>Start with the usual list for a ${f.kind==="soccer"?"soccer":"cricket"} field: topsoil, sand, ${f.kind==="soccer"?"":"clay loam, "}drainage pipe and stone, seed or turf, fertiliser and irrigation parts. You can change it after.</p><button type="button" class="btn primary" data-act="matstarter">${ic("plus")}Add the usual list</button>${lvl("mats")>=2?`<button type="button" class="btn" data-act="adddeliv" style="margin-top:8px">${ic("truck","sm")}Record a delivery</button>`:""}</div>`+delivListV();
   html+=`<div class="segc four" role="group" aria-label="Show">${seg}</div>`;
-  if(!list.length)return html+`<div class="card empty"><p>${matF==="to"?"Nothing is ticked To order.":matF==="ordered"?"Nothing is waiting for delivery.":"Nothing received yet."}</p></div>`;
-  return html+`<section class="card"><ul class="list">${list.map(matRow).join("")}</ul></section><p class="hint" style="text-align:center">Tick To order, then Ordered, then Received.</p>`+delivListV();
+  if(!list.length)return html+`<div class="card empty"><p>${matF==="to"?"Nothing is marked To order.":matF==="ordered"?"Nothing is waiting for delivery.":"Nothing received yet."}</p></div>`;
+  return html+`<section class="card"><ul class="list">${list.map(matRow).join("")}</ul></section>${lvl("mats")>=2?'<p class="hint" style="text-align:center">Tap a label to move it on: To order, Ordered, Received. To go back, open the item.</p>':""}`+delivListV();
 }
 
 function render(){
   const v=$("#view");
   if(!S.fields.length){$("#top").innerHTML="";v.innerHTML=`<div class="card empty" style="margin-top:40px">${ic("cloud","xl")}<h3>Loading the shared fields</h3><p>${syncState==="offline"?"Connect to the internet to get the team's fields.":"This takes a moment the first time."}</p><button type="button" class="btn" data-act="syncnow">${ic("cloud")}Try again</button></div>`;return}
   $("#top").innerHTML=headerV();
-  const scr={today:"Today",phases:curPh&&phase(curPh)?phName(curPh):"Phases",log:"Site log",mats:"Materials",money:"Money",docs:"Plans and documents"}[tab]||"Today";
+  const scr={today:"Today",phases:curPh&&phase(curPh)?phName(curPh):Pw()+"s",log:"Site log",mats:"Materials",money:"Money",docs:"Plans and documents"}[tab]||"Today";
   v.innerHTML=`<h1 class="sr">${esc(scr)}, ${esc(F().name)}</h1>`+syncLineV()+(tab==="docs"?docsV():tab==="money"?moneyV():tab==="phases"?phasesV():tab==="log"?logV():tab==="mats"?matsV():todayV());
   document.body.classList.toggle("on-today",tab==="today");v.dataset.tab=tab;v.dataset.seg=tab==="money"?moneySeg:"";
+  $("nav.tabs [data-go=phases] .nl").textContent=Pw()+"s";
   $$("nav.tabs [data-go]").forEach(b=>{if(b.dataset.go===tab||(tab==="docs"&&b.dataset.go==="phases"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   {const m=$("nav.tabs .navm");m.hidden=lvl("money")<1;if(tab==="money")m.setAttribute("aria-current","page");else m.removeAttribute("aria-current")}
-  hydrate(v);const tl=$("#tlist");if(tl)wireDrag(tl);fitPhaseNames();animPlates();
-  badgeSet();
+  hydrate(v);fphMount();const tl=$("#tlist");if(tl)wireDrag(tl);fitPhaseNames();animPlates();
+  badgeSet();if(pane)pane.refresh();markSel();
 }
 
 /* one font size across the phase tiles, shrunk a little so long words fit; never below 12px */
@@ -1838,11 +1919,8 @@ let hdrRO=null;function watchHeader(sp){if(!sp||!window.ResizeObserver||sp.datas
 function fitNav(){const n=$("nav.tabs");if(!n)return;n.classList.remove("icons");if(innerWidth>=900)return;
   const wraps=s=>{const r=document.createRange();r.selectNodeContents(s);return r.getClientRects().length>1};
   if($$("button:not(.navm) .nl",n).some(s=>s.scrollWidth>s.parentElement.clientWidth-2||wraps(s)))n.classList.add("icons")}
-function fitTicks(){const rows=$$("#view .mtks");if(!rows.length)return;rows.forEach(r=>r.classList.remove("stack"));
-  const over=rows.some(r=>[...r.querySelectorAll(".mtk")].some(b=>b.scrollWidth>b.clientWidth+1||(()=>{const t=[...b.childNodes].find(n=>n.nodeType===3);if(!t)return false;const g=document.createRange();g.selectNodeContents(t);return g.getClientRects().length>1})()));
-  if(over)rows.forEach(r=>r.classList.add("stack"))}
 function fitShare(){const r=$(".shrow");if(!r)return;r.classList.remove("two");if($$("button",r).some(b=>{const sp=$("span",b);return sp&&sp.getBoundingClientRect().width>b.clientWidth-4}))r.classList.add("two")}
-function fitPhaseNames(){fitPlan();fitNav();fitHeader();fitShare();fitSeg();fitTicks();const hs=$$(".ptile h3");if(!hs.length)return;hs.forEach(h=>h.style.fontSize="");
+function fitPhaseNames(){fitPlan();fitNav();fitHeader();fitShare();fitSeg();const hs=$$(".ptile h3");if(!hs.length)return;hs.forEach(h=>h.style.fontSize="");
   const base=parseFloat(getComputedStyle(hs[0]).fontSize),min=Math.max(12,base*.8);let fz=base;
   while(fz>min&&hs.some(h=>h.scrollWidth>h.clientWidth+1)){fz=Math.max(min,fz-.5);hs.forEach(h=>h.style.fontSize=fz+"px")}
   if(hs.some(h=>h.scrollWidth>h.clientWidth+1))hs.forEach(h=>{h.style.overflowWrap="anywhere"})}
@@ -1871,30 +1949,45 @@ function wireDrag(ul){
 }
 
 /* ============ forms ============ */
-function taskSheet(id,ph){
+const T_KEYS=["title","ph","due","who","st","note"];
+function taskSheet(id,ph,again){
+  const f=F();let t=id?f.tasks.find(x=>x.id===id):null;if(id&&!t)return;
+  if(pane&&!again){if(pane.id===id){$(".sheet").focus({preventScroll:true});return}pane.leave()}
+  /* beside the list when this task is in the list on screen and there is room */
+  const side=t&&wide.matches&&(again||!!$$("#view li.trow").find(l=>l.dataset.tid===id))?{still:!!pane,quiet:again==="quiet"}:null;
   sheetRO=lvl("tasks")<2?"tasks":null;
-  const f=F(),t=id?f.tasks.find(x=>x.id===id):null;if(id&&!t)return;
   const st=t?.st||"todo";
   sheet(t?"Task":"New task",`
    <label class="f" for="tt">What needs doing</label><input id="tt" class="t" value="${esc(t?.title||"")}" ${t?"":"data-autofocus"} autocomplete="off">
-   <label class="f" for="tp">Phase</label><select id="tp" class="t">${phOptions(t?.ph||ph||curPhase()?.id,"Choose a phase")}</select>
+   <label class="f" for="tp">${Pw()}</label><select id="tp" class="t">${phOptions(t?.ph||ph||curPhase()?.id,"Choose "+aPw())}</select>
    ${dateField("td",t?.due||"","Due")}
    <label class="f" for="tw">Who is doing it</label><input id="tw" class="t" list="tnames" value="${esc(t?.who||"")}" placeholder="A name or a company" autocomplete="off"><datalist id="tnames">${names().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
    <label class="f">Status</label><div class="segc four" role="group" aria-label="Status">${[["todo","To do"],["busy","Busy"],["stuck","Stuck"],["done","Done"]].map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${st===k}">${l}</button>`).join("")}</div>
-   ${t?`<label class="f">Order in the phase</label><div class="row" style="gap:8px"><button type="button" class="btn small grow" id="tu">${ic("up","sm")}Move up</button><button type="button" class="btn small grow" id="tdn">${ic("down","sm")}Move down</button></div>`:""}
+   ${t?`<label class="f">Order in the ${pw()}</label><div class="row" style="gap:8px"><button type="button" class="btn small grow" id="tu">${ic("up","sm")}Move up</button><button type="button" class="btn small grow" id="tdn">${ic("down","sm")}Move down</button></div>`:""}
    <label class="f" for="tn">Notes</label><textarea id="tn" class="t" data-mic placeholder="Anything the team should know">${esc(t?.note||"")}</textarea>
    <div class="foot"><button type="button" class="btn primary block" id="ts">${t?"Save":"Add the task"}</button>${t?`<button type="button" class="btn danger block" id="tx">${ic("trash","sm")}Delete this task</button>`:""}</div>`,(sh,close)=>{
-    const mv=d=>{const l=phTasks(t.ph),i=l.indexOf(t),j=i+d;if(j<0||j>=l.length){toast(d<0?"Already at the top of the phase.":"Already at the bottom of the phase.");return}l.forEach((x,k)=>x.ord=k);[l[i].ord,l[j].ord]=[l[j].ord,l[i].ord];save();render();toast(`Moved ${d<0?"up":"down"}: now ${j+1} of ${l.length} in ${phName(t.ph)}.`)};
+    const live=()=>{t=f.tasks.find(x=>x.id===id)||t;return t};
+    const mv=d=>{live();const l=phTasks(t.ph),i=l.indexOf(t),j=i+d;if(j<0||j>=l.length){toast(d<0?"Already at the top of the "+pw()+".":"Already at the bottom of the "+pw()+".");return}l.forEach((x,k)=>x.ord=k);[l[i].ord,l[j].ord]=[l[j].ord,l[i].ord];save();render();toast(`Moved ${d<0?"up":"down"}: now ${j+1} of ${l.length} in ${phName(t.ph)}.`)};
     if(t){$("#tu",sh).onclick=()=>mv(-1);$("#tdn",sh).onclick=()=>mv(1)}
     let s=st;$$("[data-st]",sh).forEach(b=>b.onclick=()=>{s=b.dataset.st;$$("[data-st]",sh).forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    const read=()=>({title:$("#tt",sh).value.trim(),ph:$("#tp",sh).value,due:$("#td",sh).value,who:$("#tw",sh).value.trim(),st:s,note:$("#tn",sh).value.trim()}),init=read(),snap=t&&JSON.stringify(T_KEYS.map(k=>t[k]||""));
+    const changes=()=>{const n=read(),v={};T_KEYS.forEach(k=>{if(n[k]!==init[k])v[k]=n[k]});return v};
+    const apply=v=>{live();const vals={...v};if("st" in vals&&(vals.st==="done")!==(t.st==="done"))vals.doneOn=vals.st==="done"?today():"";if("ph" in vals)vals.ord=phTasks(vals.ph).length;const u=undoEdit(t,vals);save();return u};
+    if(side)pane={id,
+      /* moving on: keep the changes; a name or phase left empty stays as it was */
+      leave(){const v=changes();if(!v.title)delete v.title;if(!v.ph)delete v.ph;if(lvl("tasks")<2||!Object.keys(v).length)return;const u=apply(v),n=t.title;T_KEYS.forEach(k=>{init[k]=read()[k]});const p=pane;pane=null;render();pane=p;toast(n+": changes saved.",u)},
+      /* the task changed elsewhere (ticked in the list, or by a teammate): show that, unless you are busy typing */
+      refresh(){const c=f.tasks.find(x=>x.id===id);if(!c||F()!==f){closeSheet?.();return}if(JSON.stringify(T_KEYS.map(k=>c[k]||""))!==snap&&!Object.keys(changes()).length){const a=document.activeElement?.id,inPane=sh.contains(document.activeElement),y=sh.scrollTop;taskSheet(id,null,"quiet");$(".sheet").scrollTop=y;if(inPane)($("#"+(a||"x"),$(".sheet"))||$(".sheet")).focus({preventScroll:true})}}};
+    markSel();
     $("#ts",sh).onclick=()=>{
-      const title=$("#tt",sh).value.trim(),p=$("#tp",sh).value;if(!title)return fieldErr(sh,"tt","Say what needs doing.");if(!p)return fieldErr(sh,"tp","Choose a phase.");
+      const title=$("#tt",sh).value.trim(),p=$("#tp",sh).value;if(!title)return fieldErr(sh,"tt","Say what needs doing.");if(!p)return fieldErr(sh,"tp","Choose "+aPw()+".");
       const vals={title,ph:p,due:$("#td",sh).value,who:$("#tw",sh).value.trim(),st:s,note:$("#tn",sh).value.trim()};
-      if(t){if(s==="done"&&t.st!=="done")vals.doneOn=today();if(t.ph!==p)vals.ord=phTasks(p).length;const u=undoEdit(t,vals);save();close();render();toast("Task saved.",u)}
+      if(t){const v=changes();if(side){if(!Object.keys(v).length){toast("Nothing to save yet.");return}const u=apply(v);T_KEYS.forEach(k=>{init[k]=read()[k]});render();toast("Task saved.",u)}
+        else{const u=apply(v);close();render();toast("Task saved.",u)}}
       else{const n={id:uid(),...vals,ord:phTasks(p).length,doneOn:s==="done"?today():""};f.tasks.push(n);save();close();render();toast("Task added to "+phName(p)+".",()=>{f.tasks.splice(f.tasks.indexOf(n),1)})}
     };
-    if(t)$("#tx",sh).onclick=()=>{const i=f.tasks.indexOf(t);f.tasks.splice(i,1);save();close();render();toast("Task deleted.",()=>f.tasks.splice(i,0,t))};
-  });
+    if(t)$("#tx",sh).onclick=()=>{live();const i=f.tasks.indexOf(t);f.tasks.splice(i,1);save();close();render();toast("Task deleted.",()=>f.tasks.splice(i,0,t))};
+  },side);
 }
 function toggleDone(id){
   if(lvl("tasks")<2){toast(AREA_MSG("tasks"));return}
@@ -1932,10 +2025,10 @@ function phDatesSheet(id){
 }
 function phaseNameSheet(id){
   const p=id?phase(id):null;
-  sheet(p?"Rename phase":"Add a phase",`<label class="f" for="pn">Name</label><input id="pn" class="t" value="${esc(p?.name||"")}" data-autofocus autocomplete="off"><div class="foot"><button type="button" class="btn primary block" id="pk">${p?"Save":"Add the phase"}</button></div>`,(sh,close)=>{
-    $("#pk",sh).onclick=()=>{const n=$("#pn",sh).value.trim();if(!n)return fieldErr(sh,"pn","Give the phase a name.");const f=F();
-      if(p){const u=undoEdit(p,{name:n});save();close();render();toast("Phase renamed.",u)}
-      else{const np={id:"ph-"+uid(),k:"",name:n,ic:"flag",start:"",end:""};f.phases.push(np);save();close();render();toast("Phase added.",()=>f.phases.splice(f.phases.indexOf(np),1))}};
+  sheet(p?"Rename "+pw():"Add "+aPw(),`<label class="f" for="pn">Name</label><input id="pn" class="t" value="${esc(p?.name||"")}" data-autofocus autocomplete="off"><div class="foot"><button type="button" class="btn primary block" id="pk">${p?"Save":"Add the "+pw()}</button></div>`,(sh,close)=>{
+    $("#pk",sh).onclick=()=>{const n=$("#pn",sh).value.trim();if(!n)return fieldErr(sh,"pn","Give the "+pw()+" a name.");const f=F();
+      if(p){const u=undoEdit(p,{name:n});save();close();render();toast(Pw()+" renamed.",u)}
+      else{const np={id:"ph-"+uid(),k:"",name:n,ic:"flag",start:"",end:""};f.phases.push(np);save();close();render();toast(Pw()+" added.",()=>f.phases.splice(f.phases.indexOf(np),1))}};
   });
 }
 function phaseDel(id){
@@ -1958,7 +2051,7 @@ function logSheet(id,pre={}){
    <button type="button" class="btn block" id="lv1" style="margin-top:8px">${ic("mic")}Record a voice note</button>
    <ul class="list vlist" id="lvl" hidden></ul>
    <label class="f" for="lt">What happened</label><textarea id="lt" class="t" data-mic placeholder="${pre.rainOnly||pre.rain?"For example: Too wet for the grader, work stopped at 10:00":"For example: Main drains laid on the western side"}">${esc(l?.text||"")}</textarea>
-   <label class="f" for="lp">Phase</label><select id="lp" class="t">${phOptions(l?l.ph:pre.ph||"")}</select>
+   <label class="f" for="lp">${Pw()}</label><select id="lp" class="t">${phOptions(l?l.ph:pre.ph||"")}</select>
    <div class="sec">Weather on site</div>
    <label class="tick"><input type="checkbox" id="lr" ${isRain?"checked":""}>Rain day</label>
    <div id="lrw" ${isRain?"":"hidden"}><label class="f" for="lmm" style="margin-top:0">Rain in mm, if you know it</label><input id="lmm" class="t" inputmode="decimal" value="${esc(rain&&rain!==true?rain:"")}" style="max-width:10rem"></div>
@@ -2017,26 +2110,26 @@ function matSheet(id){
   sheet(m?"Material":"New material",`
    <label class="f" for="mn">What</label><input id="mn" class="t" value="${esc(m?.name||"")}" ${m?"":"data-autofocus"} placeholder="For example: Topsoil" autocomplete="off">
    <div class="two"><div><label class="f" for="mq">How much</label><input id="mq" class="t" inputmode="decimal" value="${esc(m?.qty||"")}"></div><div><label class="f" for="mu">Unit</label><input id="mu" class="t" value="${esc(m?.unit||"")}" placeholder="m³, t, m, bags" list="munits"><datalist id="munits">${["m³","t","m","m²","bags","set","loads"].map(u=>`<option value="${u}">`).join("")}</datalist></div></div>
-   <label class="f" for="mp">For which phase</label><select id="mp" class="t">${phOptions(m?.ph||"")}</select>
+   <label class="f">Where it is</label><div class="segc four" role="group" aria-label="Where it is">${Object.entries(MAT_ST).map(([k,v])=>`<button type="button" data-ms="${k}" aria-pressed="${(m?matSt(m):"none")===k}">${v[0]}</button>`).join("")}</div>
+   <label class="f" for="mp">For which ${pw()}</label><select id="mp" class="t">${phOptions(m?.ph||"")}</select>
    <label class="f" for="ms">Supplier</label><input id="ms" class="t" value="${esc(m?.sup||"")}" autocomplete="off">
    ${dateField("mdd",m?.due||"","Needed on site by",[["Next work day",addWork(today(),1)],["In a week",addDays(today(),7)]])}
    <label class="f" for="mus">Used so far</label><input id="mus" class="t" inputmode="decimal" value="${esc(m?.used||"")}" placeholder="How much has gone into the field" style="max-width:12rem">
    <label class="f" for="mt">Notes</label><textarea id="mt" class="t" data-mic placeholder="Spec, grade or delivery notes">${esc(m?.note||"")}</textarea>
    <div class="foot"><button type="button" class="btn primary block" id="mv">${m?"Save":"Add the material"}</button>${m?`<button type="button" class="btn danger block" id="mx">${ic("trash","sm")}Delete this material</button>`:""}</div>`,(sh,close)=>{
+    let ms=m?matSt(m):"none";const ms0=ms;$$("[data-ms]",sh).forEach(b=>b.onclick=()=>{ms=b.dataset.ms;$$("[data-ms]",sh).forEach(x=>x.setAttribute("aria-pressed",x===b))});
     $("#mv",sh).onclick=()=>{const name=$("#mn",sh).value.trim();if(!name)return fieldErr(sh,"mn","Say what the material is.");
-      const vals={name,qty:$("#mq",sh).value.trim(),unit:$("#mu",sh).value.trim(),ph:$("#mp",sh).value,sup:$("#ms",sh).value.trim(),due:$("#mdd",sh).value,note:$("#mt",sh).value.trim(),used:num($("#mus",sh).value)};
+      const vals={name,qty:$("#mq",sh).value.trim(),unit:$("#mu",sh).value.trim(),ph:$("#mp",sh).value,sup:$("#ms",sh).value.trim(),due:$("#mdd",sh).value,note:$("#mt",sh).value.trim(),used:num($("#mus",sh).value),...(ms!==ms0||!m?matVals(m,ms):{})};if(m&&ms!==ms0&&ms==="got")logAct(`${name} received`);
       if(m){const u=undoEdit(m,vals);save();close();render();toast("Material saved.",u)}
-      else{const n={id:uid(),...vals,toOrd:false,status:"need",ordOn:"",recOn:""};f.mats.push(n);save();close();if(tab!=="mats")go("mats");else render();toast(name+" added.",()=>f.mats.splice(f.mats.indexOf(n),1))}};
+      else{const n={id:uid(),...vals};f.mats.push(n);save();close();if(tab!=="mats")go("mats");else render();toast(name+" added.",()=>f.mats.splice(f.mats.indexOf(n),1))}};
     if(m)$("#mx",sh).onclick=()=>{const i=f.mats.indexOf(m);f.mats.splice(i,1);save();close();render();toast("Material deleted.",()=>f.mats.splice(i,0,m))};
   });
 }
-function matTick(id){
-  const[mid,k]=id.split("|"),m=F().mats.find(x=>x.id===mid);if(!m)return;
-  const ord=m.status==="ordered"||m.status==="got",rec=m.status==="got";let vals,msg;
-  if(k==="t"){vals={toOrd:!m.toOrd};msg=vals.toOrd?"added to the order list":"taken off the order list"}
-  else if(k==="o"){vals=ord?{status:"need",ordOn:"",recOn:""}:{status:"ordered",ordOn:today(),toOrd:false};msg=ord?"not ordered":"ordered"}
-  else{vals=rec?{status:"ordered",recOn:""}:{status:"got",recOn:today(),ordOn:m.ordOn||today(),toOrd:false};msg=rec?"not received":"received"}
-  const u=undoEdit(m,vals);save();render();if(k==="r"&&vals.status==="got")logAct(`${m.name} received`);toast(`${m.name}: ${msg}.`,u);
+function matNext(id){
+  const m=F().mats.find(x=>x.id===id),k=m&&MAT_NEXT[matSt(m)];if(!k)return;
+  const u=undoEdit(m,matVals(m,k));if(k==="got")logAct(`${m.name} received`);save();render();buzz(10);
+  $$("#view .mst").find(b=>b.dataset.id===id)?.focus({preventScroll:true});
+  toast(`${m.name}: ${MAT_ST[k][0].toLowerCase()}.`,u);
 }
 function matStarter(){const f=F(),add=MAT_T.filter(x=>!x[3]||x[3]===f.kind).map(([n,u,k])=>({id:uid(),name:n,qty:"",unit:u,ph:f.phases.find(p=>p.k===k)?.id||"",sup:"",due:"",note:"",toOrd:false,status:"need",ordOn:"",recOn:""}));
   f.mats.push(...add);save();render();toast(plural(add.length,"material")+" added. Tap one to set how much.",()=>add.forEach(m=>f.mats.splice(f.mats.indexOf(m),1)))}
@@ -2575,10 +2668,10 @@ function lightbox(list,start,opt={}){
 
 /* ============ the one action switch ============ */
 const MONEY_ACTS=["slipexport","addquote","editquote","quotework","qaccept","lockmoney","mseg","budget","addcon","editcon","addstage","editstage","addbill","editbill","addexp","editexp","mpay","mexport"];
-const ACT_AREA={writeupd:"upd",adddeliv:"mats",sendorder:"mats",addquote:"money",qaccept:"money",adddoc:"docs",addsnag:"log",snagfix:"log",snagreopen:"log",snagclose:"lead",adddiary:"diary",addtask:"tasks",phdates:"tasks",plandates:"lead",pedit:"lead",padd:"lead",pren:"lead",pdel:"lead",pmv:"lead",photo:"log",addlog:"log",rainday:"log",mattick:"mats",matstarter:"mats",addcontact:"tasks",budget:"money",addcon:"money",addstage:"money",addbill:"money",addexp:"money",mpay:"money"};
+const ACT_AREA={writeupd:"upd",adddeliv:"mats",sendorder:"mats",addquote:"money",qaccept:"money",adddoc:"docs",addsnag:"log",snagfix:"log",snagreopen:"log",snagclose:"lead",adddiary:"diary",addtask:"tasks",phdates:"tasks",plandates:"lead",tnpick:"lead",pedit:"lead",padd:"lead",pren:"lead",pdel:"lead",pmv:"lead",photo:"log",addlog:"log",rainday:"log",matnext:"mats",matstarter:"mats",addcontact:"tasks",budget:"money",addcon:"money",addstage:"money",addbill:"money",addexp:"money",mpay:"money"};
 function act(a,id){
   if((MONEY_ACTS.includes(a)||a==="money")&&lvl("money")<1){toast("Money is hidden for you.");return}
-  {const ar=ACT_AREA[a];if(ar==="lead"&&!isLead()){toast("Only the Project Lead can change the phases.");return}if(ar&&ar!=="lead"&&lvl(ar)<2){toast(AREA_MSG(ar));return}}
+  {const ar=ACT_AREA[a];if(ar==="lead"&&!isLead()){toast("Only the Project Lead can change this.");return}if(ar&&ar!=="lead"&&lvl(ar)<2){toast(AREA_MSG(ar));return}}
   if(a==="syncnow"){syncFails=0;toast("Syncing…");syncNow().then(()=>toast(syncState==="ok"?"Everything is shared.":SYNC_L[syncState]||"Could not sync."));return}
   if(a==="sinceopen"){seenBase=Date.now();lsSet(SEEN_K,String(seenBase));actsSheet();render();return}
   if(MONEY_ACTS.includes(a)&&!moneyOK){if(a!=="lockmoney")moneyGate(()=>go("money"));return}
@@ -2586,12 +2679,12 @@ function act(a,id){
    money:()=>openMoney(),lockmoney:()=>{lockMoney();toast("Money is locked.")},mseg:()=>{moneySeg=id;if(tab!=="money")go("money");else{render();scrollTo(0,0)}},budget:()=>budgetSheet(),
    addcon:()=>conSheet(),editcon:()=>conSheet(id),addstage:()=>stageSheet(id),editstage:()=>{const[c,st]=id.split("|");stageSheet(c,st)},addbill:()=>billSheet(),editbill:()=>billSheet(id),addexp:()=>expSheet(),contacts:()=>contactsSheet(),addcontact:()=>contactSheet(),editcontact:()=>contactSheet(id),editexp:()=>expSheet(id),mpay:()=>markPaid(id),mexport:()=>moneyExportSheet(),
    add:()=>addMenu(),fields:()=>fieldsSheet(),search:()=>searchSheet(),keys:()=>kbSheet(),settings:()=>settingsSheet(),weather:()=>{if(!wx||Date.now()-wx.t>30*6e4)wxLoad(true).then(render);weatherSheet()},
-   attsheet:()=>attSheet(),gophases:()=>{curPh=null;go("phases")},openph:()=>{tab="phases";lsSet("nbf-tab","phases");curPh=id;pEdit=false;render();fadeView();scrollTo(0,0)},
+   attsheet:()=>attSheet(),gophases:()=>{curPh=null;go("phases")},openph:()=>{paneOff();tab="phases";lsSet("nbf-tab","phases");curPh=id;pEdit=false;render();fadeView();scrollTo(0,0)},
    task:()=>taskSheet(id),addtask:()=>taskSheet(null,id),tdone:()=>toggleDone(id),
    phdates:()=>phDatesSheet(id),plandates:()=>planSheet(),phview:()=>{phView=id;lsSet("nbf-phv",id);pEdit=false;render();fadeView()},pedit:()=>{pEdit=!pEdit;render()},pren:()=>phaseNameSheet(id),padd:()=>phaseNameSheet(),pdel:()=>phaseDel(id),pmv:()=>{const[k,d]=id.split("|");phaseMove(k,+d)},
    photo:()=>photoStart(id||""),addlog:()=>logSheet(null),rainday:()=>logSheet(null,{rainOnly:true,lost:true}),editlog:()=>logSheet(id),logf:()=>{logF=id;render()},logmode:()=>{logMode=id;render()},updates:()=>updatesSheet(),writeupd:()=>writeUpdate(),weekly:()=>weeklySheet(),slides:()=>slidePickSheet(),video:()=>slideShareSheet(null),printrep:()=>reportPrint(),slipexport:()=>slipExportSheet(),adddeliv:()=>delivSheet(),editdeliv:()=>delivSheet(id),sendorder:()=>orderSheet(),addquote:()=>quoteSheet(),editquote:()=>quoteSheet(id),quotework:()=>quoteCompare(id),godocs:()=>{go("docs")},docf:()=>{docF=id;render()},adddoc:()=>docSheet(),editdoc:()=>docSheet(id),opendoc:()=>docView(id),addsnag:()=>snagSheet(),editsnag:()=>snagSheet(id),snagfix:()=>snagStep(id,"fixed"),snagclose:()=>snagStep(id,"closed"),snagreopen:()=>snagStep(id,"open"),adddiary:()=>diarySheet(null,today()),editdiary:()=>diarySheet(id),lograin:()=>{logF="rain";go("log")},
-   lb:()=>lightbox(lbList,+id),
-   matf:()=>{matF=id;render()},mattick:()=>matTick(id),editmat:()=>matSheet(id),matstarter:()=>matStarter()
+   lb:()=>lightbox(lbList,+id),tnow:()=>{tnOn=!$("#fph .tn");const b=$("#fph");b.dataset.h="";fphMount().then(()=>$("#fph [data-act=tnow]")?.focus({preventScroll:true}))},tnpick:()=>tnPick(),
+   matf:()=>{matF=id;render()},matnext:()=>matNext(id),editmat:()=>matSheet(id),matstarter:()=>matStarter()
   })[a]?.();
 }
 document.addEventListener("click",e=>{
@@ -2603,12 +2696,12 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("li.tap[data-act],article[data-act]")&&!e.target.closest(".sheet")){e.preventDefault();act(e.target.dataset.act,e.target.dataset.id)}});
 
 /* keyboard shortcuts on a computer: never while typing, or with a form, menu or photo open */
-const KB=[["1","Today"],["2","Phases"],["3","Site log"],["4","Materials"],["M","Money"],["N","Add something"],["/","Search"],["?","These shortcuts"],["Esc","Close a form"]];
-function kbSheet(){sheet("Keyboard shortcuts",`<div style="padding-bottom:8px">${KB.map(([k,l])=>`<div class="kbl"><span>${l}</span><span class="kbd">${k}</span></div>`).join("")}</div>`)}
+const KB=[["1","Today"],["2",""],["3","Site log"],["4","Materials"],["M","Money"],["N","Add something"],["/","Search"],["?","These shortcuts"],["Esc","Close a form"]];
+function kbSheet(){sheet("Keyboard shortcuts",`<div style="padding-bottom:8px">${KB.map(([k,l])=>`<div class="kbl"><span>${l||Pw()+"s"}</span><span class="kbd">${k}</span></div>`).join("")}</div>`)}
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing||e.defaultPrevented)return;
   const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
-  if(closeSheet||lbClose||$("#lbx")||document.body.classList.contains("lock")||!S.fields.length)return;
+  if((closeSheet&&!pane)||lbClose||$("#lbx")||document.body.classList.contains("lock")||!S.fields.length)return;
   const k=e.key.length===1?e.key.toLowerCase():e.key,tb={"1":"today","2":"phases","3":"log","4":"mats"}[k];
   if(tb){e.preventDefault();go(tb)}
   else if(k==="m"){e.preventDefault();act("money")}
