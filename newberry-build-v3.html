@@ -131,6 +131,7 @@ button.tile{cursor:pointer;transition:transform .08s,box-shadow .25s}button.tile
 .btn.ghost{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff}
 .btn[disabled]{opacity:.55;box-shadow:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.pkf{margin:2px 0 6px}.pkm{margin:16px 0 8px;font-size:.95rem}.pk[hidden],.pkmo[hidden]{display:none}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px;scrollbar-width:none}.chips.scroll::-webkit-scrollbar{display:none}.chips.scroll .chip{flex:none}
 @media (min-width:640px){.chips.scroll{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}}
 .linkbtn{background:none;border:0;color:var(--accent);font-weight:600;text-decoration:underline;cursor:pointer;padding:10px 4px;min-height:44px}
@@ -491,7 +492,9 @@ body #fab-wrap .fab-menu .fab-item .fi{width:36px!important;height:36px!importan
 #cmpx .cmp-b img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #cmpx .cmp-h{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.5)}#cmpx .cmp-h i{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff;color:#222;display:flex;align-items:center;justify-content:center}
 #cmpx .cmp-l{position:absolute;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:3px 9px;font-size:.78rem;font-weight:600}#cmpx .cmp-l.l{left:10px}#cmpx .cmp-l.r{right:10px}
-#cmpx .lb-b{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}#cmpx .lb-x{top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}#cmpx .cmp-bar{display:flex;gap:10px;width:min(100%,640px)}#cmpx .cmp-bar .btn{flex:1}#cmpx .cmp-n{margin:0;color:#fff;opacity:.7;font-size:.8rem;text-align:center}
+#cmpx .lb-b{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}#cmpx .lb-x{top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}#cmpx .cmp-bar{display:flex;gap:10px;width:min(100%,640px)}
+#cmpx .cmp-sh{width:min(100%,640px)}
+#cmpx .cmp-bar .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2;padding-left:10px;padding-right:10px}#cmpx .cmp-bar .btn{flex:1}#cmpx .cmp-n{margin:0;color:#fff;opacity:.7;font-size:.8rem;text-align:center}
 .mtile.pk{outline-offset:-3px}.mtile.pk.on{outline:3px solid var(--accent)}#cmpx .cmp-h i{gap:0}
 .hbars{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}.hb{height:12px;border-radius:6px;background:var(--accent-soft);border:1px dashed var(--muted);margin:6px 0 4px;overflow:hidden;box-sizing:border-box}.hb i{display:block;height:100%;background:var(--green)}.mb{cursor:pointer;outline:none}.mb:focus-visible rect:nth-of-type(2){stroke:var(--ink)}
 .sthumb{position:relative;width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}
@@ -1982,9 +1985,14 @@ const canPick=()=>perm.manage||lvl("tasks")>=2;
 async function pickPhoto(o){
   const ok=[];for(const p of o.pics){const u=await mUrl(p.m);if(u&&!isVid(p.m))ok.push(p)}
   if(!ok.length){toast(o.pics.length?"The photos are still loading. Try again in a moment.":"No photos to choose from yet.");if(o.back)o.back();return}
-  sheet(o.title,`<div class="ptg" id="pkg">${ok.map((p,i)=>`<button type="button" class="mtile pk ${p.m===o.current?"on":""}" data-i="${i}" aria-pressed="${p.m===o.current}" aria-label="Choose this photo${p.date?", "+dshort(p.date):""}"><span data-m="${p.m}" style="position:absolute;inset:0"></span>${p.date?`<small class="pdt">${dshort(p.date)}</small>`:""}</button>`).join("")}</div>${o.clear?`<button type="button" class="btn block" id="pkc" style="margin-top:12px">${esc(o.clearLabel)}</button>`:""}${o.back?`<button type="button" class="btn block" id="pkb" style="margin-top:8px">Back</button>`:""}`,(sh,close)=>{
+  const tile=(p,i)=>`<button type="button" class="mtile pk ${p.m===o.current?"on":""}" data-i="${i}" aria-pressed="${p.m===o.current}" aria-label="Choose this photo${p.date?", "+dshort(p.date):""}"><span data-m="${p.m}" style="position:absolute;inset:0"></span>${p.date?`<small class="pdt">${dshort(p.date)}</small>`:""}</button>`;
+  const mo=m=>m?new Date(m+"-01T12:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"No date";
+  const body=!o.groups?`<div class="ptg" id="pkg">${ok.map(tile).join("")}</div>`:(()=>{const ks=new Set(ok.map(p=>p.ph)),phs=[...PH.map(p=>p[0]),""].filter(x=>ks.has(x));let h=phs.length>1?`<div class="chips pkf" role="group" aria-label="Show photos of">${[["*","All"],...phs.map(x=>[x,photoName(x)])].map(([x,n])=>`<button type="button" class="chip${x==="*"?" on":""}" data-f="${esc(x)}" aria-pressed="${x==="*"}">${esc(n)}</button>`).join("")}</div>`:"",cur=null;ok.forEach((p,i)=>{const m=(p.date||"").slice(0,7);if(m!==cur){h+=(cur!==null?"</div></div>":"")+`<div class="pkmo"><h3 class="pkm">${esc(mo(m))}</h3><div class="ptg">`;cur=m}h+=tile(p,i)});return h+(cur!==null?"</div></div>":"")})();
+  sheet(o.title,`${body}${o.clear?`<button type="button" class="btn block" id="pkc" style="margin-top:12px">${esc(o.clearLabel)}</button>`:""}${o.back?`<div class="foot"><button type="button" class="btn block" id="pkb">Back</button></div>`:""}`,(sh,close)=>{
     hydrate(sh);
     sh.querySelectorAll(".pk").forEach(b=>b.onclick=()=>{close();o.pick(ok[+b.dataset.i].m)});
+    sh.querySelectorAll(".pkf .chip").forEach(c=>c.onclick=()=>{const f=c.dataset.f;sh.querySelectorAll(".pkf .chip").forEach(x=>{x.classList.toggle("on",x===c);x.setAttribute("aria-pressed",x===c)});sh.querySelectorAll(".pk").forEach(b=>b.hidden=!(f==="*"||ok[+b.dataset.i].ph===f));sh.querySelectorAll(".pkmo").forEach(g=>g.hidden=!g.querySelector(".pk:not([hidden])"))});
+    sh.querySelector(".pk.on")?.scrollIntoView({block:"center"});
     sh.querySelector("#pkc")?.addEventListener("click",()=>{close();o.clear()});
     sh.querySelector("#pkb")?.addEventListener("click",()=>{close();o.back()});
   });
@@ -2325,7 +2333,7 @@ function playSlides(f){
   const P=progressSlides(1e6,f);if(!P.length){toast("No photos posted yet.");return}
   const ph=P.filter(x=>!isVid(x.m)),a=ph[0],b=ph[ph.length-1];
   lightbox(P.map(x=>x.m),0,{caps:P.map(x=>rpCap(x.l)),owners:P.map(x=>x.l.id),prog:true,
-    ba:ph.length>=3&&a.l.date!==b.l.date?{a:a.m,b:b.m,ad:a.l.date,bd:b.l.date}:null,show:true,play:true,share:()=>slideShareSheet(f)});
+    ba:(sv=>sv&&sv.b&&sv.a&&sv.b!==sv.a?{a:sv.b,b:sv.a,ad:(S.logs.find(l=>(l.media||[]).includes(sv.b))||{}).date||"",bd:(S.logs.find(l=>(l.media||[]).includes(sv.a))||{}).date||""}:null)(f&&f.phase&&(S.settings.pba||{})[f.phase])||(ph.length>=3&&a.l.date!==b.l.date?{a:a.m,b:b.m,ad:a.l.date,bd:b.l.date}:null),show:true,play:true,share:()=>slideShareSheet(f)});
 }
 /* the photo shelf: every site log photo in cover flow, starting at the newest; play starts the slideshow */
 function coverFlow(){const P=progressSlides(1e6);if(!P.length){toast("No photos posted yet.");return}lightbox(P.map(x=>x.m),P.length-1,{caps:P.map(x=>rpCap(x.l)),owners:P.map(x=>x.l.id),cf:true,show:true,share:()=>slideShareSheet()})}
@@ -3082,8 +3090,10 @@ async function compareView(k,sel){
   const all=allPhotos().filter(p=>p.ph===k).sort((a,b)=>a.date.localeCompare(b.date)),ph=[];
   for(const p of all){const u=await mUrl(p.m);if(u&&!isVid(p.m))ph.push({...p,u})}
   if(ph.length<2){toast(all.length>=2?"The photos are still loading. Try again in a moment.":"Add at least two photos of this phase to compare.");return}
-  const sv=(S.settings.pba||{})[k]||{},find=m=>ph.find(p=>p.m===m),A=find(sel?.b)||find(sv.b)||ph[0],B=find(sel?.a)||find(sv.a)||ph[ph.length-1],el=document.createElement("div");el.id="cmpx";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Before and after");
-  el.innerHTML=`<div class="cmp-t"><b>${esc(photoName(k))}</b><span>${A.date?dshort(A.date):""} to ${B.date?dshort(B.date):""}</span></div><div class="cmp-b" id="cmpb"><img src="${B.u}" alt="After"><img class="cmp-a" src="${A.u}" alt="Before"><div class="cmp-h" id="cmph"><i>${ic("left","sm")}${ic("right","sm")}</i></div><span class="cmp-l l">Before${A.date?" · "+dshort(A.date):""}</span><span class="cmp-l r">After${B.date?" · "+dshort(B.date):""}</span></div><div class="cmp-bar"><button type="button" class="btn" id="cpb">Change before</button><button type="button" class="btn" id="cpa">Change after</button></div><p class="cmp-n">${canPick()?"Your choice is saved for everyone.":"Your choice is only for you."}</p><button class="lb-b lb-x" aria-label="Close">${ic("x")}</button>`;
+  const pool=[],pseen=new Set();if(lvl("log")>=1)logsNewest().forEach(l=>(l.media||[]).forEach(m=>{if(m&&!pseen.has(m)&&!isVid(m)){pseen.add(m);pool.push({m,ph:l.phase||"",date:l.date||""})}}));
+  const got=[...ph];for(const m of[sel?.b,sel?.a,((S.settings.pba||{})[k]||{}).b,((S.settings.pba||{})[k]||{}).a]){if(!m||got.some(p=>p.m===m))continue;const p=pool.find(x=>x.m===m);if(!p)continue;const u=await mUrl(m).catch(()=>null);if(u)got.push({...p,u})}
+  const sv=(S.settings.pba||{})[k]||{},find=m=>got.find(p=>p.m===m),A=find(sel?.b)||find(sv.b)||ph[0],B=find(sel?.a)||find(sv.a)||ph[ph.length-1],el=document.createElement("div");el.id="cmpx";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Before and after");
+  el.innerHTML=`<div class="cmp-t"><b>${esc(photoName(k))}</b><span>${A.date?dshort(A.date):""} to ${B.date?dshort(B.date):""}</span></div><div class="cmp-b" id="cmpb"><img src="${B.u}" alt="After"><img class="cmp-a" src="${A.u}" alt="Before"><div class="cmp-h" id="cmph"><i>${ic("left","sm")}${ic("right","sm")}</i></div><span class="cmp-l l">Before${A.date?" · "+dshort(A.date):""}</span><span class="cmp-l r">After${B.date?" · "+dshort(B.date):""}</span></div><div class="cmp-bar"><button type="button" class="btn" id="cpb">Change before</button><button type="button" class="btn" id="cpa">Change after</button></div><button type="button" class="btn primary cmp-sh" id="cps">${ic("share")}Share as a picture</button><p class="cmp-n">${canPick()?"Your choice is saved for everyone.":"Your choice is only for you."}</p><button class="lb-b lb-x" aria-label="Close">${ic("x")}</button>`;
   const box=el.querySelector("#cmpb"),top=el.querySelector(".cmp-a"),h=el.querySelector("#cmph");
   const set=x=>{x=Math.max(0,Math.min(1,x));top.style.clipPath=`inset(0 ${(1-x)*100}% 0 0)`;h.style.left=x*100+"%";h.setAttribute("aria-valuenow",Math.round(x*100))};
   h.setAttribute("role","slider");h.setAttribute("tabindex","0");h.setAttribute("aria-label","Slide between before and after");h.setAttribute("aria-valuemin","0");h.setAttribute("aria-valuemax","100");
@@ -3093,9 +3103,25 @@ async function compareView(k,sel){
   const key=e=>{if(e.key==="Escape"){e.stopPropagation();close()}};
   function close(){document.removeEventListener("keydown",key,true);el.remove();if(!closeSheet){document.body.classList.remove("lock");[$("#app"),$("nav.tabs")].forEach(x=>x.inert=false)}}
   const again=s2=>{if(canPick()&&s2){S.settings.pba={...(S.settings.pba||{}),[k]:s2};save()}compareView(k,s2)};
-  const choose=(which)=>{close();pickPhoto({title:which==="b"?"Choose the before photo":"Choose the after photo",pics:ph,current:(which==="b"?A:B).m,pick:m=>again(which==="b"?{b:m,a:B.m}:{b:A.m,a:m}),back:()=>compareView(k,{b:A.m,a:B.m})})};
-  el.querySelector("#cpb").onclick=()=>choose("b");el.querySelector("#cpa").onclick=()=>choose("a");
+  const choose=(which)=>{close();pickPhoto({title:which==="b"?"Choose the before photo":"Choose the after photo",pics:pool.length?pool:ph,groups:true,current:(which==="b"?A:B).m,pick:m=>again(which==="b"?{b:m,a:B.m}:{b:A.m,a:m}),back:()=>compareView(k,{b:A.m,a:B.m})})};
+  el.querySelector("#cpb").onclick=()=>choose("b");el.querySelector("#cpa").onclick=()=>choose("a");el.querySelector("#cps").onclick=()=>baShare(k,A,B);
   el.querySelector(".lb-x").onclick=close;document.addEventListener("keydown",key,true);document.body.append(el);document.body.classList.add("lock");[$("#app"),$("nav.tabs")].forEach(x=>x.inert=true);set(.5);el.querySelector(".lb-x").focus();
+}
+/* one picture with the before and after side by side, with dates, for WhatsApp */
+async function baShare(k,A,B){
+  try{toast("Making the picture…");
+    const ld=u=>new Promise((r,j)=>{const im=new Image();if(/^https?:/.test(u))im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=j;im.src=u});
+    const[ia,ib]=await Promise.all([ld(A.u),ld(B.u)]),W=1080,P=24,hw=(W-P*3)/2,hh=Math.round(hw*4/3),top=128,H=top+hh+96;
+    const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),fnt=(w,z)=>w+" "+z+"px system-ui,-apple-system,Segoe UI,sans-serif";
+    g.fillStyle="#15110b";g.fillRect(0,0,W,H);g.fillStyle="#fff";g.textAlign="center";
+    g.font=fnt(700,40);g.fillText(S.settings.name||"Before and after",W/2,60);g.globalAlpha=.75;g.font=fnt(500,28);g.fillText("Before and after · "+photoName(k),W/2,102);g.globalAlpha=1;
+    const put=(im,x)=>{const r=Math.max(hw/im.naturalWidth,hh/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;g.save();g.beginPath();if(g.roundRect)g.roundRect(x,top,hw,hh,18);else g.rect(x,top,hw,hh);g.clip();g.drawImage(im,x+(hw-w)/2,top+(hh-h)/2,w,h);g.restore()};
+    put(ia,P);put(ib,P*2+hw);g.font=fnt(700,32);
+    g.fillText("Before"+(A.date?" · "+dshort(A.date):""),P+hw/2,top+hh+58);g.fillText("After"+(B.date?" · "+dshort(B.date):""),P*2+hw*1.5,top+hh+58);
+    const bl=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));if(!bl)throw new Error("no picture");
+    const f=new File([bl],"before-and-after.jpg",{type:"image/jpeg"});
+    if(!await shareWith([f],"")){const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Picture saved to your downloads.")}
+  }catch(e){console.warn(e);toast("Could not make the picture. Try again.")}
 }
 function projectSheet(){
   const s=S.settings;
